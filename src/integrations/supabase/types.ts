@@ -26,6 +26,7 @@ export type Database = {
           reward_stars: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string | null
@@ -60,6 +61,7 @@ export type Database = {
           latitude: number | null
           longitude: number | null
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           battery_level?: number | null
@@ -89,6 +91,7 @@ export type Database = {
           id: string
           page_path: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_type: string
           child_id: string
@@ -125,6 +128,7 @@ export type Database = {
           updated_at: string | null
           weaknesses: Json | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           id?: string
@@ -164,6 +168,7 @@ export type Database = {
           parent_id: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           child_first_name: string
           child_id?: string | null
@@ -197,6 +202,7 @@ export type Database = {
           latitude: number
           longitude: number
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           battery_level?: number | null
@@ -234,6 +240,7 @@ export type Database = {
           radius_m: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           child_id: string
@@ -287,6 +294,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           geofence_enabled?: boolean
@@ -326,6 +334,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string | null
@@ -357,7 +366,7 @@ export type Database = {
           child_id: string
           created_at: string | null
           current_turn: string | null
-          game_state: Json
+          game_state: NonNullable<Json>
           game_type: string
           id: string
           parent_id: string
@@ -365,11 +374,12 @@ export type Database = {
           updated_at: string | null
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string | null
           current_turn?: string | null
-          game_state: Json
+          game_state: NonNullable<Json>
           game_type: string
           id?: string
           parent_id: string
@@ -381,7 +391,7 @@ export type Database = {
           child_id?: string
           created_at?: string | null
           current_turn?: string | null
-          game_state?: Json
+          game_state?: NonNullable<Json>
           game_type?: string
           id?: string
           parent_id?: string
@@ -422,6 +432,7 @@ export type Database = {
           stars: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           harvested_at?: string
           id?: string
@@ -457,6 +468,7 @@ export type Database = {
           slot: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           last_watered_at?: string | null
@@ -493,6 +505,7 @@ export type Database = {
           latitude: number
           longitude: number
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -523,6 +536,7 @@ export type Database = {
           times_correct: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           first_learned_at?: string
@@ -562,6 +576,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: string
           approve_token?: string
@@ -596,6 +611,7 @@ export type Database = {
           result_path: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -628,6 +644,7 @@ export type Database = {
           paddle_updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           customer_id: string
           email: string
@@ -653,6 +670,7 @@ export type Database = {
           price_id: string
           transaction_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -679,6 +697,105 @@ export type Database = {
           },
         ]
       }
+      paddle_subscription_transactions: {
+        Row: {
+          created_at: string
+          customer_id: string
+          environment: string
+          items: NonNullable<Json>
+          last_event_at: string
+          status: string
+          subscription_id: string | null
+          transaction_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          environment: string
+          items: NonNullable<Json>
+          last_event_at: string
+          status: string
+          subscription_id?: string | null
+          transaction_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          environment?: string
+          items?: NonNullable<Json>
+          last_event_at?: string
+          status?: string
+          subscription_id?: string | null
+          transaction_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paddle_subscription_transactions_environment_customer_id_fkey"
+            columns: ["environment", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "paddle_customers"
+            referencedColumns: ["environment", "customer_id"]
+          },
+        ]
+      }
+      paddle_subscriptions: {
+        Row: {
+          created_at: string
+          customer_id: string
+          environment: string
+          items: NonNullable<Json>
+          last_event_at: string
+          paddle_created_at: string
+          price_id: string
+          product_id: string
+          scheduled_change_action: string | null
+          scheduled_change_at: string | null
+          status: string
+          subscription_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          environment: string
+          items: NonNullable<Json>
+          last_event_at: string
+          paddle_created_at: string
+          price_id: string
+          product_id: string
+          scheduled_change_action?: string | null
+          scheduled_change_at?: string | null
+          status: string
+          subscription_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          environment?: string
+          items?: NonNullable<Json>
+          last_event_at?: string
+          paddle_created_at?: string
+          price_id?: string
+          product_id?: string
+          scheduled_change_action?: string | null
+          scheduled_change_at?: string | null
+          status?: string
+          subscription_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paddle_subscriptions_environment_customer_id_fkey"
+            columns: ["environment", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "paddle_customers"
+            referencedColumns: ["environment", "customer_id"]
+          },
+        ]
+      }
       parent_child_links: {
         Row: {
           child_id: string
@@ -686,6 +803,7 @@ export type Database = {
           id: string
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string | null
@@ -725,6 +843,7 @@ export type Database = {
           message: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           category?: string
@@ -764,6 +883,7 @@ export type Database = {
           parent_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -808,6 +928,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           pin_hash: string
@@ -832,6 +953,7 @@ export type Database = {
           species: string
           unlock_achievement_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           icon: string
@@ -870,6 +992,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"] | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -901,6 +1024,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -934,6 +1058,7 @@ export type Database = {
           level: number
           stars_earned: number
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           child_id: string
@@ -979,6 +1104,7 @@ export type Database = {
           unlock_subject: string | null
           width: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string | null
@@ -1029,6 +1155,7 @@ export type Database = {
           resolved_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           child_id: string
@@ -1062,6 +1189,7 @@ export type Database = {
           stars: number
           streak: number
         }
+        ComputedFields: never
         Insert: {
           bonus_day?: string
           child_id: string
@@ -1095,6 +1223,7 @@ export type Database = {
           unlocked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           id?: string
@@ -1137,6 +1266,7 @@ export type Database = {
           pet_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           adopted_at?: string | null
           energy?: number
@@ -1191,6 +1321,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           daily_streak?: number
@@ -1235,6 +1366,7 @@ export type Database = {
           purchased_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_placed?: boolean | null
@@ -1288,7 +1420,7 @@ export type Database = {
           streak: number
         }[]
       }
-      clear_parent_pin: { Args: never; Returns: undefined }
+      clear_parent_pin: { Args: Record<PropertyKey, never>; Returns: undefined }
       garden_harvest: { Args: { _slot: number }; Returns: number }
       garden_plant: { Args: { _seed: string; _slot: number }; Returns: boolean }
       garden_seed_info: {
@@ -1316,7 +1448,7 @@ export type Database = {
           parent_id: string
         }[]
       }
-      has_parent_pin: { Args: never; Returns: boolean }
+      has_parent_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
       learned_count: { Args: { _subject: string }; Returns: number }
       link_parent_child: {
         Args: { p_child_id: string; p_parent_id: string }
@@ -1339,6 +1471,14 @@ export type Database = {
           p_updated_at: string
           p_user_id?: string
         }
+        Returns: undefined
+      }
+      record_paddle_subscription: {
+        Args: { p_data: Json; p_environment: string; p_event_at: string }
+        Returns: undefined
+      }
+      record_paddle_subscription_transaction: {
+        Args: { p_data: Json; p_environment: string; p_event_at: string }
         Returns: undefined
       }
       redeem_child_invite: {

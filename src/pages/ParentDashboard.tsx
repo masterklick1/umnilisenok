@@ -15,6 +15,7 @@ import { AIRecommendations } from "@/components/parental/AIRecommendations";
 import { GamesList } from "@/components/parental/GamesList";
 import { SafetyPanel } from "@/components/parental/SafetyPanel";
 import { InvitePanel } from "@/components/parental/InvitePanel";
+import { ParentOverview } from "@/components/parental/ParentOverview";
 import { ParentNavigation } from "@/components/parental/ParentNavigation";
 import { FeedbackDialog } from "@/components/parental/FeedbackDialog";
 import { PaymentAccessStatus } from "@/components/parental/PaymentAccessStatus";
@@ -84,7 +85,7 @@ export default function ParentDashboard() {
     createGameSession,
   } = useParentalControl();
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [activeTab, setActiveTab] = useState("children");
+  const [activeTab, setActiveTab] = useState("overview");
   const { toast } = useToast();
   const [pushPerm, setPushPerm] = useState<NotificationPermission | "unsupported">(
     isPushSupported() ? getPushPermission() : "unsupported",
@@ -364,9 +365,7 @@ export default function ParentDashboard() {
         c.last_activity_at &&
         Date.now() - new Date(c.last_activity_at).getTime() < 5 * 60 * 1000,
     );
-    if (playingNow) {
-      setSelectedChild(playingNow.child_id);
-    }
+    setSelectedChild((playingNow || children[0]).child_id);
   }, [children, selectedChild, setSelectedChild]);
 
   const submitParentPin = async () => {
@@ -517,12 +516,31 @@ export default function ParentDashboard() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <ParentNavigation activeTab={activeTab} onTabChange={setActiveTab} />
-          {!selectedChildData && !["children", "invite", "games", "settings"].includes(activeTab) && (
+          {!selectedChildData && !["overview", "children", "invite", "games", "settings"].includes(activeTab) && (
             <Card><CardContent className="py-6 text-center space-y-3">
               <p>{t("Выберите ребёнка в списке выше, чтобы открыть этот раздел.", "Choose a child above to open this section.")}</p>
               <Button variant="outline" onClick={() => setActiveTab("children")}>{t("Открыть список детей", "Open children")}</Button>
             </CardContent></Card>
           )}
+          <TabsContent value="overview">
+            {selectedChildData ? <ParentOverview
+              key={selectedChildData.child_id}
+              child={selectedChildData}
+              onOpen={setActiveTab}
+              onPlay={() => selectedChildData.connected_via_invite
+                ? setActiveTab("games")
+                : handleStartChildSession(selectedChildData.child_id, selectedChildData.first_name || t("Ребёнок", "Child"))}
+              notificationsOff={pushPerm !== "unsupported" && !(pushStatus?.subscribed && pushStatus.matchesCurrentUser)}
+            /> : <Card><CardContent className="p-6 sm:p-8 space-y-4">
+              <div className="text-4xl" aria-hidden="true">🦊</div>
+              <h2 className="text-xl font-semibold">{t("Начнём с вашей семьи", "Let’s start with your family")}</h2>
+              <p className="text-sm text-muted-foreground">{children.length
+                ? t("Выберите ребёнка выше — здесь появятся его занятия, успехи и подсказки для вас.", "Choose a child above to see their learning, progress and tips for you.")
+                : t("Добавьте ребёнка для занятий на этом устройстве или подключите его телефон. После занятий здесь появится личный обзор.", "Add a child to learn on this device or link their phone. Their overview will appear here after learning.")}</p>
+              <div className="flex flex-wrap gap-2"><Button onClick={() => { setActiveTab("children"); setShowCreateForm(true); }}>{t("Добавить ребёнка", "Add a child")}</Button><Button variant="outline" onClick={() => setActiveTab("invite")}>{t("Подключить телефон", "Link phone")}</Button></div>
+            </CardContent></Card>}
+          </TabsContent>
+
           <TabsContent value="settings" className="space-y-5">
             <div><h2 className="text-xl font-semibold">{t("Настройки кабинета", "Dashboard settings")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{t("Полный доступ, язык и уведомления на этом устройстве.", "Full access, language and notifications on this device.")}</p>
@@ -622,31 +640,14 @@ export default function ParentDashboard() {
               <>
                 {ownPhoneChildren.length > 0 && (
                   <section className="space-y-4">
-                    <Card className="border-green-200 bg-green-50/50">
-                      <CardContent className="py-4 px-4">
-                        <p className="text-sm font-medium">{t("📱 На своём телефоне", "📱 On their own phone")}</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {t("Ребёнок играет на своём устройстве. Следите через «Прогресс» и «Безопасность» — карта и активность обновляются с его телефона.", "Your child plays on their own device. See their location and activity in Progress and Safety.")}
-                        </p>
-                      </CardContent>
-                    </Card>
-                    <h2 className="text-lg font-semibold">{t("Дети на своём телефоне", "Children on their own phones")}</h2>
+                    <div><h2 className="text-lg font-semibold">{t("На своём телефоне", "On their own phones")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Занятия и данные безопасности поступают с устройства ребёнка.", "Learning and safety updates come from your child’s device.")}</p></div>
                     <div className="grid gap-4 md:grid-cols-2">{renderChildCards(ownPhoneChildren)}</div>
                   </section>
                 )}
 
                 <section className="space-y-4">
-                  <Card className="border-primary/20 bg-primary/5">
-                    <CardContent className="py-4 px-4">
-                      <p className="text-sm font-medium">{t("💻 На этом устройстве", "💻 On this device")}</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {t("Вы остаётесь залогинены как родитель. «Играть здесь» — ребёнок занимается на вашем телефоне, вы возвращаетесь в кабинет одной кнопкой.", "You stay signed in as a parent. Select “Play here” to let your child use this device and return to the dashboard when they finish.")}
-                      </p>
-                    </CardContent>
-                  </Card>
-
                   <div className="flex justify-between items-center">
-                    <h2 className="text-lg font-semibold">{t("Дети на этом телефоне", "Children on this phone")}</h2>
+                    <h2 className="text-lg font-semibold">{t("На этом устройстве", "On this device")}</h2>
                     <Button onClick={() => setShowCreateForm(!showCreateForm)}>
                       {showCreateForm ? t("Отмена", "Cancel") : t("Добавить ребёнка", "Add a child")}
                     </Button>

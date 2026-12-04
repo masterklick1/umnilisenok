@@ -53,7 +53,8 @@ export const useParentalControl = () => {
   const [loading, setLoading] = useState(true);
   const [selectedChild, setSelectedChild] = useState<string | null>(null);
   const [childActivities, setChildActivities] = useState<ChildActivity[]>([]);
-  const [childAnalysis, setChildAnalysis] = useState<ChildAnalysis | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<{ childId: string; value: ChildAnalysis } | null>(null);
+  const childAnalysis = analysisResult?.childId === selectedChild ? analysisResult.value : null;
   const [gameSessions, setGameSessions] = useState<GameSession[]>([]);
   const [analyzingChild, setAnalyzingChild] = useState(false);
 
@@ -267,8 +268,7 @@ export const useParentalControl = () => {
       });
 
       if (!rpcError) {
-        setChildActivities((rpcData as unknown as ChildActivity[]) || []);
-        return;
+        return (rpcData as unknown as ChildActivity[]) || [];
       }
 
       const { data, error } = await supabase
@@ -279,7 +279,7 @@ export const useParentalControl = () => {
         .limit(50);
 
       if (error) throw error;
-      setChildActivities((data as ChildActivity[]) || []);
+      return (data as ChildActivity[]) || [];
     } catch (error) {
       console.error("Error fetching activities:", error);
     }
@@ -287,13 +287,15 @@ export const useParentalControl = () => {
 
   // Realtime + polling for mirror (realtime alone is unreliable on mobile)
   useEffect(() => {
+    let active = true;
+    setChildActivities([]);
     if (!selectedChild) return;
-
-    fetchChildActivities(selectedChild);
-
-    const poll = window.setInterval(() => {
-      fetchChildActivities(selectedChild);
-    }, 5000);
+    const refresh = async () => {
+      const activities = await fetchChildActivities(selectedChild);
+      if (active && activities) setChildActivities(activities);
+    };
+    void refresh();
+    const poll = window.setInterval(refresh, 5000);
 
     const channel = supabase
       .channel(`child-activity-${selectedChild}`)
@@ -306,12 +308,13 @@ export const useParentalControl = () => {
           filter: `child_id=eq.${selectedChild}`,
         },
         (payload) => {
-          setChildActivities((prev) => [payload.new as ChildActivity, ...prev].slice(0, 50));
+          if (active) setChildActivities((prev) => [payload.new as ChildActivity, ...prev.filter((row) => row.id !== payload.new.id)].slice(0, 50));
         },
       )
       .subscribe();
 
     return () => {
+      active = false;
       window.clearInterval(poll);
       supabase.removeChannel(channel);
     };
@@ -326,7 +329,7 @@ export const useParentalControl = () => {
       });
 
       if (error) throw error;
-      setChildAnalysis(data);
+      setAnalysisResult({ childId, value: data });
       
       toast({
         title: t("Анализ готов! 🧠", "Analysis is ready! 🧠"),
@@ -355,12 +358,12 @@ export const useParentalControl = () => {
 
       if (error && error.code !== "PGRST116") throw error;
       if (data) {
-        setChildAnalysis({
+        setAnalysisResult({ childId, value: {
           strengths: data.strengths as string[],
           weaknesses: data.weaknesses as string[],
           recommendations: data.recommendations || "",
           last_analyzed_at: data.last_analyzed_at || "",
-        });
+        } });
       }
     } catch (error) {
       console.error("Error fetching analysis:", error);
@@ -475,7 +478,7 @@ export const useParentalControl = () => {
     setSelectedChild,
     createChildAccount,
     deleteChildAccount,
-    childActivities,
+    childActivities: childActivities.filter((activity) => activity.child_id === selectedChild),
     childAnalysis,
     analyzeChild,
     analyzingChild,

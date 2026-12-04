@@ -61,6 +61,8 @@ export const ActivityMirror = ({
 }: ActivityMirrorProps) => {
   const { t, language } = useLanguage();
   const currentPage = activities.find((a) => a.activity_type === "page_view")?.page_path;
+  const newestActivity = Math.max(0, ...activities.map((activity) => Date.parse(activity.created_at)).filter(Number.isFinite));
+  const recentlyActive = newestActivity > 0 && Date.now() >= newestActivity && Date.now() - newestActivity < 5 * 60 * 1000;
   const recentCorrect = activities.filter((a) => a.activity_type === "answer_correct").length;
   const recentWrong = activities.filter((a) => a.activity_type === "answer_wrong").length;
 
@@ -68,23 +70,24 @@ export const ActivityMirror = ({
     <div className="space-y-4">
       <Card className="bg-gradient-to-r from-primary/10 to-accent/10">
         <CardContent className="p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-bold text-lg">{childName}</h3>
               <p className="text-sm text-muted-foreground">
-                {t("Сейчас:", "Now:")}{" "}
+                {t("Последний открытый раздел:", "Last opened section:")}{" "}
                 <span className="font-medium text-foreground">
                   {getPathLabel(currentPage || null, language) || t("неизвестно", "unknown")}
                 </span>
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-sm text-green-600 font-medium">{t("Онлайн", "Online")}</span>
+              <div className={`w-3 h-3 rounded-full shrink-0 ${recentlyActive ? "bg-green-500" : "bg-muted-foreground/40"}`} />
+              <span className="text-sm text-muted-foreground font-medium">{recentlyActive ? t("Недавняя активность", "Recently active") : t("Нет свежей активности", "No recent activity")}</span>
             </div>
           </div>
 
-          <div className="flex gap-4 mt-4">
+          <p className="text-xs text-muted-foreground mt-3">{t("Ответы в последних сохранённых событиях (до 50), не за весь период.", "Answers in the latest saved events (up to 50), not all-time totals.")}</p>
+          <div className="flex gap-4 mt-2">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-green-500" />
               <span className="text-sm">
@@ -108,7 +111,7 @@ export const ActivityMirror = ({
             {t("Лента активности", "Activity feed")}
           </CardTitle>
           <CardDescription>
-            {t("Что делает", "What")} {childName} {t("в реальном времени — простым языком, без технических данных", "is doing in real time")}
+            {t("Сохранённые действия ребёнка. Новые события появляются после синхронизации с его устройством.", "Saved activity. New events appear after your child’s device syncs.")}
           </CardDescription>
         </CardHeader>
         <CardContent>

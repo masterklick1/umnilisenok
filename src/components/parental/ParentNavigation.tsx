@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 type Section = { id: string; ru: string; en: string };
 const groups: { id: string; ru: string; en: string; icon: LucideIcon; sections: Section[] }[] = [
   { id: "family", ru: "Семья", en: "Family", icon: Users, sections: [
+    { id: "overview", ru: "Обзор", en: "Overview" },
     { id: "children", ru: "Мои дети", en: "My children" },
     { id: "invite", ru: "Подключить телефон", en: "Link phone" },
     { id: "room", ru: "Домик и подарки", en: "Room & gifts" },

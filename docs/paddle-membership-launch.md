@@ -1,7 +1,6 @@
 # Full access membership — staged rollout
 
-Repository: `masterklick1/umnilisenok`. This branch is a review/staging change,
-not a completed live catalog migration. Do not publish until the checks below pass.
+Repository: `masterklick1/umnilisenok`. Code may be merged with both rollout flags disabled. This does not activate memberships. Enable the customer offer only after the checks below pass.
 The agent did not modify live catalog entities, tokens, secrets, customers or subscriptions. The user created the two membership prices through the dashboard.
 
 ## Agreed offer
@@ -76,8 +75,7 @@ requests when memberships are enabled but continues recognizing earlier purchase
 Frontend `VITE_PADDLE_MEMBERSHIP_ENABLED=true` switches `/checkout` to memberships
 and enables the route guard. The new `/membership` page is available for staging.
 Both flags default disabled: do not set either on the customer build before validation.
-Publishing the static pricing/terms/refund files also switches the advertised offer;
-release those files only with the matching application and server configuration.
+The build plugin `config/membership-pages.ts` publishes membership pricing, terms and refund pages only when the frontend flag is true. With the flag false, the public pages retain the original offer. This keeps a code-only merge from advertising an unconfigured subscription.
 
 ## Required checks before publication
 
@@ -118,7 +116,7 @@ release those files only with the matching application and server configuration.
 ## Checks run locally
 
 - Frontend TypeScript and targeted ESLint.
-- Production Vite build.
+- Production Vite builds with the membership flag both true and false; checked the emitted pricing page in each build.
 - Server typecheck for all five affected functions.
 - Membership policy tests: trial/annual access, exact expiry, scheduled cancellation,
   invalid product/price, and revoked statuses.

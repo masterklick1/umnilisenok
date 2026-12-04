@@ -1,7 +1,8 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { membershipPages } from './config/membership-pages';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -9,7 +10,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), membershipPages(loadEnv(mode, process.cwd(), 'VITE_').VITE_PADDLE_MEMBERSHIP_ENABLED === 'true'), mode === "development" && componentTagger()].filter(Boolean),
   build: {
     rollupOptions: {
       output: {

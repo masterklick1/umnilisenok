@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useParentalControl } from "@/hooks/useParentalControl";
 import { useAuth } from "@/contexts/AuthContext";
 import { CreateChildForm } from "@/components/parental/CreateChildForm";
@@ -15,25 +15,18 @@ import { AIRecommendations } from "@/components/parental/AIRecommendations";
 import { GamesList } from "@/components/parental/GamesList";
 import { SafetyPanel } from "@/components/parental/SafetyPanel";
 import { InvitePanel } from "@/components/parental/InvitePanel";
-import { SelectedChildBar } from "@/components/parental/SelectedChildBar";
+import { ParentNavigation } from "@/components/parental/ParentNavigation";
 import { FeedbackDialog } from "@/components/parental/FeedbackDialog";
 import { PaymentAccessStatus } from "@/components/parental/PaymentAccessStatus";
 import { MembershipAccessStatus } from '@/components/parental/MembershipAccessStatus';
 import {
   ArrowLeft,
-  Users,
-  Eye,
-  Brain,
-  Gamepad2,
   LogOut,
-  Shield,
-  Link2,
   Bell,
   BellOff,
   RefreshCw,
   CheckCircle2,
   XCircle,
-  House,
   Lock,
 } from "lucide-react";
 import { ChildRoomViewer } from "@/components/parental/ChildRoomViewer";
@@ -42,7 +35,6 @@ import { ToysLessonReport } from "@/components/parental/ToysLessonReport";
 import { ReadingProgressCard } from "@/components/parental/ReadingProgressCard";
 import { LearningProgressCard } from "@/components/parental/LearningProgressCard";
 import { AttendancePanel } from "@/components/parental/AttendancePanel";
-import { CalendarDays, Sprout } from "lucide-react";
 import { GardenPanel } from "@/components/parental/GardenPanel";
 import { GiftSender } from "@/components/parental/GiftSender";
 import {
@@ -322,7 +314,7 @@ export default function ParentDashboard() {
         .eq("status", "pending")
         .lt("created_at", cutoff);
 
-      (data || []).forEach((r: any) => {
+      (data || []).forEach((r) => {
         if (notified.has(r.id)) return;
         if (!shouldNotify(notifPrefs, r.request_type, "failed")) return;
         notified.add(r.id);
@@ -462,18 +454,18 @@ export default function ParentDashboard() {
     <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/5 p-4">
       <div className="container mx-auto max-w-4xl">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/auth")}>
+            <Button variant="ghost" size="icon" aria-label={t("Назад", "Back")} onClick={() => navigate("/auth")}>
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <h1 className="text-2xl font-bold text-foreground">{t("Родительский кабинет", "Parent dashboard")}</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-foreground">{t("Родительский кабинет", "Parent dashboard")}</h1>
           </div>
           <div className="flex items-center gap-1">
             {(pushPerm === "default" ||
               (pushPerm === "granted" &&
                 (!pushStatus?.subscribed || !pushStatus.matchesCurrentUser))) && (
-              <Button variant="outline" size="sm" onClick={enablePush} className="gap-1">
+              <Button variant="outline" size="sm" onClick={enablePush} aria-label={t("Включить уведомления", "Enable notifications")} className="gap-1">
                 <Bell className="w-4 h-4" />
                 <span className="hidden sm:inline">
                   {pushPerm === "granted" ? t("Подключить уведомления", "Set up notifications") : t("Включить уведомления", "Enable notifications")}
@@ -502,6 +494,39 @@ export default function ParentDashboard() {
           </div>
         </div>
 
+        <div className="mb-5 rounded-2xl border bg-card p-4 sm:p-5">
+          <p className="text-sm text-muted-foreground mb-3">{t("Дети, занятия и безопасность — всё под рукой", "Your family, learning and safety in one place")}</p>
+          <label htmlFor="parent-selected-child" className="block text-sm font-medium mb-2">
+            {t("Чей кабинет смотрим?", "Choose a child")}
+          </label>
+          <select
+            id="parent-selected-child"
+            value={selectedChild || ""}
+            onChange={(event) => setSelectedChild(event.target.value || null)}
+            className="flex min-h-12 w-full rounded-xl border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">{t("Выберите ребёнка", "Select a child")}</option>
+            {children.map((child) => (
+              <option key={child.child_id} value={child.child_id}>
+                {child.first_name || t("Ребёнок", "Child")} · {child.connected_via_invite ? t("свой телефон", "own phone") : t("это устройство", "this device")}
+              </option>
+            ))}
+          </select>
+          {children.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{t("Добавьте ребёнка в разделе «Семья» или подключите его телефон по коду.", "Add a child in Family or link their phone using a code.")}</p>}
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <ParentNavigation activeTab={activeTab} onTabChange={setActiveTab} />
+          {!selectedChildData && !["children", "invite", "games", "settings"].includes(activeTab) && (
+            <Card><CardContent className="py-6 text-center space-y-3">
+              <p>{t("Выберите ребёнка в списке выше, чтобы открыть этот раздел.", "Choose a child above to open this section.")}</p>
+              <Button variant="outline" onClick={() => setActiveTab("children")}>{t("Открыть список детей", "Open children")}</Button>
+            </CardContent></Card>
+          )}
+          <TabsContent value="settings" className="space-y-5">
+            <div><h2 className="text-xl font-semibold">{t("Настройки кабинета", "Dashboard settings")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("Полный доступ, язык и уведомления на этом устройстве.", "Full access, language and notifications on this device.")}</p>
+            </div>
         <div className="mb-6 flex justify-start"><LanguageSwitcher /></div>
 
         <PaymentAccessStatus />
@@ -520,12 +545,12 @@ export default function ParentDashboard() {
                 <div className="min-w-0">
                   <div className="text-sm font-medium">
                     {pushStatus?.subscribed && pushStatus?.matchesCurrentUser
-                      ? t("Подписка активна на этом устройстве", "Notifications are active on this device")
+                      ? t("Уведомления включены на этом устройстве", "Notifications are active on this device")
                       : pushStatus?.subscribed
-                      ? t("Подписка есть, но привязана к другому аккаунту", "This device is subscribed under a different account")
+                      ? t("Уведомления привязаны к другому аккаунту", "This device is subscribed under a different account")
                       : pushPerm === "denied"
                       ? t("Уведомления заблокированы в браузере", "Notifications are blocked in this browser")
-                      : t("Не подписаны", "Not subscribed")}
+                      : t("Уведомления не подключены", "Not subscribed")}
                   </div>
                   <div className="text-xs text-muted-foreground truncate">
                     {pushStatus?.lastSyncedAt
@@ -560,56 +585,7 @@ export default function ParentDashboard() {
           </Card>
         )}
 
-        {selectedChildData && (
-          <SelectedChildBar
-            childName={selectedChildData.first_name || t("Ребёнок", "Child")}
-            connectedViaInvite={selectedChildData.connected_via_invite}
-            lastActivityAt={selectedChildData.last_activity_at}
-            onOpenSafety={() => setActiveTab("safety")}
-            onOpenMirror={() => setActiveTab("mirror")}
-            onClear={() => setSelectedChild(null)}
-          />
-        )}
-
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="flex w-full h-auto overflow-x-auto p-1 gap-1 justify-start no-scrollbar">
-            <TabsTrigger value="children" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]">
-              <Users className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Дети", "Children")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="invite" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]">
-              <Link2 className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Код", "Linking code")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="safety" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]" disabled={!selectedChild}>
-              <Shield className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Защита", "Safety")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="mirror" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]" disabled={!selectedChild}>
-              <Eye className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Зеркало", "Monitor")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="room" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]" disabled={!selectedChild}>
-              <House className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Домик", "Room")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="garden" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]" disabled={!selectedChild}>
-              <Sprout className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Садик", "Garden")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="activity" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]" disabled={!selectedChild}>
-              <CalendarDays className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Активность", "Activity")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="analysis" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]" disabled={!selectedChild}>
-              <Brain className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("ИИ", "AI")}</span>
-            </TabsTrigger>
-            <TabsTrigger value="games" className="flex-shrink-0 flex-col gap-0.5 py-2 px-2.5 min-w-[3.5rem]">
-              <Gamepad2 className="w-4 h-4" />
-              <span className="text-[10px] leading-tight">{t("Игры", "Games")}</span>
-            </TabsTrigger>
-          </TabsList>
+          </TabsContent>
 
           <TabsContent value="invite">
             <InvitePanel />
@@ -637,7 +613,7 @@ export default function ParentDashboard() {
                   <CardContent className="py-8 text-center">
                     <div className="text-5xl mb-4">👶</div>
                     <p className="text-muted-foreground">
-                      {t("Добавьте аккаунт ребёнка или привяжите телефон через вкладку «Код»", "Add a child account or link a phone from the Linking code tab")}
+                      {t("Добавьте аккаунт ребёнка или привяжите телефон через «Подключить телефон»", "Add a child account or link a phone from Link phone")}
                     </p>
                   </CardContent>
                 </Card>
@@ -650,7 +626,7 @@ export default function ParentDashboard() {
                       <CardContent className="py-4 px-4">
                         <p className="text-sm font-medium">{t("📱 На своём телефоне", "📱 On their own phone")}</p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          {t("Ребёнок играет на своём устройстве. Следите через «Зеркало» и «Защита» — карта и активность обновляются с его телефона.", "Your child plays on their own device. See their location and activity in Monitor and Safety.")}
+                          {t("Ребёнок играет на своём устройстве. Следите через «Прогресс» и «Безопасность» — карта и активность обновляются с его телефона.", "Your child plays on their own device. See their location and activity in Progress and Safety.")}
                         </p>
                       </CardContent>
                     </Card>
@@ -688,7 +664,7 @@ export default function ParentDashboard() {
                   {thisDeviceChildren.length === 0 ? (
                     <Card>
                       <CardContent className="py-6 text-center text-sm text-muted-foreground">
-                        {t("Нет локальных аккаунтов — нажмите «Добавить ребёнка» или привяжите телефон ребёнка через вкладку «Код».", "Select “Add a child” or link your child’s phone from the Linking code tab.")}
+                        {t("Нет локальных аккаунтов — нажмите «Добавить ребёнка» или привяжите телефон ребёнка через «Подключить телефон».", "Select “Add a child” or link your child’s phone from Link phone.")}
                       </CardContent>
                     </Card>
                   ) : (
@@ -723,13 +699,7 @@ export default function ParentDashboard() {
                 />
                 <MonitoringNotificationSettings />
               </>
-            ) : (
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <p className="text-muted-foreground">{t("Выберите ребёнка", "Select a child")}</p>
-                </CardContent>
-              </Card>
-            )}
+            ) : null}
           </TabsContent>
 
           {/* Mirror Tab */}
@@ -745,18 +715,7 @@ export default function ParentDashboard() {
                   connectedViaInvite={selectedChildData.connected_via_invite}
                 />
               </div>
-            ) : (
-              <Card>
-                <CardContent className="py-8 text-center space-y-2">
-                  <p className="text-muted-foreground">
-                    {t("Выберите ребёнка на вкладке «Дети»", "Select a child in the Children tab")}
-                  </p>
-                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                    {t("Если ребёнок на своём телефоне — выберите карточку с меткой «📱 Свой телефон» и зелёной отметкой «Сейчас играет».", "For a child on their own phone, select their card with the phone icon and green activity indicator.")}
-                  </p>
-                </CardContent>
-              </Card>
-            )}
+            ) : null}
           </TabsContent>
 
           {/* Child Room Tab */}
@@ -769,30 +728,20 @@ export default function ParentDashboard() {
                   childName={selectedChildData.first_name || t("Ребёнок", "Child")}
                 />
               </div>
-            ) : (
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <p className="text-muted-foreground">{t("Выберите ребёнка на вкладке \"Дети\"", "Select a child in the Children tab")}</p>
-                </CardContent>
-              </Card>
-            )}
+            ) : null}
           </TabsContent>
 
           <TabsContent value="garden">
             {selectedChildData ? (
               <GardenPanel childId={selectedChildData.child_id} childName={selectedChildData.first_name || t("Ребёнок", "Child")} />
-            ) : (
-              <p className="text-center text-muted-foreground py-8">{t("Выберите ребёнка на вкладке «Дети»", "Select a child in the Children tab")}</p>
-            )}
+            ) : null}
           </TabsContent>
 
           {/* AI Analysis Tab */}
           <TabsContent value="activity">
             {selectedChildData ? (
               <AttendancePanel childId={selectedChildData.child_id} childName={selectedChildData.first_name || t("Ребёнок", "Child")} />
-            ) : (
-              <p className="text-center text-muted-foreground py-8">{t("Выберите ребёнка на вкладке «Дети»", "Select a child in the Children tab")}</p>
-            )}
+            ) : null}
           </TabsContent>
 
           <TabsContent value="analysis">
@@ -803,15 +752,7 @@ export default function ParentDashboard() {
                 onAnalyze={() => analyzeChild(selectedChild!)}
                 isAnalyzing={analyzingChild}
               />
-            ) : (
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <p className="text-muted-foreground">
-                    {t("Выберите ребёнка на вкладке \"Дети\"", "Select a child in the Children tab")}
-                  </p>
-                </CardContent>
-              </Card>
-            )}
+            ) : null}
           </TabsContent>
 
           {/* Games Tab */}

@@ -139,6 +139,13 @@ export const ChildCard = ({
           </div>
         </div>
 
+        <Button variant="ghost" size="sm" className="mt-3 w-full justify-start" onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }} aria-pressed={isSelected}>
+          {isSelected ? t("✓ Выбран для просмотра", "✓ Selected") : t("Выбрать ребёнка", "Select child")}
+        </Button>
+
         {child.connected_via_invite ? (
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button
@@ -163,11 +170,11 @@ export const ChildCard = ({
               }}
             >
               <Eye className="w-4 h-4" />
-              {t("Зеркало", "Monitor")}
+              {t("Прогресс", "Progress")}
             </Button>
           </div>
         ) : (
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <Button
               variant="default"
               size="sm"
@@ -179,6 +186,12 @@ export const ChildCard = ({
             >
               <Smartphone className="w-4 h-4 mr-1" />
               {t("Играть здесь", "Play here")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={(event) => {
+              event.stopPropagation();
+              onOpenMirror?.();
+            }}>
+              <Eye className="w-4 h-4 mr-1" />{t("Прогресс", "Progress")}
             </Button>
           </div>
         )}

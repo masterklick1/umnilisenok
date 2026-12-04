@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_request_preferences: {
+        Row: {
+          language: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          language: string
+          user_id: string
+        }
+        Update: {
+          language?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       achievements: {
         Row: {
           category: string
@@ -79,6 +95,34 @@ export type Database = {
           id?: string | null
           latitude?: number | null
           longitude?: number | null
+        }
+        Relationships: []
+      }
+      child_access_requests: {
+        Row: {
+          child_id: string
+          id: string
+          last_requested_at: string
+          parent_id: string
+          section: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          id?: string
+          last_requested_at?: string
+          parent_id: string
+          section: string
+          status?: string
+        }
+        Update: {
+          child_id?: string
+          id?: string
+          last_requested_at?: string
+          parent_id?: string
+          section?: string
+          status?: string
         }
         Relationships: []
       }
@@ -1456,6 +1500,10 @@ export type Database = {
         }[]
       }
       clear_parent_pin: { Args: Record<PropertyKey, never>; Returns: undefined }
+      create_child_access_requests: {
+        Args: { p_actor: string; p_child: string; p_section: string }
+        Returns: Json
+      }
       garden_harvest: { Args: { _slot: number }; Returns: number }
       garden_plant: { Args: { _seed: string; _slot: number }; Returns: boolean }
       garden_seed_info: {

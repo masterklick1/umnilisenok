@@ -9,17 +9,16 @@ import { membershipPaddle, membershipRequest, onMembershipEvent, type Membership
 export default function MembershipPage() {
   const { user, loading, isDemo } = useAuth();
   const { t, language } = useLanguage();
-  const native = Capacitor.isNativePlatform();
   const [plan, setPlan] = useState<'month' | 'year'>('month');
   const [busy, setBusy] = useState(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
-  const config = useQuery({ queryKey: ['membership-config'], enabled: !native,
+  const config = useQuery({ queryKey: ['membership-config'], enabled: true,
     queryFn: () => membershipRequest<MembershipConfig>('config'), retry: false });
   const status = useQuery({ queryKey: ['membership-status', user?.id], enabled: Boolean(user && !isDemo),
     queryFn: () => membershipRequest<MembershipStatus>('status'), refetchInterval: 5000, retry: false });
   const preview = useQuery({ queryKey: ['membership-prices', config.data?.prices, status.data?.customerId, user?.id],
-    enabled: Boolean(config.data && !native && (!user || isDemo || status.isSuccess)),
+    enabled: Boolean(config.data && (!user || isDemo || status.isSuccess)),
     queryFn: async () => {
       const paddle = await membershipPaddle(config.data!, status.data?.customerId);
       const { data } = await paddle.PricePreview({ items: Object.values(config.data!.prices).map(priceId => ({ priceId, quantity: 1 })) });
@@ -81,8 +80,7 @@ export default function MembershipPage() {
       : active ? <div className="space-y-3 rounded-xl border p-4"><p role="status">{active.status === 'trialing' && status.data?.paid ? t('Пробный полный доступ активен.', 'Your full-access trial is active.') : status.data?.paid ? t('Полный доступ активен.', 'Full access is active.') : t('Для доступа обновите оплату или возобновите подписку.', 'Update your payment or resume your subscription to restore access.')}</p>
         {active.access_until && <p>{t('Доступ до: ', 'Access until: ')}{new Date(active.access_until).toLocaleString(language)}</p>}
         {active.scheduled_change_action === 'cancel' && <p>{t('Автопродление отменено. Доступ сохранится до: ', 'Renewal canceled. Access remains until: ')}{new Date(active.scheduled_change_at!).toLocaleString(language)}</p>}
-        {!native && <Button onClick={manage} disabled={busy}>{t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button>}</div>
-      : native ? <p>{t('Покупка в этой версии приложения недоступна.', 'Purchases are unavailable in this app version.')}</p>
+        <Button onClick={manage} disabled={busy}>{t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button></div>
       : <>
         <div className="grid grid-cols-2 gap-3">{(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={plan === value}
           className={`rounded-xl border-2 p-4 text-left ${plan === value ? 'border-primary' : 'border-border'}`} onClick={() => { setPlan(value); setConsent(false); }}>
@@ -100,6 +98,11 @@ export default function MembershipPage() {
         {(config.isError || preview.isError || status.isError) && <p role="alert">{t('Подписка пока недоступна. Попробуйте позже или напишите в поддержку.', 'Subscriptions are currently unavailable. Try later or contact support.')}</p>}
         {!!status.data?.customerId && <Button variant="outline" onClick={manage} disabled={busy}>{t('История и управление подпиской', 'Billing history and subscription management')}</Button>}
       </>}
+    <aside className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-muted-foreground" role="note">
+      <strong className="text-foreground">{t('Важно: доступность оплаты', 'Important: payment availability')}</strong>
+      <p className="mt-1">{t('Если страница оплаты или управления подпиской не открывается, временно включите VPN и повторите попытку. В некоторых регионах доступ к платёжным сервисам может ограничиваться интернет-провайдерами или операторами связи.', 'If the payment or subscription management page does not open, temporarily enable a VPN and try again. In some regions, access to payment services may be restricted by internet or mobile providers.')}</p>
+      <p className="mt-1">{t('Приносим извинения за временные неудобства.', 'We apologize for the temporary inconvenience.')}</p>
+    </aside>
     {error && <p role="alert">{error}</p>}
     <footer className="flex flex-wrap gap-4 text-sm"><a href="/privacy.html" className="underline">{t('Конфиденциальность', 'Privacy')}</a><a href="mailto:masterklick1@gmail.com" className="underline">{t('Поддержка', 'Support')}</a></footer>
   </section></main>;

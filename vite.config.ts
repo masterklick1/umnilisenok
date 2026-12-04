@@ -4,6 +4,9 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { membershipPages } from './config/membership-pages';
 
+// Membership rollout is on after the verified Live catalogue and webhook check; set the env var to 'false' to roll back.
+process.env.VITE_PADDLE_MEMBERSHIP_ENABLED ??= 'true';
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {

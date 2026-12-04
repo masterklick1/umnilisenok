@@ -34,3 +34,6 @@ local backend/database to start — running the Vite dev server is enough to exe
 - Derive manual-payment access and receipts from server-owned payment rows; poll the authenticated status on both checkout and parent dashboard so activation follows the account across devices.
 - Approval links must show a confirmation form on GET and mutate only on explicit POST, with a conditional pending-to-approved update, because chat link previews must never activate purchases.
 - Payment receipts are non-fiscal confirmations of transfers, not tax receipts; read their amount, email and approval date from the original payment row.
+
+### Paddle membership rollout
+- `VITE_PADDLE_MEMBERSHIP_ENABLED` defaults to `true` in `vite.config.ts` (auto-generated `.env` cannot hold it); server gate is the `PADDLE_MEMBERSHIP_ENABLED` secret. Legacy one-time full-access purchases must keep granting access.

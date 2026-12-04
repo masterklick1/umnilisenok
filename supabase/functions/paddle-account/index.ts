@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.84.0";
 import { billingDatabase, hasFullAccess, paddleClient, paddleConfig, requiredEnv } from "../_shared/paddle.ts";
+import { membershipStatus } from "../_shared/membership.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,17 +41,23 @@ Deno.serve(async (request) => {
     const { data: owner, error: ownerError } = await database.from("paddle_customers")
       .select("customer_id").eq("environment", config.environment).eq("user_id", user.id).maybeSingle();
     if (ownerError) throw ownerError;
-    const paid = owner ? await hasFullAccess(database, config, owner.customer_id) : false;
+    const lifetime = owner ? await hasFullAccess(database, config, owner.customer_id) : false;
+    const membership = owner && config.environment === 'live' && Deno.env.get('PADDLE_MEMBERSHIP_ENABLED') === 'true'
+      ? await membershipStatus(database, owner.customer_id) : { paid: false };
+    const paid = lifetime || membership.paid;
 
     if (action === "status") return respond({ paid });
     if (action === "portal") {
-      if (!owner || !paid) return respond({ error: "purchase_required" }, 404);
+      if (!owner) return respond({ error: "purchase_required" }, 404);
       const paddle = paddleClient(config.environment);
       const session = await paddle.customerPortalSessions.create(owner.customer_id);
       return respond({ url: session.urls.general.overview });
     }
 
     if (paid) return respond({ error: "already_purchased" }, 409);
+    // Once memberships launch, the legacy one-time offer cannot be bought via API.
+    // Keep its status and webhook paths for existing lifetime customers.
+    if (Deno.env.get('PADDLE_MEMBERSHIP_ENABLED') === 'true') return respond({ error: 'use_membership_checkout' }, 409);
     const paddle = paddleClient(config.environment);
     let customerId = owner?.customer_id;
 

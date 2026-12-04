@@ -18,3 +18,5 @@ verify_jwt = false
 [functions.manual-payment]
 # POST requests verify the user token in code; GET approve links are checked by a secret token.
 verify_jwt = false
+[functions.paddle-membership]
+verify_jwt = false

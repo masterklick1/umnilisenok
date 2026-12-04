@@ -8,12 +8,13 @@ try {
     CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);`);
   await db.exec(await Deno.readTextFile('supabase/migrations/20261116083333_paddle_full_access.sql'));
   await db.exec(await Deno.readTextFile('supabase/migrations/20261125130000_paddle_sandbox_subscriptions.sql'));
+  await db.exec(await Deno.readTextFile('supabase/migrations/20261204120000_membership_access_until.sql'));
   for (const environment of ['sandbox', 'live']) {
     await db.query(`SELECT record_paddle_customer($1,'ctm_test','owner@example.com',now())`, [environment]);
   }
   const data = { id: 'sub_test', customerId: 'ctm_test', status: 'active',
     priceId: 'price_latest', productId: 'product_latest', items: [],
-    scheduledChangeAction: 'cancel', scheduledChangeAt: '2030-01-01T00:00:00Z', createdAt: '2026-01-01T00:00:00Z' };
+    scheduledChangeAction: 'cancel', scheduledChangeAt: '2030-01-01T00:00:00Z', createdAt: '2026-01-01T00:00:00Z', accessUntil: '2030-01-01T00:00:00Z' };
   const save = (environment: string, at: string, status: string) => db.query(
     `SELECT record_paddle_subscription($1,$2,$3::jsonb)`, [environment, at, JSON.stringify({ ...data, status })]);
   await save('sandbox', '2026-02-02T00:00:00Z', 'active');
@@ -25,6 +26,8 @@ try {
   assert.equal(result.rows.length, 1);
   assert.equal(result.rows[0].status, 'active');
   assert.equal(result.rows[0].scheduled_change_action, 'cancel');
+  const expiry = await db.query<{ deadline: string }>(`SELECT access_until::text AS deadline FROM paddle_subscriptions WHERE environment='sandbox'`);
+  assert.match(expiry.rows[0].deadline, /2030-01-01/);
   await save('sandbox', '2026-02-03T00:00:00Z', 'canceled');
   result = await db.query(`SELECT status FROM paddle_subscriptions WHERE environment='sandbox'`);
   assert.equal(result.rows[0].status, 'canceled');

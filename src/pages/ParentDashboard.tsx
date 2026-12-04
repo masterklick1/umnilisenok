@@ -18,6 +18,7 @@ import { InvitePanel } from "@/components/parental/InvitePanel";
 import { SelectedChildBar } from "@/components/parental/SelectedChildBar";
 import { FeedbackDialog } from "@/components/parental/FeedbackDialog";
 import { PaymentAccessStatus } from "@/components/parental/PaymentAccessStatus";
+import { MembershipAccessStatus } from '@/components/parental/MembershipAccessStatus';
 import {
   ArrowLeft,
   Users,
@@ -504,6 +505,7 @@ export default function ParentDashboard() {
         <div className="mb-6 flex justify-start"><LanguageSwitcher /></div>
 
         <PaymentAccessStatus />
+        <MembershipAccessStatus />
 
         {/* Push subscription status card */}
         {pushPerm !== "unsupported" && (

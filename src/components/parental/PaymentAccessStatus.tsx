@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Capacitor } from "@capacitor/core";
 import { CheckCircle2, Clock3, ReceiptText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -42,7 +41,7 @@ export function PaymentAccessStatus() {
         </div>
       ) : isError ? (
         <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-muted-foreground">Не удалось проверить статус оплаты.</p><Button size="sm" variant="outline" onClick={() => void refetch()}>Повторить</Button></div>
-      ) : !Capacitor.isNativePlatform() ? (
+      ) : (
         <Button asChild variant="outline"><Link to="/checkout">Полный доступ</Link></Button>
       ) : null}
       <Dialog open={open} onOpenChange={close}>

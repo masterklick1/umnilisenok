@@ -69,7 +69,21 @@ Deno.serve(async request => {
       customerId = customer.id;
     }
     // Only the signed-in parent's server-owned customer is used. No client ownership data.
+    const { data: claim, error: claimError } = await database.rpc('claim_membership_checkout', {
+      p_user_id: user.id, p_product_id: config.productId, p_price_id: priceId,
+    });
+    if (claimError) throw claimError;
+    if (claim.blocked) return reply({ error: 'manage_existing_subscription' }, 409);
+    if (!claim.acquired) {
+      if (claim.priceId !== priceId) return reply({ error: 'checkout_pending_other_plan' }, 409);
+      if (!claim.transactionId) return reply({ error: 'checkout_preparing' }, 409);
+      return reply({ transactionId: claim.transactionId, priceId, customerId });
+    }
     const transaction = await paddle.transactions.create({ customerId, items: [{ priceId, quantity: 1 }] });
+    const { error: lockError } = await database.from('paddle_membership_checkouts')
+      .update({ transaction_id: transaction.id, updated_at: new Date().toISOString() })
+      .eq('user_id', user.id).eq('price_id', priceId).eq('state', 'pending');
+    if (lockError) throw lockError;
     return reply({ transactionId: transaction.id, priceId, customerId });
   } catch {
     return reply({ error: 'membership_unavailable' }, 503);

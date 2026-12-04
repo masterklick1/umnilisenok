@@ -66,6 +66,17 @@ async function handleWebhook(request: Request): Promise<Response> {
             accessUntil: sub.currentBillingPeriod?.endsAt ?? sub.nextBilledAt ?? sub.scheduledChange?.effectiveAt ?? null },
         });
         if (error) throw error;
+        if (sub.status === 'canceled') {
+          const { data: transactions, error: transactionError } = await database.from('paddle_subscription_transactions')
+            .select('transaction_id').eq('environment', 'live').eq('subscription_id', sub.id);
+          if (transactionError) throw transactionError;
+          if (transactions.length) {
+            const { error: settledError } = await database.from('paddle_membership_checkouts')
+              .update({ state: 'settled', updated_at: new Date().toISOString() })
+              .in('transaction_id', transactions.map(transaction => transaction.transaction_id));
+            if (settledError) throw settledError;
+          }
+        }
         break;
       }
       case EventName.CustomerCreated:

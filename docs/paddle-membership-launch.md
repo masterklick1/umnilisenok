@@ -40,11 +40,11 @@ Never put API keys or signing secrets in the repository or chat.
 The user applies SQL manually in the **Lovable Cloud database for this app**,
 not either unrelated connected Supabase project.
 Prerequisite: `20261125130000_paddle_sandbox_subscriptions.sql` must already be
-applied. Then apply `20261204120000_membership_access_until.sql` once.
+applied. Then apply `20261204120000_membership_access_until.sql` and `20261204121000_membership_checkout_guard.sql` in order.
 It only adds a nullable expiry column and updates the existing guarded RPC.
 No hosted SQL was executed during this change.
 
-Deploy `paddle-membership`, `paddle-webhook`, and `paddle-account` together.
+Deploy `paddle-membership`, `paddle-webhook`, `paddle-account`, `analyze-child`, and `analyze-monitoring` together.
 Keep the existing live webhook URL and **its existing signing secret**.
 In the existing live notification destination, add:
 `subscription.created`, `subscription.updated`, `subscription.trialing`,
@@ -82,10 +82,11 @@ release those files only with the matching application and server configuration.
 2. Confirm signature-verified 2xx deliveries, an owned `paddle_customers` row,
    live subscription/transaction rows, and correct `access_until` from Paddle.
 3. Confirm parent access and inherited access for their linked child; another family
-   and unrelated Paddle product must not grant access. Verify every paid feature's
-   own API endpoint also enforces entitlements before costly operations. The route
-   guard is UI protection, not a replacement for backend authorization; independent
-   AI/reading providers need a separate audit before calling monetization complete.
+   and unrelated Paddle product must not grant access. Verify paid-feature behavior before costly operations. Both existing Lovable AI
+   endpoints (`analyze-child` and `analyze-monitoring`) now check server-owned
+   entitlements before the AI request. The page reader and speech lesson use
+   on-device/browser processing; the route guard controls their normal UI access.
+   Existing basic parental safety services are not disabled by the payment guard.
 4. Schedule cancellation: access stays until `access_until`. Immediate cancellation:
    denied. A stale/duplicate webhook cannot restore an older active state. Expiry
    denies access even if an ending webhook is delayed; missing renewal notifications
@@ -93,13 +94,17 @@ release those files only with the matching application and server configuration.
 5. Confirm existing approved manual payments and historical lifetime purchases still
    grant access without a new subscription; never modify their rows.
 6. Confirm closing/erroring checkout re-enables its button; repeat clicks and multiple
-   tabs must not create duplicate subscriptions. Cross-tab checkout serialization is
-   **not implemented yet** and is a release blocker until tested/fixed.
+   tabs must not create duplicate subscriptions. The server-only checkout guard serializes attempts per parent and reuses the same
+   transaction instead of creating another. Selecting another plan after checkout
+   has started requires returning to the original plan or support. If the process
+   fails after claiming but before saving the transaction, it fails closed; support
+   must inspect Paddle before resetting the internal coordination state. No timed
+   retry blindly creates a second transaction.
 7. Returning customers who canceled monthly cannot receive another trial: this initial
    implementation explicitly asks them to contact support. A self-service restart
    without a trial needs a separate no-trial monthly price and remains follow-up work.
 8. Validate the Android build: no new native purchase link is introduced by the guard.
-   Review portal links in the membership page under the applicable store policy.
+   The membership page also hides external portal links in the native runtime.
 9. Confirm public HTTPS legal pages, prices, contact path and approved checkout domain.
 10. Confirm webhook IP restrictions at a trusted ingress; preserve signature checks.
     The existing Edge webhook still uses signature verification only. Do not trust a
@@ -109,7 +114,7 @@ release those files only with the matching application and server configuration.
 
 - Frontend TypeScript and targeted ESLint.
 - Production Vite build.
-- Server typecheck for all three affected functions.
+- Server typecheck for all five affected functions.
 - Membership policy tests: trial/annual access, exact expiry, scheduled cancellation,
   invalid product/price, and revoked statuses.
 - Disposable PostgreSQL migration/RPC tests: ordering, replay, environment isolation,

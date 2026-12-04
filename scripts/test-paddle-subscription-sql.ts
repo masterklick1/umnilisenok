@@ -9,6 +9,18 @@ try {
   await db.exec(await Deno.readTextFile('supabase/migrations/20261116083333_paddle_full_access.sql'));
   await db.exec(await Deno.readTextFile('supabase/migrations/20261125130000_paddle_sandbox_subscriptions.sql'));
   await db.exec(await Deno.readTextFile('supabase/migrations/20261204120000_membership_access_until.sql'));
+  await db.exec(await Deno.readTextFile('supabase/migrations/20261204121000_membership_checkout_guard.sql'));
+  const testUser = '11111111-1111-4111-8111-111111111111';
+  await db.query('INSERT INTO auth.users(id) VALUES($1)', [testUser]);
+  const claim = async (price: string) => (await db.query<{ result: { acquired: boolean; priceId: string; transactionId: string | null } }>(
+    'SELECT claim_membership_checkout($1,$2,$3) AS result', [testUser, 'full_access', price])).rows[0].result;
+  assert.equal((await claim('monthly')).acquired, true);
+  assert.equal((await claim('monthly')).acquired, false);
+  await db.query("UPDATE paddle_membership_checkouts SET transaction_id='txn_existing' WHERE user_id=$1", [testUser]);
+  const repeated = await claim('annual');
+  assert.equal(repeated.acquired, false);
+  assert.equal(repeated.priceId, 'monthly');
+  assert.equal(repeated.transactionId, 'txn_existing');
   for (const environment of ['sandbox', 'live']) {
     await db.query(`SELECT record_paddle_customer($1,'ctm_test','owner@example.com',now())`, [environment]);
   }
@@ -39,5 +51,6 @@ try {
   await db.exec('SET ROLE authenticated');
   await assert.rejects(db.query('SELECT * FROM paddle_subscriptions'), /permission denied/);
   await assert.rejects(db.query(`SELECT record_paddle_subscription('sandbox',now(),'{}'::jsonb)`), /permission denied/);
+  await assert.rejects(db.query('SELECT * FROM paddle_membership_checkouts'), /permission denied/);
   console.log('PASS: migration, replay, ordering, environment isolation, transaction ordering, permissions');
 } finally { await db.close(); }

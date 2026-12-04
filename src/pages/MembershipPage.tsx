@@ -55,7 +55,11 @@ export default function MembershipPage() {
           successUrl: new URL('/membership?checkout=complete', window.location.origin).href } });
     } catch (e) {
       setBusy(false);
-      setError(e instanceof Error && e.message === 'trial_already_used'
+      setError(e instanceof Error && e.message === 'checkout_pending_other_plan'
+        ? t('Оформление другого тарифа уже начато. Выберите первоначальный тариф, чтобы продолжить, или обратитесь в поддержку.', 'Checkout for a different plan has already started. Select your original plan to continue, or contact support.')
+        : e instanceof Error && e.message === 'checkout_preparing'
+        ? t('Оформление уже готовится. Подождите и попробуйте ещё раз. Если сообщение остаётся, напишите в поддержку.', 'Checkout is already being prepared. Wait and retry. If this persists, contact support.')
+        : e instanceof Error && e.message === 'trial_already_used'
         ? t('Пробный период уже использован. Для возобновления месячной подписки напишите masterklick1@gmail.com.', 'Your trial has already been used. Email masterklick1@gmail.com to restart a monthly subscription.')
         : t('Не удалось открыть оплату. Обновите страницу или обратитесь в поддержку.', 'Could not open checkout. Refresh the page or contact support.'));
     }

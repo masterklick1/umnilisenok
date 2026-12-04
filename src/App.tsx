@@ -37,8 +37,10 @@ import { ScreenTimeGuard } from "./components/child/ScreenTimeGuard";
 import { Capacitor } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { TOYS_LESSON_PATH } from "@/lib/toys-lesson";
+import { MembershipGate } from '@/components/MembershipGate';
 
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
+const MembershipPage = lazy(() => import("./pages/MembershipPage"));
 const SandboxPricingPage = lazy(() => import("./pages/SandboxPricingPage"));
 const SandboxBillingPage = lazy(() => import("./pages/SandboxBillingPage"));
 const CheckoutWelcomePage = lazy(() => import("./pages/CheckoutPage").then((module) => ({ default: module.CheckoutWelcomePage })));
@@ -159,7 +161,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <Navigate to="/auth" replace />;
   }
 
-  return <>{children}</>;
+  return <MembershipGate>{children}</MembershipGate>;
 };
 
 const ParentOnlyRoute = ({ children }: { children: React.ReactNode }) => {
@@ -209,7 +211,8 @@ const AppContent = () => (
           <Routes>
             {/* Публичные роуты */}
             <Route path="/auth" element={<AuthPage />} />
-            <Route path="/checkout" element={<Suspense fallback={<LoadingScreen />}><CheckoutPage /></Suspense>} />
+            <Route path="/checkout" element={<Suspense fallback={<LoadingScreen />}>{import.meta.env.VITE_PADDLE_MEMBERSHIP_ENABLED === 'true' ? <MembershipPage /> : <CheckoutPage />}</Suspense>} />
+            <Route path="/membership" element={<Suspense fallback={<LoadingScreen />}><MembershipPage /></Suspense>} />
             <Route path="/welcome" element={<Suspense fallback={<LoadingScreen />}><BillingWelcomePage /></Suspense>} />
             <Route path="/sandbox/pricing" element={<Suspense fallback={<LoadingScreen />}><SandboxPricingPage /></Suspense>} />
             <Route path="/sandbox/billing" element={<Suspense fallback={<LoadingScreen />}><SandboxBillingPage /></Suspense>} />

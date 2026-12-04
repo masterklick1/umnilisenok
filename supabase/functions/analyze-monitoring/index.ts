@@ -1,5 +1,6 @@
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { parentHasFullAccess } from '../_shared/membership.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -25,6 +26,12 @@ Deno.serve(async (req) => {
     if (userErr || !user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (Deno.env.get('PADDLE_MEMBERSHIP_ENABLED') === 'true' && !await parentHasFullAccess(user.id)) {
+      return new Response(JSON.stringify({ error: 'subscription_required' }), {
+        status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 

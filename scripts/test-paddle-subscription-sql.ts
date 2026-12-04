@@ -8,12 +8,28 @@ try {
     CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);`);
   await db.exec(await Deno.readTextFile('supabase/migrations/20261116083333_paddle_full_access.sql'));
   await db.exec(await Deno.readTextFile('supabase/migrations/20261125130000_paddle_sandbox_subscriptions.sql'));
+  await db.exec(await Deno.readTextFile('supabase/migrations/20261204120000_membership_access_until.sql'));
+  await db.exec(await Deno.readTextFile('supabase/migrations/20261204121000_membership_checkout_guard.sql'));
+  const testUser = '11111111-1111-4111-8111-111111111111';
+  await db.query('INSERT INTO auth.users(id) VALUES($1)', [testUser]);
+  const claim = async (price: string) => (await db.query<{ result: { acquired: boolean; priceId: string; transactionId: string | null } }>(
+    'SELECT claim_membership_checkout($1,$2,$3) AS result', [testUser, 'full_access', price])).rows[0].result;
+  assert.equal((await claim('monthly')).acquired, true);
+  assert.equal((await claim('monthly')).acquired, false);
+  await db.query("UPDATE paddle_membership_checkouts SET transaction_id='txn_existing' WHERE user_id=$1", [testUser]);
+  const repeated = await claim('annual');
+  assert.equal(repeated.acquired, false);
+  assert.equal(repeated.priceId, 'monthly');
+  assert.equal(repeated.transactionId, 'txn_existing');
+  // The manual Lovable bundle can be retried without losing existing state.
+  for (let i = 0; i < 2; i++) await db.exec(await Deno.readTextFile('docs/paddle-membership-setup.sql'));
+  assert.equal((await claim('monthly')).transactionId, 'txn_existing');
   for (const environment of ['sandbox', 'live']) {
     await db.query(`SELECT record_paddle_customer($1,'ctm_test','owner@example.com',now())`, [environment]);
   }
   const data = { id: 'sub_test', customerId: 'ctm_test', status: 'active',
     priceId: 'price_latest', productId: 'product_latest', items: [],
-    scheduledChangeAction: 'cancel', scheduledChangeAt: '2030-01-01T00:00:00Z', createdAt: '2026-01-01T00:00:00Z' };
+    scheduledChangeAction: 'cancel', scheduledChangeAt: '2030-01-01T00:00:00Z', createdAt: '2026-01-01T00:00:00Z', accessUntil: '2030-01-01T00:00:00Z' };
   const save = (environment: string, at: string, status: string) => db.query(
     `SELECT record_paddle_subscription($1,$2,$3::jsonb)`, [environment, at, JSON.stringify({ ...data, status })]);
   await save('sandbox', '2026-02-02T00:00:00Z', 'active');
@@ -25,6 +41,8 @@ try {
   assert.equal(result.rows.length, 1);
   assert.equal(result.rows[0].status, 'active');
   assert.equal(result.rows[0].scheduled_change_action, 'cancel');
+  const expiry = await db.query<{ deadline: string }>(`SELECT access_until::text AS deadline FROM paddle_subscriptions WHERE environment='sandbox'`);
+  assert.match(expiry.rows[0].deadline, /2030-01-01/);
   await save('sandbox', '2026-02-03T00:00:00Z', 'canceled');
   result = await db.query(`SELECT status FROM paddle_subscriptions WHERE environment='sandbox'`);
   assert.equal(result.rows[0].status, 'canceled');
@@ -36,5 +54,6 @@ try {
   await db.exec('SET ROLE authenticated');
   await assert.rejects(db.query('SELECT * FROM paddle_subscriptions'), /permission denied/);
   await assert.rejects(db.query(`SELECT record_paddle_subscription('sandbox',now(),'{}'::jsonb)`), /permission denied/);
+  await assert.rejects(db.query('SELECT * FROM paddle_membership_checkouts'), /permission denied/);
   console.log('PASS: migration, replay, ordering, environment isolation, transaction ordering, permissions');
 } finally { await db.close(); }

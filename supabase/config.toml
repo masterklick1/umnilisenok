@@ -20,3 +20,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.paddle-membership]
 verify_jwt = false
+
+[functions.child-access-request]
+# Bearer token verified with Auth inside the handler.
+verify_jwt = false

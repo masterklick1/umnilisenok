@@ -109,7 +109,12 @@ workflows:
       - name: Set versionCode from Codemagic build number
         script: |
           cd android
-          sed -i.bak "s/versionCode [0-9]*/versionCode $(($BUILD_NUMBER + 1))/" app/build.gradle
+          REPO_VERSION_CODE=$(awk '/versionCode [0-9]+/ { print $2; exit }' app/build.gradle)
+          NEXT_VERSION_CODE=$((${BUILD_NUMBER:-0} + 1))
+          if [ "$NEXT_VERSION_CODE" -lt "$REPO_VERSION_CODE" ]; then
+            NEXT_VERSION_CODE="$REPO_VERSION_CODE"
+          fi
+          sed -i.bak "s/versionCode [0-9]*/versionCode $NEXT_VERSION_CODE/" app/build.gradle
       - name: Configure release signing in build.gradle
         script: |
           GRADLE_FILE="android/app/build.gradle"

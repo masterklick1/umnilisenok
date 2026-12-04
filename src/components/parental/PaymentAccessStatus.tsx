@@ -43,7 +43,7 @@ export function PaymentAccessStatus() {
         <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-muted-foreground">Не удалось проверить статус оплаты.</p><Button size="sm" variant="outline" onClick={() => void refetch()}>Повторить</Button></div>
       ) : (
         <Button asChild variant="outline"><Link to="/checkout">Полный доступ</Link></Button>
-      ) : null}
+      )}
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>

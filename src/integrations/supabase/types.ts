@@ -661,6 +661,34 @@ export type Database = {
         }
         Relationships: []
       }
+      paddle_membership_checkouts: {
+        Row: {
+          price_id: string
+          product_id: string
+          state: string
+          transaction_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          price_id: string
+          product_id: string
+          state?: string
+          transaction_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          price_id?: string
+          product_id?: string
+          state?: string
+          transaction_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       paddle_purchases: {
         Row: {
           completed_at: string | null
@@ -741,6 +769,7 @@ export type Database = {
       }
       paddle_subscriptions: {
         Row: {
+          access_until: string | null
           created_at: string
           customer_id: string
           environment: string
@@ -757,6 +786,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_until?: string | null
           created_at?: string
           customer_id: string
           environment: string
@@ -772,6 +802,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          access_until?: string | null
           created_at?: string
           customer_id?: string
           environment?: string
@@ -1407,6 +1438,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_membership_checkout: {
+        Args: { p_price_id: string; p_product_id: string; p_user_id: string }
+        Returns: Json
+      }
       claim_reward_item: { Args: { _item_id: string }; Returns: boolean }
       claim_reward_pet: {
         Args: { _name: string; _pet_id: string }

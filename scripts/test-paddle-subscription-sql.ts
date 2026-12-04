@@ -21,6 +21,9 @@ try {
   assert.equal(repeated.acquired, false);
   assert.equal(repeated.priceId, 'monthly');
   assert.equal(repeated.transactionId, 'txn_existing');
+  // The manual Lovable bundle can be retried without losing existing state.
+  for (let i = 0; i < 2; i++) await db.exec(await Deno.readTextFile('docs/paddle-membership-setup.sql'));
+  assert.equal((await claim('monthly')).transactionId, 'txn_existing');
   for (const environment of ['sandbox', 'live']) {
     await db.query(`SELECT record_paddle_customer($1,'ctm_test','owner@example.com',now())`, [environment]);
   }

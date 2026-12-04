@@ -2,7 +2,7 @@
 
 Repository: `masterklick1/umnilisenok`. This branch is a review/staging change,
 not a completed live catalog migration. Do not publish until the checks below pass.
-No live catalog entities, tokens, secrets, customers or subscriptions were modified.
+The agent did not modify live catalog entities, tokens, secrets, customers or subscriptions. The user created the two membership prices through the dashboard.
 
 ## Agreed offer
 
@@ -22,7 +22,12 @@ No live catalog entities, tokens, secrets, customers or subscriptions were modif
 In **live** Catalog → Products, reuse the existing full-access product
 `pro_01m7hmx1psx9rm0yfm161y2ar5`. Keep its USD 1 one-time price
 `pri_01m7hmyq4c89kvbatnev8mppd0` unchanged for historical purchases.
-Create two **additional** prices (not edits to the old price):
+The user created the two additional live prices and supplied these IDs. Their complete API settings still need an authenticated read or checkout verification:
+
+- Monthly, reported as USD 3/month with 3 trial days: `pri_01m900ah3hzry1s20m78dx7pjg`.
+- Annual, reported as USD 25/year: `pri_01m900h2ea10eew8crahtnkm7h`.
+
+Expected settings (the old one-time price is unchanged):
 
 | Price | Base amount | Billing cycle | Free trial | Payment method |
 |---|---|---|---|---|
@@ -40,7 +45,7 @@ Never put API keys or signing secrets in the repository or chat.
 The user applies SQL manually in the **Lovable Cloud database for this app**,
 not either unrelated connected Supabase project.
 Prerequisite: `20261125130000_paddle_sandbox_subscriptions.sql` must already be
-applied. Then apply `20261204120000_membership_access_until.sql` and `20261204121000_membership_checkout_guard.sql` in order.
+applied. Then run `docs/paddle-membership-setup.sql` in Lovable SQL Editor. It bundles both new migrations in one transaction and can safely be retried. Alternatively apply the two numbered membership migrations in order, but do not run the original non-idempotent checkout-guard migration again.
 It only adds a nullable expiry column and updates the existing guarded RPC.
 No hosted SQL was executed during this change.
 
@@ -56,9 +61,9 @@ Server secrets, with the actual new live IDs (not placeholders):
 
 ```dotenv
 PADDLE_ENVIRONMENT=live
-PADDLE_MEMBERSHIP_PRODUCT_ID=pro_...
-PADDLE_MEMBERSHIP_MONTH_PRICE_ID=pri_...
-PADDLE_MEMBERSHIP_YEAR_PRICE_ID=pri_...
+PADDLE_MEMBERSHIP_PRODUCT_ID=pro_01m7hmx1psx9rm0yfm161y2ar5
+PADDLE_MEMBERSHIP_MONTH_PRICE_ID=pri_01m900ah3hzry1s20m78dx7pjg
+PADDLE_MEMBERSHIP_YEAR_PRICE_ID=pri_01m900h2ea10eew8crahtnkm7h
 PADDLE_LIVE_CLIENT_TOKEN=live_...
 PADDLE_MEMBERSHIP_ENABLED=true
 ```

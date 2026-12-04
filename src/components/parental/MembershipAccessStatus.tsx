@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Capacitor } from '@capacitor/core';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -22,6 +21,6 @@ export function MembershipAccessStatus() {
       : t('Активной подписки нет.', 'No active subscription.')}</p>
     {sub?.access_until && <p className="text-sm">{t('Доступ до: ', 'Access until: ')}{new Date(sub.access_until).toLocaleString(language)}</p>}
     {sub?.scheduled_change_action === 'cancel' && <p className="text-sm">{t('Автопродление отменено.', 'Automatic renewal is canceled.')}</p>}
-    {!Capacitor.isNativePlatform() && <Button asChild variant="outline"><Link to="/membership">{t('Полный доступ / управление подпиской', 'Full access / subscription management')}</Link></Button>}
+    <Button asChild variant="outline"><Link to="/membership">{t('Полный доступ / управление подпиской', 'Full access / subscription management')}</Link></Button>
   </section>;
 }

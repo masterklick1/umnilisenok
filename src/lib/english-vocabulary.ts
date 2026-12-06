@@ -95,8 +95,7 @@ export const ENGLISH_VOCABULARY = {
     { word: "Cherry", translation: "Вишня", emoji: "🍒" },
     { word: "Lemon", translation: "Лимон", emoji: "🍋" },
   ],
-
-  ,school: [
+  school: [
     { word: "Book", translation: "Книга", emoji: "📘" }, { word: "Pencil", translation: "Карандаш", emoji: "✏️" }, { word: "Bag", translation: "Рюкзак", emoji: "🎒" },
     { word: "Teacher", translation: "Учитель", emoji: "👩‍🏫" }, { word: "Desk", translation: "Парта", emoji: "🪑" }, { word: "Ruler", translation: "Линейка", emoji: "📏" },
   ],

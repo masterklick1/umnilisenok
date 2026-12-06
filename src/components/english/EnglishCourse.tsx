@@ -106,12 +106,10 @@ function spellingData(target: EnglishWord, seed: number) {
 function sentenceTiles(sentence: string, seed: number) {
   const tokens = sentence.trim().split(/\s+/).filter(Boolean).slice(0, 12);
   const shift = tokens.length > 1 ? (seed % (tokens.length - 1)) + 1 : 0;
+  const indexes = tokens.map((_, index) => index);
   return {
     tokens,
-    shuffled: [...tokens.slice(shift), ...tokens.slice(0, shift)].reverse().map((_, index, array) => {
-      const original = [...tokens.slice(shift), ...tokens.slice(0, shift)].reverse();
-      return original[index];
-    }),
+    shuffled: [...indexes.slice(shift), ...indexes.slice(0, shift)].reverse(),
   };
 }
 
@@ -139,7 +137,6 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const lesson = run ? LESSONS[run.lesson] : null;
   const exerciseCount = lesson && run ? run.order.length * lesson.exerciseTypes.length : 0;
   const done = !!run && run.step >= exerciseCount;
-  const currentRound = run && !done ? Math.floor(run.step / run.order.length) : 0;
   const currentSlot = run && !done ? run.step % run.order.length : 0;
   const targetIndex = run && !done ? run.order[currentSlot] : null;
   const target = lesson && targetIndex !== null ? lesson.words[targetIndex] : null;
@@ -149,7 +146,6 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const options = target && lesson ? makeWordOptions(target, lesson.allWords, optionSeed) : [];
   const spell = target && exerciseType === "spell" ? spellingData(target, optionSeed) : null;
   const tileData = example && exerciseType === "build" ? sentenceTiles(example.sentence, optionSeed) : null;
-  const unit = UNITS[selectedUnit] ?? UNITS[0];
 
   useEffect(() => () => { void stopSpeech(); }, []);
 

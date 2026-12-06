@@ -18,7 +18,7 @@ Deno.serve(async request => {
   if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
 
   try {
-    const bearer = request.headers.get('Authorization')?.match(/^Bearer (\\S+)$/i)?.[1];
+    const bearer = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
     if (!bearer) return reply({ error: 'unauthorized' }, 401);
     const auth = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), {
       auth: { persistSession: false, autoRefreshToken: false },

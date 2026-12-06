@@ -455,6 +455,14 @@ export function EnglishCourse({ learner }: { learner: string }) {
                 <RotateCcw className="mr-2 h-5 w-5" /> {t("Повторить сложные слова", "Practice tricky words")}
               </Button>
             )}
+            {course.reviewQueue.length > 0 && (
+              <Button size="lg" variant="outline" className="w-full" onClick={() => {
+                const group = course.reviewQueue[0];
+                start(group.lesson, group.words);
+              }}>
+                <BookOpen className="mr-2 h-5 w-5" /> {t("Повторить слова из прошлых уроков", "Review words from earlier lessons")}
+              </Button>
+            )}
             {course.completed < LESSONS.length ? (
               <Button size="lg" className="w-full bg-teal-700 hover:bg-teal-800" onClick={() => start(course.completed)}>
                 {t("Следующий урок", "Next lesson")} <ArrowRight className="ml-2 h-5 w-5" />
@@ -646,6 +654,15 @@ export function EnglishCourse({ learner }: { learner: string }) {
             {completed ? t("Продолжить обучение", "Continue learning") : t("Начать обучение", "Start learning")} <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
         ) : <p className="font-bold text-lime-200">{t("Поздравляем! Ты прошёл весь курс!", "Congratulations! You completed the whole course!")}</p>}
+        {reviewWordCount > 0 && (
+          <Button variant="outline" className="min-h-11 w-full border-teal-500 bg-teal-900 text-white hover:bg-teal-800 hover:text-white"
+            onClick={() => {
+              const group = course.reviewQueue[0];
+              start(group.lesson, group.words);
+            }}>
+            <RotateCcw className="mr-2 h-4 w-4" /> {t(`Повторить сложные слова · ${reviewWordCount}`, `Review tricky words · ${reviewWordCount}`)}
+          </Button>
+        )}
       </div>
 
       <div className="space-y-3 border-b border-teal-100 bg-teal-50 p-4 sm:p-5">

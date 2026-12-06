@@ -34,6 +34,17 @@ Deno.serve(async request => {
     if (profileError) throw profileError;
     if (profile?.role !== 'parent') return reply({ error: 'parent_account_required' }, 403);
 
+    const action = new URL(request.url).searchParams.get('action') ?? 'checkout';
+    if (action === 'status') {
+      const { data: subscriptions, error } = await database.from('lavatop_subscriptions')
+        .select('parent_contract_id,status,periodicity,access_until,cancelled_at')
+        .eq('user_id', user.id).order('last_event_at', { ascending: false });
+      if (error) throw error;
+      const active = (subscriptions ?? []).find(s =>
+        ['ACTIVE','CANCELLED'].includes(s.status) && s.access_until && Date.parse(s.access_until) > Date.now());
+      return reply({ paid: Boolean(active), subscription: active ?? null, subscriptions: subscriptions ?? [] });
+    }
+    if (action !== 'checkout') return reply({ error: 'unknown_action' }, 400);
     const body = await request.json().catch(() => ({}));
     const plan = body?.plan === 'month' || body?.plan === 'year' ? body.plan : null;
     if (!plan) return reply({ error: 'invalid_plan' }, 400);

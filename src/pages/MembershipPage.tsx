@@ -3,12 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { membershipPaddle, membershipRequest, onMembershipEvent, type MembershipConfig, type MembershipStatus } from '@/lib/membership';
+import { membershipPaddle, membershipRequest, lavaMembershipRequest, onMembershipEvent, type MembershipConfig, type MembershipStatus } from '@/lib/membership';
 
 export default function MembershipPage() {
   const { user, loading, isDemo } = useAuth();
   const { t, language } = useLanguage();
   const [plan, setPlan] = useState<'month' | 'year'>('month');
+  const [paymentProvider, setPaymentProvider] = useState<'paddle' | 'lavatop'>('paddle');
   const [busy, setBusy] = useState(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
@@ -16,16 +17,25 @@ export default function MembershipPage() {
     queryFn: () => membershipRequest<MembershipConfig>('config'), retry: false });
   const status = useQuery({ queryKey: ['membership-status', user?.id], enabled: Boolean(user && !isDemo),
     queryFn: () => membershipRequest<MembershipStatus>('status'), refetchInterval: 5000, retry: false });
+  const lavaStatus = useQuery({ queryKey: ['lavatop-membership-status', user?.id], enabled: Boolean(user && !isDemo),
+    queryFn: () => lavaMembershipRequest<{ paid: boolean; subscription: { parent_contract_id: string; status: string; periodicity: string; access_until: string | null; cancelled_at: string | null } | null }>('status'),
+    retry: false });
   const preview = useQuery({ queryKey: ['membership-prices', config.data?.prices, status.data?.customerId, user?.id],
-    enabled: Boolean(config.data && (!user || isDemo || status.isSuccess)),
+    enabled: paymentProvider === 'paddle' && Boolean(config.data && (!user || isDemo || status.isSuccess)),
     queryFn: async () => {
       const paddle = await membershipPaddle(config.data!, status.data?.customerId);
       const { data } = await paddle.PricePreview({ items: Object.values(config.data!.prices).map(priceId => ({ priceId, quantity: 1 })) });
       return Object.fromEntries(data.details.lineItems.map(item => [item.price.id, item.formattedTotals.total]));
     }, retry: false });
-  const active = status.data?.subscriptions.find(sub => ['active', 'trialing', 'past_due', 'paused'].includes(sub.status));
+  const paddleActive = status.data?.subscriptions.find(sub => ['active', 'trialing', 'past_due', 'paused'].includes(sub.status));
+  const lavaActive = lavaStatus.data?.subscription && lavaStatus.data.paid ? lavaStatus.data.subscription : null;
+  const active = paddleActive ?? (lavaActive ? { status: 'active', access_until: lavaActive.access_until,
+    scheduled_change_action: lavaActive.status === 'CANCELLED' ? 'cancel' : null,
+    scheduled_change_at: lavaActive.cancelled_at } : undefined);
+  const activeProvider = paddleActive ? 'paddle' : lavaActive ? 'lavatop' : null;
   const priceId = config.data?.prices[plan];
   const total = priceId ? preview.data?.[priceId] : undefined;
+  const priceReady = paymentProvider === 'lavatop' || Boolean(total);
   useEffect(() => onMembershipEvent(event => {
     if (['checkout.closed', 'checkout.error', 'checkout.failed', 'checkout.completed'].includes(event.name ?? '')) setBusy(false);
   }), []);
@@ -33,6 +43,10 @@ export default function MembershipPage() {
   async function manage() {
     setBusy(true); setError('');
     try {
+      if (activeProvider === 'lavatop') {
+        window.open('https://lava.top', '_blank', 'noopener,noreferrer');
+        return;
+      }
       const { url } = await membershipRequest<{ url: string }>('portal');
       const target = new URL(url);
       if (target.protocol !== 'https:' || !target.hostname.endsWith('.paddle.com')) throw new Error('Invalid portal');
@@ -42,9 +56,17 @@ export default function MembershipPage() {
   }
 
   async function subscribe() {
-    if (!config.data || !priceId || !total || !consent || busy || !user || isDemo || status.data?.paid !== false || active) return;
+    if (!consent || busy || !user || isDemo || status.data?.paid !== false || lavaStatus.data?.paid || active) return;
     setBusy(true); setError('');
     try {
+      if (paymentProvider === 'lavatop') {
+        const result = await lavaMembershipRequest<{ url: string; invoiceId: string }>('checkout', { plan });
+        const target = new URL(result.url);
+        if (target.protocol !== 'https:') throw new Error('Invalid Lava checkout URL');
+        window.location.assign(target.href);
+        return;
+      }
+      if (!config.data || !priceId || !total) throw new Error('Paddle price unavailable');
       const result = await membershipRequest<{ transactionId: string; priceId: string; customerId: string }>('checkout', { priceId });
       if (result.priceId !== priceId || !/^txn_[a-z0-9]{26}$/.test(result.transactionId)) throw new Error('Invalid checkout');
       const paddle = await membershipPaddle(config.data, result.customerId);
@@ -93,7 +115,9 @@ export default function MembershipPage() {
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} className="mt-1" />
           <span>{t('Я согласен с выбранной ценой и автопродлением. Я прочитал ', 'I agree to the selected price and automatic renewal. I have read the ')}<a href="/terms.html" className="underline">{t('условия', 'terms')}</a>{t(' и ', ' and ')}<a href="/refunds.html" className="underline">{t('правила возврата и отмены', 'refund and cancellation policy')}</a>.</span></label>
         {!user || isDemo ? <Button asChild><a href="/auth?mode=login&next=checkout">{t('Войти как родитель', 'Sign in as a parent')}</a></Button>
-          : <Button onClick={subscribe} disabled={loading || busy || !consent || !total || status.data?.paid !== false}>{busy ? t('Открываем…', 'Opening…') : plan === 'month' ? t('Начать 3 дня бесплатно', 'Start 3 days free') : t('Оформить годовой доступ', 'Get annual access')}</Button>}
+          : <Button onClick={subscribe} disabled={loading || busy || !consent || !priceReady || status.data?.paid !== false || Boolean(lavaStatus.data?.paid)}>{busy ? t('Открываем…', 'Opening…') : paymentProvider === 'lavatop'
+              ? t('Оплатить через Lava.top', 'Pay with Lava.top')
+              : plan === 'month' ? t('Начать 3 дня бесплатно', 'Start 3 days free') : t('Оформить годовой доступ', 'Get annual access')}</Button>}
         {(config.isError || preview.isError || status.isError) && <p role="alert">{t('Подписка пока недоступна. Попробуйте позже или напишите в поддержку.', 'Subscriptions are currently unavailable. Try later or contact support.')}</p>}
         {!!status.data?.customerId && <Button variant="outline" onClick={manage} disabled={busy}>{t('История и управление подпиской', 'Billing history and subscription management')}</Button>}
       </>}

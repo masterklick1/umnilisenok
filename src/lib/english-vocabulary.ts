@@ -95,4 +95,89 @@ export const ENGLISH_VOCABULARY = {
     { word: "Cherry", translation: "Вишня", emoji: "🍒" },
     { word: "Lemon", translation: "Лимон", emoji: "🍋" },
   ],
+
+  ,school: [
+    { word: "Book", translation: "Книга", emoji: "📘" }, { word: "Pencil", translation: "Карандаш", emoji: "✏️" }, { word: "Bag", translation: "Рюкзак", emoji: "🎒" },
+    { word: "Teacher", translation: "Учитель", emoji: "👩‍🏫" }, { word: "Desk", translation: "Парта", emoji: "🪑" }, { word: "Ruler", translation: "Линейка", emoji: "📏" },
+  ],
+  toys: [
+    { word: "Ball", translation: "Мяч", emoji: "⚽" }, { word: "Doll", translation: "Кукла", emoji: "🪆" }, { word: "Teddy bear", translation: "Плюшевый мишка", emoji: "🧸" },
+    { word: "Kite", translation: "Воздушный змей", emoji: "🪁" }, { word: "Puzzle", translation: "Пазл", emoji: "🧩" }, { word: "Robot", translation: "Робот", emoji: "🤖" },
+  ],
+  rooms: [
+    { word: "Kitchen", translation: "Кухня", emoji: "🍽️" }, { word: "Bedroom", translation: "Спальня", emoji: "🛏️" }, { word: "Bathroom", translation: "Ванная", emoji: "🛁" },
+    { word: "Garden", translation: "Сад", emoji: "🌷" }, { word: "Balcony", translation: "Балкон", emoji: "🏡" }, { word: "Garage", translation: "Гараж", emoji: "🚗" },
+  ],
+  actions: [
+    { word: "Run", translation: "Бежать", emoji: "🏃" }, { word: "Jump", translation: "Прыгать", emoji: "🤸" }, { word: "Read", translation: "Читать", emoji: "📖" },
+    { word: "Write", translation: "Писать", emoji: "✍️" }, { word: "Eat", translation: "Есть", emoji: "🍽️" }, { word: "Sleep", translation: "Спать", emoji: "😴" },
+  ],
+  greetings: [
+    { word: "Hello", translation: "Привет", emoji: "👋" }, { word: "Goodbye", translation: "До свидания", emoji: "🙋" }, { word: "Thank you", translation: "Спасибо", emoji: "💛" },
+    { word: "Please", translation: "Пожалуйста", emoji: "🙏" }, { word: "Sorry", translation: "Извини", emoji: "🙂" }, { word: "Good morning", translation: "Доброе утро", emoji: "🌅" },
+  ],
+  prepositions: [
+    { word: "In", translation: "Внутри", emoji: "📦" }, { word: "On", translation: "На", emoji: "⬆️" }, { word: "Under", translation: "Под", emoji: "⬇️" },
+    { word: "Behind", translation: "Позади", emoji: "↩️" }, { word: "Next to", translation: "Рядом", emoji: "↔️" }, { word: "Between", translation: "Между", emoji: "↕️" },
+  ],
+  places: [
+    { word: "Park", translation: "Парк", emoji: "🌳" }, { word: "Shop", translation: "Магазин", emoji: "🏪" }, { word: "School", translation: "Школа", emoji: "🏫" },
+    { word: "Zoo", translation: "Зоопарк", emoji: "🦒" }, { word: "Hospital", translation: "Больница", emoji: "🏥" }, { word: "Library", translation: "Библиотека", emoji: "📚" },
+  ],
+  jobs: [
+    { word: "Doctor", translation: "Врач", emoji: "🧑‍⚕️" }, { word: "Cook", translation: "Повар", emoji: "👩‍🍳" }, { word: "Pilot", translation: "Пилот", emoji: "🧑‍✈️" },
+    { word: "Farmer", translation: "Фермер", emoji: "👨‍🌾" }, { word: "Artist", translation: "Художник", emoji: "🎨" }, { word: "Builder", translation: "Строитель", emoji: "👷" },
+  ],
+  sports: [
+    { word: "Football", translation: "Футбол", emoji: "⚽" }, { word: "Swimming", translation: "Плавание", emoji: "🏊" }, { word: "Running", translation: "Бег", emoji: "🏃" },
+    { word: "Tennis", translation: "Теннис", emoji: "🎾" }, { word: "Basketball", translation: "Баскетбол", emoji: "🏀" }, { word: "Cycling", translation: "Велоспорт", emoji: "🚴" },
+  ],
+  vegetables: [
+    { word: "Carrot", translation: "Морковь", emoji: "🥕" }, { word: "Potato", translation: "Картофель", emoji: "🥔" }, { word: "Tomato", translation: "Помидор", emoji: "🍅" },
+    { word: "Cucumber", translation: "Огурец", emoji: "🥒" }, { word: "Onion", translation: "Лук", emoji: "🧅" }, { word: "Corn", translation: "Кукуруза", emoji: "🌽" },
+  ],
+  drinks: [
+    { word: "Water", translation: "Вода", emoji: "💧" }, { word: "Milk", translation: "Молоко", emoji: "🥛" }, { word: "Juice", translation: "Сок", emoji: "🧃" },
+    { word: "Tea", translation: "Чай", emoji: "🍵" }, { word: "Lemonade", translation: "Лимонад", emoji: "🍋" }, { word: "Hot chocolate", translation: "Горячий шоколад", emoji: "☕" },
+  ],
+  sea: [
+    { word: "Fish", translation: "Рыба", emoji: "🐟" }, { word: "Shark", translation: "Акула", emoji: "🦈" }, { word: "Dolphin", translation: "Дельфин", emoji: "🐬" },
+    { word: "Whale", translation: "Кит", emoji: "🐳" }, { word: "Octopus", translation: "Осьминог", emoji: "🐙" }, { word: "Crab", translation: "Краб", emoji: "🦀" },
+  ],
+  bugs: [
+    { word: "Bee", translation: "Пчела", emoji: "🐝" }, { word: "Butterfly", translation: "Бабочка", emoji: "🦋" }, { word: "Ant", translation: "Муравей", emoji: "🐜" },
+    { word: "Spider", translation: "Паук", emoji: "🕷️" }, { word: "Ladybug", translation: "Божья коровка", emoji: "🐞" }, { word: "Beetle", translation: "Жук", emoji: "🪲" },
+  ],
+  shapes: [
+    { word: "Circle", translation: "Круг", emoji: "⚪" }, { word: "Square", translation: "Квадрат", emoji: "🟦" }, { word: "Triangle", translation: "Треугольник", emoji: "🔺" },
+    { word: "Star", translation: "Звезда", emoji: "⭐" }, { word: "Heart", translation: "Сердце", emoji: "❤️" }, { word: "Rectangle", translation: "Прямоугольник", emoji: "▭" },
+  ],
+  time: [
+    { word: "Today", translation: "Сегодня", emoji: "📅" }, { word: "Tomorrow", translation: "Завтра", emoji: "➡️" }, { word: "Yesterday", translation: "Вчера", emoji: "⬅️" },
+    { word: "Morning", translation: "Утро", emoji: "🌅" }, { word: "Afternoon", translation: "День", emoji: "☀️" }, { word: "Night", translation: "Ночь", emoji: "🌙" },
+  ],
+  feelings: [
+    { word: "I am happy", translation: "Я рад", emoji: "😄" }, { word: "I am tired", translation: "Я устал", emoji: "😴" }, { word: "I am hungry", translation: "Я голоден", emoji: "🍎" },
+    { word: "I am thirsty", translation: "Я хочу пить", emoji: "💧" }, { word: "I am fine", translation: "У меня всё хорошо", emoji: "😊" }, { word: "I am sad", translation: "Мне грустно", emoji: "😢" },
+  ],
+  questions: [
+    { word: "What is your name?", translation: "Как тебя зовут?", emoji: "❓" }, { word: "How are you?", translation: "Как дела?", emoji: "🙂" }, { word: "How old are you?", translation: "Сколько тебе лет?", emoji: "🎂" },
+    { word: "Where is it?", translation: "Где это?", emoji: "📍" }, { word: "What is this?", translation: "Что это?", emoji: "👀" }, { word: "Do you like it?", translation: "Тебе это нравится?", emoji: "❤️" },
+  ],
+  verbs: [
+    { word: "I like", translation: "Мне нравится", emoji: "❤️" }, { word: "I want", translation: "Я хочу", emoji: "🙋" }, { word: "I have", translation: "У меня есть", emoji: "🎁" },
+    { word: "I see", translation: "Я вижу", emoji: "👀" }, { word: "I can", translation: "Я умею", emoji: "💪" }, { word: "Let's play", translation: "Давай играть", emoji: "🎮" },
+  ],
+  adjectives: [
+    { word: "Big", translation: "Большой", emoji: "🐘" }, { word: "Small", translation: "Маленький", emoji: "🐭" }, { word: "Fast", translation: "Быстрый", emoji: "🐆" },
+    { word: "Slow", translation: "Медленный", emoji: "🐢" }, { word: "Hot", translation: "Горячий", emoji: "🔥" }, { word: "Cold", translation: "Холодный", emoji: "🧊" },
+  ],
+  manners: [
+    { word: "Yes", translation: "Да", emoji: "✅" }, { word: "No", translation: "Нет", emoji: "❌" }, { word: "Excuse me", translation: "Извините", emoji: "🙋" },
+    { word: "You're welcome", translation: "Не за что", emoji: "😊" }, { word: "Good night", translation: "Спокойной ночи", emoji: "🌙" }, { word: "See you", translation: "До встречи", emoji: "👋" },
+  ],
+  animalsExtra: [
+    { word: "Elephant", translation: "Слон", emoji: "🐘" }, { word: "Giraffe", translation: "Жираф", emoji: "🦒" }, { word: "Monkey", translation: "Обезьяна", emoji: "🐒" },
+    { word: "Lion", translation: "Лев", emoji: "🦁" }, { word: "Rabbit", translation: "Кролик", emoji: "🐰" }, { word: "Turtle", translation: "Черепаха", emoji: "🐢" },
+  ],
 };

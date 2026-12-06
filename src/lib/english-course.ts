@@ -24,28 +24,36 @@ type Unit = {
 const combine = (first: EnglishWord[], more: EnglishWord[]) => [...first, ...more];
 const example = (sentence: string, translation: string): EnglishExample => ({ sentence, translation });
 const withExample = (sentence: string, translation: string): EnglishExample => ({ sentence, translation });
+const articleFor = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
+const pluralFor = (word: string) => ({
+  Apple: "apples", Banana: "bananas", Orange: "oranges", Grapes: "grapes", Pear: "pears",
+  Cherry: "cherries", Lemon: "lemons", Mango: "mangoes", Peach: "peaches",
+  Watermelon: "watermelons", Pineapple: "pineapples", Strawberry: "strawberries",
+  Carrot: "carrots", Potato: "potatoes", Tomato: "tomatoes", Cucumber: "cucumbers",
+  Onion: "onions", Pepper: "peppers", Peas: "peas", Mushroom: "mushrooms",
+}[word] ?? word.toLowerCase());
 
 const BASE_UNITS: Unit[] = [
-  { title: "Animals", label: "Животные", icon: "🐾", words: combine(ENGLISH_ANIMALS, WORDS.animalsExtra), example: (w) => example(`I can see a ${w.word.toLowerCase()}.`, `Я вижу: ${w.translation.toLowerCase()}.`) },
+  { title: "Animals", label: "Животные", icon: "🐾", words: combine(ENGLISH_ANIMALS, WORDS.animalsExtra), example: (w) => example(`I can see ${articleFor(w.word)} ${w.word.toLowerCase()}.`, `Я вижу: ${w.translation.toLowerCase()}.`) },
   { title: "Colors", label: "Цвета", icon: "🎨", words: combine(WORDS.colors, WORDS.colorsMore), example: (w) => example(`The ball is ${w.word.toLowerCase()}.`, `Мяч ${w.translation.toLowerCase()} цвета.`) },
   { title: "Numbers", label: "Счёт", icon: "🔢", words: combine(WORDS.numbers, WORDS.numbersMore), example: (w) => example(`I can count to ${w.word.toLowerCase()}.`, `Я умею считать до ${w.translation.toLowerCase()}.`) },
   { title: "Food", label: "Еда", icon: "🍎", words: combine(WORDS.food, WORDS.foodMore), example: (w) => example(`I like ${w.word.toLowerCase()}.`, `Мне нравится: ${w.translation.toLowerCase()}.`) },
   { title: "Transport", label: "Транспорт", icon: "🚌", words: combine(WORDS.transport, WORDS.transportMore), example: (w) => example(`I go by ${w.word.toLowerCase()}.`, `Я еду на: ${w.translation.toLowerCase()}.`) },
-  { title: "Family", label: "Семья", icon: "👪", words: combine(WORDS.family, WORDS.familyMore), example: (w) => example(`This is my ${w.word.toLowerCase()}.`, `Это мой близкий человек: ${w.translation.toLowerCase()}.`) },
+  { title: "Family", label: "Семья", icon: "👪", words: combine(WORDS.family, WORDS.familyMore), example: (w) => example(w.word === "Parents" ? "These are my parents." : `This is my ${w.word.toLowerCase()}.`, w.word === "Parents" ? "Это мои родители." : `Это мой близкий человек: ${w.translation.toLowerCase()}.`) },
   { title: "Clothes", label: "Одежда", icon: "👕", words: combine(WORDS.clothes, WORDS.clothesMore), example: (w) => example(`I wear my ${w.word.toLowerCase()}.`, `Я надеваю: ${w.translation.toLowerCase()}.`) },
   { title: "My body", label: "Части тела", icon: "✋", words: combine([WORDS.body[1], WORDS.body[2], WORDS.body[4], WORDS.body[0], WORDS.body[3], WORDS.body[5]], WORDS.bodyMore), example: (w) => example(`Touch your ${w.word.toLowerCase()}.`, `Дотронься до части тела: ${w.translation.toLowerCase()}.`) },
   { title: "Nature", label: "Природа", icon: "🌻", words: combine(WORDS.nature, WORDS.natureMore), example: (w) => example(`Look at the ${w.word.toLowerCase()}.`, `Посмотри на: ${w.translation.toLowerCase()}.`) },
-  { title: "At home", label: "Дом", icon: "🏠", words: combine([WORDS.home[1], WORDS.home[2], WORDS.home[3], WORDS.home[0], WORDS.home[4], WORDS.home[5]], WORDS.homeMore), example: (w) => example(`This is in my home: the ${w.word.toLowerCase()}.`, `Это есть у меня дома: ${w.translation.toLowerCase()}.`) },
-  { title: "School", label: "Школа", icon: "🎒", words: combine(WORDS.school, WORDS.schoolMore), example: (w) => example(`I use a ${w.word.toLowerCase()} at school.`, `В школе я использую: ${w.translation.toLowerCase()}.`) },
+  { title: "At home", label: "Дом", icon: "🏠", words: combine([WORDS.home[1], WORDS.home[2], WORDS.home[3], WORDS.home[0], WORDS.home[4], WORDS.home[5]], WORDS.homeMore), example: (w) => example(`I can see the ${w.word.toLowerCase()} at home.`, `Я вижу дома: ${w.translation.toLowerCase()}.`) },
+  { title: "School", label: "Школа", icon: "🎒", words: combine(WORDS.school, WORDS.schoolMore), example: (w) => example(w.word === "Scissors" ? "I use scissors at school." : w.word === "Glue" ? "I use glue at school." : w.word === "Teacher" ? "My teacher is kind." : `I see ${articleFor(w.word)} ${w.word.toLowerCase()} at school.`, `В школе я вижу или использую: ${w.translation.toLowerCase()}.`) },
   { title: "Toys", label: "Игрушки", icon: "🧸", words: combine(WORDS.toys, WORDS.toysMore), example: (w) => example(`Let's play with the ${w.word.toLowerCase()}.`, `Давай поиграем с игрушкой: ${w.translation.toLowerCase()}.`) },
-  { title: "Rooms", label: "Комнаты", icon: "🛋️", words: combine(WORDS.rooms, WORDS.roomsMore), example: (w) => example(`I am in the ${w.word.toLowerCase()}.`, `Я нахожусь в комнате: ${w.translation.toLowerCase()}.`) },
+  { title: "Rooms", label: "Комнаты", icon: "🛋️", words: combine(WORDS.rooms, WORDS.roomsMore), example: (w) => example(w.word === "Stairs" ? "I am on the stairs." : `I am in the ${w.word.toLowerCase()}.`, `Я нахожусь здесь: ${w.translation.toLowerCase()}.`) },
   { title: "Actions", label: "Действия", icon: "🏃", words: combine(WORDS.actions, WORDS.actionsMore), example: (w) => example(`I can ${w.word.toLowerCase()}.`, `Я умею: ${w.translation.toLowerCase()}.`) },
   { title: "Greetings", label: "Приветствия", icon: "👋", words: combine(WORDS.greetings, WORDS.greetingsMore), example: (w) => example(`I can say: ${w.word}.`, `Я могу сказать: ${w.translation.toLowerCase()}.`) },
   { title: "Prepositions", label: "Где находится?", icon: "📍", words: combine(WORDS.prepositions, WORDS.prepositionsMore), example: (w) => example(w.word === "Between" ? "The ball is between the boxes." : `The ball is ${w.word.toLowerCase()} the box.`, w.word === "Between" ? "Мяч находится между коробками." : `Мяч находится: ${w.translation.toLowerCase()} коробки.`) },
   { title: "Places", label: "Места", icon: "🗺️", words: combine(WORDS.places, WORDS.placesMore), example: (w) => example(`Let's go to the ${w.word.toLowerCase()}.`, `Давай пойдём в: ${w.translation.toLowerCase()}.`) },
-  { title: "Jobs", label: "Профессии", icon: "👩‍🚒", words: combine(WORDS.jobs, WORDS.jobsMore), example: (w) => example(`My neighbour is ${/^[aeiou]/i.test(w.word) ? "an" : "a"} ${w.word.toLowerCase()}.`, `Мой сосед работает: ${w.translation.toLowerCase()}.`) },
+  { title: "Jobs", label: "Профессии", icon: "👩‍🚒", words: combine(WORDS.jobs, WORDS.jobsMore), example: (w) => example(`My neighbour is ${articleFor(w.word)} ${w.word.toLowerCase()}.`, `Мой сосед работает: ${w.translation.toLowerCase()}.`) },
   { title: "Sports", label: "Спорт", icon: "⚽", words: combine(WORDS.sports, WORDS.sportsMore), example: (w) => example(`I like ${w.word.toLowerCase()}.`, `Мне нравится спорт: ${w.translation.toLowerCase()}.`) },
-  { title: "Vegetables", label: "Овощи", icon: "🥕", words: combine(WORDS.vegetables, WORDS.vegetablesMore), example: (w) => example(`I like ${w.word.toLowerCase()}.`, `Мне нравится: ${w.translation.toLowerCase()}.`) },
+  { title: "Vegetables", label: "Овощи", icon: "🥕", words: combine(WORDS.vegetables, WORDS.vegetablesMore), example: (w) => example(`I like ${pluralFor(w.word)}.`, `Мне нравятся: ${w.translation.toLowerCase()}.`) },
   { title: "Drinks", label: "Напитки", icon: "🥛", words: combine(WORDS.drinks, WORDS.drinksMore), example: (w) => example(`I drink ${w.word.toLowerCase()}.`, `Я пью: ${w.translation.toLowerCase()}.`) },
   { title: "Sea animals", label: "Морские животные", icon: "🐬", words: combine(WORDS.sea, WORDS.seaMore), example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} lives in the sea.`, `${w.translation} живёт в море.`) },
   { title: "Little creatures", label: "Насекомые", icon: "🦋", words: combine(WORDS.bugs, WORDS.bugsMore), example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} is a little creature.`, `${w.translation} — маленькое живое существо.`) },
@@ -69,7 +77,7 @@ const EXTRA_UNITS: Unit[] = [
     { word: "Swan", translation: "Лебедь", emoji: "🦢" }, { word: "Peacock", translation: "Павлин", emoji: "🦚" },
     { word: "Ostrich", translation: "Страус", emoji: "🐦" }, { word: "Crow", translation: "Ворона", emoji: "🐦‍⬛" },
     { word: "Sparrow", translation: "Воробей", emoji: "🐦" }, { word: "Flamingo", translation: "Фламинго", emoji: "🦩" },
-  ], example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} can fly.`, `${w.translation} может летать.`) },
+  ], example: (w) => example(`Look at this bird: ${articleFor(w.word)} ${w.word.toLowerCase()}.`, `Посмотри на эту птицу: ${w.translation.toLowerCase()}.`) },
   { title: "Farm animals", label: "Домашние животные", icon: "🐄", words: [
     { word: "Cow", translation: "Корова", emoji: "🐄" }, { word: "Horse", translation: "Лошадь", emoji: "🐎" },
     { word: "Sheep", translation: "Овца", emoji: "🐑" }, { word: "Goat", translation: "Коза", emoji: "🐐" },

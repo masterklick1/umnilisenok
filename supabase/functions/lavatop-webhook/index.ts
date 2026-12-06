@@ -16,11 +16,7 @@ Deno.serve(async request => {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const supplied = request.headers.get('X-Api-Key') ?? '';
   const expected = Deno.env.get('LAVA_TOP_WEBHOOK_SECRET')?.trim() ?? '';
-  if (!expected || supplied.length !== expected.length ||
-      !crypto.subtle.timingSafeEqual) {
-    // Deno Web Crypto does not expose timingSafeEqual in all runtimes; use a constant-time byte comparison below.
-    if (!expected || supplied.length !== expected.length) return json({ error: 'unauthorized' }, 401);
-  }
+  if (!expected || supplied.length !== expected.length) return json({ error: 'unauthorized' }, 401);
   let diff = 0;
   for (let i = 0; i < supplied.length; i++) diff |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
   if (diff !== 0) return json({ error: 'unauthorized' }, 401);
@@ -54,8 +50,9 @@ Deno.serve(async request => {
 
       let userId: string | null = null;
       let email: string | null = null;
-      const { data: existing } = await database.from('lavatop_subscriptions')
+      const { data: existing, error: existingError } = await database.from('lavatop_subscriptions')
         .select('user_id,buyer_email').eq('parent_contract_id', parentId).maybeSingle();
+      if (existingError) throw existingError;
       if (existing) { userId = existing.user_id; email = existing.buyer_email; }
       if (!userId) {
         const lookupContract = data?.contractId ?? parentId;
@@ -99,22 +96,8 @@ Deno.serve(async request => {
         }).eq('contract_id', data.contractId);
       }
     } else if (eventType === 'refund.success' || eventType === 'chargeback.initiated') {
-      // Refunds/chargebacks do not necessarily cancel a subscription. The provider explicitly
-      // marks subscription_cancelled when the subscription itself was cancelled.
-      if (data?.subscription_cancelled === true) {
-        const buyerEmail = data?.customer_email?.toLowerCase();
-        if (buyerEmail) {
-          const { data: rows, error } = await database.from('lavatop_subscriptions')
-            .select('parent_contract_id').eq('buyer_email', buyerEmail);
-          if (error) throw error;
-          for (const row of rows ?? []) {
-            await database.from('lavatop_subscriptions').update({
-              status: 'CANCELLED', access_until: new Date().toISOString(),
-              cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-            }).eq('parent_contract_id', row.parent_contract_id);
-          }
-        }
-      }
+      // The provider sends a separate subscription.cancelled event when a refund/chargeback
+      // actually terminates a subscription. Do not revoke every subscription for the buyer email.
     } else if (!['payment.failed'].includes(eventType)) {
       // Unknown events are acknowledged so Lava.top does not retry indefinitely.
       return json({ received: true, ignored: true });

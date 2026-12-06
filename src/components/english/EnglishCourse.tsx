@@ -1,7 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Check, Flame, Headphones, Lock, Mic2,
+  ArrowLeft, ArrowRight, Check, Ear, Flame, Headphones, Lock, Mic2, PencilLine,
   RotateCcw, Sparkles, Star, Volume2, BookOpen, Trophy, Languages,
 } from "lucide-react";
 import { z } from "zod";
@@ -149,7 +149,6 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const options = target && lesson ? makeWordOptions(target, lesson.allWords, optionSeed) : [];
   const spell = target && exerciseType === "spell" ? spellingData(target, optionSeed) : null;
   const tileData = example && exerciseType === "build" ? sentenceTiles(example.sentence, optionSeed) : null;
-  const selectedUnit = selectedUnitIndex ?? (lesson && !done ? lesson.unitIndex : Math.min(Math.floor(completed / 3), UNITS.length - 1));
   const unit = UNITS[selectedUnit] ?? UNITS[0];
 
   useEffect(() => () => { void stopSpeech(); }, []);
@@ -279,7 +278,6 @@ export function EnglishCourse({ learner }: { learner: string }) {
     }
     const nextRun = { ...run, step: nextStep, solved: false, wrong: [], built: [] };
     save({ ...course, run: nextRun });
-    const nextRound = Math.floor(nextStep / run.order.length);
     const nextSlot = nextStep % run.order.length;
     const nextType = getRoundType(lesson, nextStep, run.order.length);
     const nextWord = lesson.words[run.order[nextSlot]];
@@ -317,7 +315,6 @@ export function EnglishCourse({ learner }: { learner: string }) {
   if (showLesson && run && lesson) {
     const percent = exerciseCount > 0 ? Math.min(100, ((run.step + Number(run.solved)) / exerciseCount) * 100) : 0;
     const isWordChoice = exerciseType === "listen" || exerciseType === "translate" || exerciseType === "sentence";
-    const isDone = done;
     return (
       <Card className="overflow-hidden rounded-3xl border-teal-200">
         <div className="space-y-3 bg-teal-950 p-4 text-white sm:p-6">
@@ -448,12 +445,12 @@ export function EnglishCourse({ learner }: { learner: string }) {
                   )) : <span className="text-sm text-teal-600">{t("Нажимай на слова в правильном порядке", "Tap the words in the correct order")}</span>}
                 </div>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {tileData.shuffled.map((token) => {
-                    const originalIndex = tileData.tokens.indexOf(token);
+                  {tileData.shuffled.map((originalIndex) => {
+                    const token = tileData.tokens[originalIndex];
                     const used = run.built.includes(originalIndex);
                     const wrong = run.wrong.includes(originalIndex);
                     return (
-                      <Button key={`${token}-${originalIndex}`} size="lg" variant="outline" disabled={run.solved || used}
+                      <Button key={`tile-${originalIndex}`} size="lg" variant="outline" disabled={run.solved || used}
                         className={`min-h-12 text-base font-bold ${wrong ? "border-rose-400 bg-rose-50" : "border-teal-200 bg-white"}`}
                         onClick={() => chooseSentenceTile(originalIndex)}>{token}</Button>
                     );

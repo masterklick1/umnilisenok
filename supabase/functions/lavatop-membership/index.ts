@@ -82,10 +82,11 @@ Deno.serve(async request => {
     // Reuse a recent pending checkout instead of creating duplicate payment contracts.
     const { data: pending, error: pendingError } = await database.from('lavatop_checkout_intents')
       .select('contract_id,payment_url,periodicity,created_at').eq('user_id', user.id)
-      .eq('state', 'pending').gt('created_at', new Date(Date.now() - 20 * 60 * 1000).toISOString())
+      .in('state', ['creating','pending']).gt('created_at', new Date(Date.now() - 20 * 60 * 1000).toISOString())
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (pendingError) throw pendingError;
     const periodicity = plan === 'month' ? 'MONTHLY' : 'PERIOD_YEAR';
+    if (pending?.state === 'creating') return reply({ error: 'checkout_preparing' }, 409);
     if (pending?.payment_url && pending.periodicity === periodicity) {
       return reply({ url: pending.payment_url, invoiceId: pending.contract_id, provider: 'lavatop' });
     }

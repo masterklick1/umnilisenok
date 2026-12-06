@@ -10,7 +10,7 @@ export type EnglishWord = {
 };
 
 export type EnglishExample = { sentence: string; translation: string };
-export type EnglishExerciseType = "listen" | "translate" | "spell" | "sentence" | "build" | "repeat" | "mixed";
+export type EnglishExerciseType = "listen" | "translate" | "match" | "spell" | "sentence" | "build" | "repeat" | "mixed";
 
 type Unit = {
   title: string;
@@ -178,7 +178,7 @@ const ORDERS = [
   [5, 4, 3, 2, 1, 0],
 ];
 const EXERCISE_SETS: EnglishExerciseType[][] = [
-  ["listen", "translate", "spell"],
+  ["listen", "match", "spell"],
   ["sentence", "build", "repeat"],
   ["mixed", "spell", "sentence", "build"],
 ];

@@ -168,10 +168,6 @@ const EXERCISE_SETS: EnglishExerciseType[][] = [
 ];
 
 type CourseUnit = Unit & { allWords: EnglishWord[]; stage: number };
-const STAGED_UNITS: CourseUnit[] = BASE_UNITS.flatMap((unit) => [
-  { ...unit, title: `${unit.title} · 1`, label: `${unit.label} · часть 1`, allWords: unit.words, stage: 0, words: unit.words.slice(0, STAGE_SIZE) },
-  { ...unit, title: `${unit.title} · 2`, label: `${unit.label} · часть 2`, allWords: unit.words, stage: 1, words: unit.words.slice(STAGE_SIZE, STAGE_SIZE * 2) },
-]);
 const ALL_UNITS: CourseUnit[] = [
   ...BASE_UNITS.flatMap((unit) => [
     { ...unit, title: `${unit.title} · 1`, label: `${unit.label} · часть 1`, allWords: unit.words, stage: 0, words: unit.words.slice(0, STAGE_SIZE) },
@@ -192,8 +188,6 @@ export const ENGLISH_COURSE_UNITS = ALL_UNITS.map((unit, index) => ({
 }));
 
 export const ENGLISH_COURSE_LESSONS = ALL_UNITS.flatMap((unit, unitIndex) => {
-  const baseIndex = unitIndex % 3;
-  const exerciseTypes = EXERCISE_SETS[baseIndex];
   const exampleFor = (item: EnglishWord) => unit.example(item);
   return [
     { title: unit.title, description: "Услышь и запомни", descriptionEn: "Listen and learn", prompt: (item: EnglishWord) => item.word.toLowerCase() },

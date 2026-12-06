@@ -153,6 +153,22 @@ const GRAMMAR_UNITS: Unit[] = [
     { word: "We are learning", translation: "Мы учимся", emoji: "📚", example: "We are learning English.", exampleTranslation: "Мы учим английский." },
     { word: "They are dancing", translation: "Они танцуют", emoji: "💃", example: "They are dancing.", exampleTranslation: "Они сейчас танцуют." },
   ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
+  { title: "Everyday dialogues", label: "Мини-диалоги", icon: "🗣️", grammar: true, words: [
+    { word: "Hello! How are you?", translation: "Привет! Как дела?", emoji: "👋", example: "Hello! How are you? — I'm fine, thank you.", exampleTranslation: "Привет! Как дела? — Хорошо, спасибо." },
+    { word: "What's your name?", translation: "Как тебя зовут?", emoji: "🙂", example: "What's your name? — My name is Alex.", exampleTranslation: "Как тебя зовут? — Меня зовут Алекс." },
+    { word: "How old are you?", translation: "Сколько тебе лет?", emoji: "🎂", example: "How old are you? — I'm seven.", exampleTranslation: "Сколько тебе лет? — Мне семь." },
+    { word: "Do you like apples?", translation: "Тебе нравятся яблоки?", emoji: "🍎", example: "Do you like apples? — Yes, I do!", exampleTranslation: "Тебе нравятся яблоки? — Да!" },
+    { word: "Can I have some water?", translation: "Можно мне воды?", emoji: "💧", example: "Can I have some water? — Here you are.", exampleTranslation: "Можно мне воды? — Вот, пожалуйста." },
+    { word: "Where is my bag?", translation: "Где моя сумка?", emoji: "🎒", example: "Where is my bag? — It is on the chair.", exampleTranslation: "Где моя сумка? — Она на стуле." },
+  ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
+  { title: "Little stories", label: "Короткие истории", icon: "📚", grammar: true, words: [
+    { word: "The fox wakes up.", translation: "Лисёнок просыпается.", emoji: "🦊", example: "The fox wakes up.", exampleTranslation: "Лисёнок просыпается." },
+    { word: "The fox is hungry.", translation: "Лисёнок голоден.", emoji: "🍎", example: "The fox is hungry.", exampleTranslation: "Лисёнок голоден." },
+    { word: "It sees a red apple.", translation: "Он видит красное яблоко.", emoji: "🍎", example: "It sees a red apple.", exampleTranslation: "Он видит красное яблоко." },
+    { word: "The fox eats the apple.", translation: "Лисёнок ест яблоко.", emoji: "😋", example: "The fox eats the apple.", exampleTranslation: "Лисёнок ест яблоко." },
+    { word: "Now the fox is happy.", translation: "Теперь лисёнок счастлив.", emoji: "😊", example: "Now the fox is happy.", exampleTranslation: "Теперь лисёнок счастлив." },
+    { word: "Let's go and play!", translation: "Пойдём играть!", emoji: "⚽", example: "Let's go and play!", exampleTranslation: "Пойдём играть!" },
+  ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
 ];
 
 const STAGE_SIZE = 6;

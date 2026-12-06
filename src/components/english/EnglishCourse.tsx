@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -250,25 +251,13 @@ export function EnglishCourse({ learner }: { learner: string }) {
     void speakEnglish(spoken);
   };
 
-  const startSpeechPractice = () => {
-    if (!example || !run || run.solved) return;
+  const startSpeechPractice = async () => {
+    if (!example || !run || run.solved || isListening) return;
     recognitionRef.current?.stop();
-    const recognition = createSpeechRecognition();
-    if (!recognition) {
-      setSpeechMessage(t(
-        "На этом устройстве автоматическая проверка голоса недоступна. Послушай фразу и повтори её самостоятельно.",
-        "Automatic speech checking is unavailable on this device. Listen and repeat the sentence yourself.",
-      ));
-      return;
-    }
-
     setSpeechMessage(t("Слушаю тебя… Произнеси фразу целиком.", "Listening… Say the whole sentence."));
     setIsListening(true);
-    recognition.lang = "en-US";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 3;
-    recognition.onresult = (event) => {
-      const spoken = event.results[0]?.[0]?.transcript ?? "";
+
+    const checkSpokenAnswer = (spoken: string) => {
       const actual = normalizeSpokenText(spoken);
       const expected = normalizeSpokenText(example.sentence);
       const matches = actual === expected || (actual.length >= 5 && (actual.includes(expected) || expected.includes(actual)));
@@ -276,24 +265,80 @@ export function EnglishCourse({ learner }: { learner: string }) {
       if (matches) {
         setSpeechMessage(t("Отличное произношение!", "Great speaking!"));
         solveCurrent();
-      } else {
+      } else if (spoken) {
         setSpeechMessage(t(
           `Я услышал: «${spoken}». Попробуй ещё раз медленно.`,
           `I heard: "${spoken}". Try again slowly.`,
         ));
+      } else {
+        setSpeechMessage(t("Я не расслышал фразу. Попробуй ещё раз.", "I couldn't hear the sentence. Please try again."));
       }
     };
-    recognition.onerror = () => {
-      setIsListening(false);
-      setSpeechMessage(t("Не удалось распознать речь. Послушай пример и повтори ещё раз.", "I couldn't recognize that. Listen to the example and try again."));
-    };
-    recognition.onend = () => setIsListening(false);
-    recognitionRef.current = recognition;
+
     try {
+      if (Capacitor.isNativePlatform()) {
+        const { SpeechRecognition } = await import("@capacitor-community/speech-recognition");
+        let permission = await SpeechRecognition.checkPermissions();
+        if (permission.speechRecognition !== "granted") {
+          permission = await SpeechRecognition.requestPermissions();
+        }
+        if (permission.speechRecognition !== "granted") {
+          setIsListening(false);
+          setSpeechMessage(t(
+            "Нужно разрешить доступ к микрофону в настройках приложения.",
+            "Please allow microphone access in the app settings.",
+          ));
+          return;
+        }
+
+        const availability = await SpeechRecognition.available();
+        if (!availability.available) {
+          setIsListening(false);
+          setSpeechMessage(t(
+            "На устройстве не найден сервис распознавания речи. Установи или включи службу Speech Services by Google и попробуй снова.",
+            "No speech recognition service was found. Install or enable Speech Services by Google, then try again.",
+          ));
+          return;
+        }
+
+        const result = await SpeechRecognition.start({
+          language: "en-US",
+          maxResults: 3,
+          prompt: t("Повтори английскую фразу", "Repeat the English sentence"),
+          popup: true,
+          partialResults: false,
+        });
+        checkSpokenAnswer(result.matches?.[0] ?? "");
+        return;
+      }
+
+      const recognition = createSpeechRecognition();
+      if (!recognition) {
+        setIsListening(false);
+        setSpeechMessage(t(
+          "В этом браузере распознавание речи недоступно. Открой приложение в Chrome или повтори фразу самостоятельно.",
+          "Speech recognition is unavailable in this browser. Try Chrome or repeat the sentence yourself.",
+        ));
+        return;
+      }
+
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+      recognition.onresult = (event) => checkSpokenAnswer(event.results[0]?.[0]?.transcript ?? "");
+      recognition.onerror = () => {
+        setIsListening(false);
+        setSpeechMessage(t("Не удалось распознать речь. Проверь разрешение на микрофон и попробуй ещё раз.", "Speech recognition failed. Check microphone permission and try again."));
+      };
+      recognition.onend = () => setIsListening(false);
+      recognitionRef.current = recognition;
       recognition.start();
     } catch {
       setIsListening(false);
-      setSpeechMessage(t("Не получилось включить микрофон. Проверь разрешение для микрофона.", "Could not start the microphone. Check microphone permission."));
+      setSpeechMessage(t(
+        "Не получилось включить распознавание. Проверь разрешение на микрофон и доступность службы распознавания речи.",
+        "Could not start speech recognition. Check microphone permission and make sure a speech recognition service is available.",
+      ));
     }
   };
 

@@ -164,8 +164,8 @@ export const ENGLISH_VOCABULARY = {
     { word: "Where is it?", translation: "Где это?", emoji: "📍" }, { word: "What is this?", translation: "Что это?", emoji: "👀" }, { word: "Do you like it?", translation: "Тебе это нравится?", emoji: "❤️" },
   ],
   verbs: [
-    { word: "I like", translation: "Мне нравится", emoji: "❤️" }, { word: "I want", translation: "Я хочу", emoji: "🙋" }, { word: "I have", translation: "У меня есть", emoji: "🎁" },
-    { word: "I see", translation: "Я вижу", emoji: "👀" }, { word: "I can", translation: "Я умею", emoji: "💪" }, { word: "Let's play", translation: "Давай играть", emoji: "🎮" },
+    { word: "I like apples", translation: "Мне нравятся яблоки", emoji: "🍎" }, { word: "I want a toy", translation: "Я хочу игрушку", emoji: "🧸" }, { word: "I have a ball", translation: "У меня есть мяч", emoji: "⚽" },
+    { word: "I see a cat", translation: "Я вижу кошку", emoji: "🐱" }, { word: "I can jump", translation: "Я умею прыгать", emoji: "🤸" }, { word: "Let's play together", translation: "Давай играть вместе", emoji: "🎮" },
   ],
   adjectives: [
     { word: "Big", translation: "Большой", emoji: "🐘" }, { word: "Small", translation: "Маленький", emoji: "🐭" }, { word: "Fast", translation: "Быстрый", emoji: "🐆" },

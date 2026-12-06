@@ -431,7 +431,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
           </div>
         </div>
 
-        {isDone ? (
+        {done ? (
           <div className="space-y-5 p-5 text-center sm:p-7">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-4xl">🏆</div>
             <div>

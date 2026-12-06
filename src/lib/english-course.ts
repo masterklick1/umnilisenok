@@ -57,7 +57,7 @@ const BASE_UNITS: Unit[] = [
   { title: "Rooms", label: "Комнаты", icon: "🛋️", words: WORDS.rooms.slice(0, 6) },
   { title: "Actions", label: "Действия", icon: "🏃", words: WORDS.actions.slice(0, 6), request: (word) => `Can you ${word.toLowerCase()}?`, question: "What can you do?", reply: (item) => `I can ${item.word.toLowerCase()}.` },
   { title: "Greetings", label: "Приветствия", icon: "👋", words: WORDS.greetings.slice(0, 6), request: (word) => `Say ${word.toLowerCase()}.`, question: "What do you say?", reply: (item) => `${item.word}!` },
-  { title: "Prepositions", label: "Где находится?", icon: "📍", words: WORDS.prepositions.slice(0, 6), request: (word) => `Choose ${word.toLowerCase()}.`, question: "Where is the ball?", reply: (item) => `The ball is ${item.word.toLowerCase()} the box.` },
+  { title: "Prepositions", label: "Где находится?", icon: "📍", words: WORDS.prepositions.slice(0, 6), request: (word) => `Choose ${word.toLowerCase()}.`, question: "Where is the ball?", reply: (item) => item.word === "Between" ? "The ball is between the boxes." : `The ball is ${item.word.toLowerCase()} the box.` },
   { title: "Places", label: "Места", icon: "🗺️", words: WORDS.places.slice(0, 6) },
   { title: "Jobs", label: "Профессии", icon: "👩‍🚒", words: WORDS.jobs.slice(0, 6), question: "Who is this?" },
   { title: "Sports", label: "Спорт", icon: "⚽", words: WORDS.sports.slice(0, 6), request: (word) => `Let's try ${word.toLowerCase()}.`, question: "What sport is it?", reply: (item) => `I like ${item.word.toLowerCase()}.` },

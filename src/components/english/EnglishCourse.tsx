@@ -301,6 +301,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const currentTaskTitle = {
     listen: t("Послушай и найди", "Listen and choose"),
     translate: t("Выбери перевод", "Choose the English word"),
+    match: t("Соедини слово и перевод", "Match the word and meaning"),
     spell: t("Вставь пропущенную букву", "Complete the word"),
     sentence: t("Пойми предложение", "Understand the sentence"),
     build: t("Собери предложение", "Build the sentence"),
@@ -310,7 +311,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
 
   if (showLesson && run && lesson) {
     const percent = exerciseCount > 0 ? Math.min(100, ((run.step + Number(run.solved)) / exerciseCount) * 100) : 0;
-    const isWordChoice = exerciseType === "listen" || exerciseType === "translate" || exerciseType === "sentence";
+    const isWordChoice = exerciseType === "listen" || exerciseType === "translate" || exerciseType === "match" || exerciseType === "sentence";
     return (
       <Card className="overflow-hidden rounded-3xl border-teal-200">
         <div className="space-y-3 bg-teal-950 p-4 text-white sm:p-6">
@@ -370,7 +371,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
             <div className="space-y-2 text-center">
               <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
                 {exerciseType === "listen" ? <Ear className="h-4 w-4" /> :
-                  exerciseType === "translate" ? <Languages className="h-4 w-4" /> :
+                  exerciseType === "translate" || exerciseType === "match" ? <Languages className="h-4 w-4" /> :
                     exerciseType === "spell" ? <PencilLine className="h-4 w-4" /> :
                       exerciseType === "build" ? <BookOpen className="h-4 w-4" /> :
                         exerciseType === "repeat" ? <Mic2 className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
@@ -379,6 +380,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
               <h2 className="text-xl font-black text-teal-950 sm:text-2xl">
                 {exerciseType === "listen" && t("Какое слово ты слышишь?", "Which word do you hear?")}
                 {exerciseType === "translate" && t("Найди английское слово", "Find the English word")}
+                {exerciseType === "match" && t("Найди правильный перевод", "Match the correct meaning")}
                 {exerciseType === "spell" && t("Какой буквы не хватает?", "Which letter is missing?")}
                 {exerciseType === "sentence" && t("Какое слово подходит к фразе?", "Which word matches the sentence?")}
                 {exerciseType === "build" && t("Составь предложение по словам", "Put the words in the right order")}
@@ -387,6 +389,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
               <p className="text-sm text-muted-foreground">
                 {exerciseType === "listen" && t("Сначала послушай, затем выбери картинку.", "Listen first, then choose the picture.")}
                 {exerciseType === "translate" && target?.translation}
+                {exerciseType === "match" && target?.word}
                 {exerciseType === "spell" && t("Собери слово, выбрав пропущенную букву.", "Complete the word by choosing the missing letter.")}
                 {exerciseType === "sentence" && example?.translation}
                 {exerciseType === "build" && example?.translation}
@@ -410,7 +413,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
                       aria-label={`${item.word}, ${item.translation}`}
                       className={`flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-3 text-center transition ${selectedCorrect ? "border-emerald-500 bg-emerald-50" : selectedWrong ? "border-rose-300 bg-rose-50 opacity-60" : "border-teal-100 bg-teal-50 hover:border-teal-400"}`}>
                       <span className="text-4xl sm:text-5xl">{item.emoji}</span>
-                      {exerciseType !== "listen" && <span className="font-bold text-slate-800">{item.word}</span>}
+                      {exerciseType !== "listen" && <span className="font-bold text-slate-800">{exerciseType === "match" ? item.translation : item.word}</span>}
                     </button>
                   );
                 })}

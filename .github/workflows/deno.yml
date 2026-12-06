@@ -1,4 +1,4 @@
-name: Deno backend tests
+name: Backend tests and frontend build
 
 on:
   push:
@@ -21,6 +21,9 @@ jobs:
       # Install without changing the lockfile so Deno can resolve npm: imports.
       - name: Install Node dependencies for Deno npm imports
         run: npm install --ignore-scripts --no-save --package-lock=false
+
+      - name: Verify frontend production build
+        run: npm run build
 
       - name: Setup Deno
         uses: denoland/setup-deno@v2

@@ -19,7 +19,7 @@ export default function MembershipPage() {
     queryFn: () => membershipRequest<MembershipStatus>('status'), refetchInterval: 5000, retry: false });
   const lavaStatus = useQuery({ queryKey: ['lavatop-membership-status', user?.id], enabled: Boolean(user && !isDemo),
     queryFn: () => lavaMembershipRequest<{ paid: boolean; subscription: { parent_contract_id: string; status: string; periodicity: string; access_until: string | null; cancelled_at: string | null } | null }>('status'),
-    retry: false });
+    refetchInterval: 5000, retry: false });
   const preview = useQuery({ queryKey: ['membership-prices', config.data?.prices, status.data?.customerId, user?.id],
     enabled: paymentProvider === 'paddle' && Boolean(config.data && (!user || isDemo || status.isSuccess)),
     queryFn: async () => {
@@ -101,7 +101,7 @@ export default function MembershipPage() {
       : active ? <div className="space-y-3 rounded-xl border p-4"><p role="status">{active.status === 'trialing' && status.data?.paid ? t('Пробный полный доступ активен.', 'Your full-access trial is active.') : status.data?.paid ? t('Полный доступ активен.', 'Full access is active.') : t('Для доступа обновите оплату или возобновите подписку.', 'Update your payment or resume your subscription to restore access.')}</p>
         {active.access_until && <p>{t('Доступ до: ', 'Access until: ')}{new Date(active.access_until).toLocaleString(language)}</p>}
         {active.scheduled_change_action === 'cancel' && <p>{t('Автопродление отменено. Доступ сохранится до: ', 'Renewal canceled. Access remains until: ')}{new Date(active.scheduled_change_at!).toLocaleString(language)}</p>}
-        <Button onClick={manage} disabled={busy}>{t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button></div>
+        <Button onClick={manage} disabled={busy}>{activeProvider === 'lavatop' ? t('Управлять подпиской на Lava.top', 'Manage subscription on Lava.top') : t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button></div>
       : <>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" aria-pressed={paymentProvider === 'paddle'}
@@ -138,7 +138,7 @@ export default function MembershipPage() {
           : <Button onClick={subscribe} disabled={loading || busy || !consent || !priceReady || status.data?.paid !== false || Boolean(lavaStatus.data?.paid)}>{busy ? t('Открываем…', 'Opening…') : paymentProvider === 'lavatop'
               ? t('Оплатить через Lava.top', 'Pay with Lava.top')
               : plan === 'month' ? t('Начать 3 дня бесплатно', 'Start 3 days free') : t('Оформить годовой доступ', 'Get annual access')}</Button>}
-        {(config.isError || preview.isError || status.isError) && <p role="alert">{t('Подписка пока недоступна. Попробуйте позже или напишите в поддержку.', 'Subscriptions are currently unavailable. Try later or contact support.')}</p>}
+        {(status.isError || lavaStatus.isError || (paymentProvider === 'paddle' && (config.isError || preview.isError))) && <p role="alert">{t('Подписка пока недоступна. Попробуйте позже или напишите в поддержку.', 'Subscriptions are currently unavailable. Try later or contact support.')}</p>}
         {!!status.data?.customerId && <Button variant="outline" onClick={manage} disabled={busy}>{t('История и управление подпиской', 'Billing history and subscription management')}</Button>}
       </>}
     <aside className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-muted-foreground" role="note">

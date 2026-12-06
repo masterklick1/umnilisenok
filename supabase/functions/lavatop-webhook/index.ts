@@ -28,7 +28,7 @@ Deno.serve(async request => {
   try { decoded = JSON.parse(raw); } catch { return json({ error: 'invalid_json' }, 400); }
   const parsed = z.object({ eventType: z.string().optional(), event_type: z.string().optional(),
     event_id: z.string().uuid().optional(), contractId: z.string().uuid().optional(),
-    parentContractId: z.string().uuid().nullable().optional(), timestamp: z.string().datetime({ offset: true }).optional(),
+    parentContractId: z.string().uuid().nullable().optional(), timestamp: z.string().datetime({ offset: true }).optional(), createdAt: z.string().datetime({ offset: true }).optional(),
     created_at: z.string().datetime({ offset: true }).optional(), data: z.unknown().optional() }).passthrough().safeParse(decoded);
   if (!parsed.success) return json({ error: 'invalid_event' }, 400);
   const event = parsed.data;
@@ -37,7 +37,7 @@ Deno.serve(async request => {
   const data = event;
   const contractId = data.contractId ?? data.parentContractId ?? null;
   const eventKey = typeof event.event_id === 'string' ? event.event_id : await fingerprint(raw);
-  const eventAt = event.timestamp ?? event.created_at;
+  const eventAt = event.timestamp ?? event.createdAt ?? event.created_at;
   const handled = ['payment.success','payment.failed','subscription.recurring.payment.success',
     'subscription.recurring.payment.failed','subscription.cancelled'];
   if (!eventType || !handled.includes(eventType)) return json({ received: true, ignored: true });

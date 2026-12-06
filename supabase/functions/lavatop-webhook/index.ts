@@ -82,18 +82,19 @@ Deno.serve(async request => {
       const cancelledAt = typeof subscription.cancelledAt === 'string' ? subscription.cancelledAt : null;
       const eventAt = typeof data.timestamp === 'string' ? data.timestamp : new Date().toISOString();
 
-      const { error: upsertError } = await database.from('lavatop_subscriptions').upsert({
-        parent_contract_id: parentId, user_id: userId, buyer_email: email,
-        periodicity, status: remoteStatus, access_until: expiresAt,
-        cancelled_at: cancelledAt, last_event_at: eventAt, updated_at: new Date().toISOString(),
-      }, { onConflict: 'parent_contract_id' });
-      if (upsertError) throw upsertError;
+      const { error: recordError } = await database.rpc('record_lavatop_subscription', {
+        p_parent_contract_id: parentId, p_user_id: userId, p_buyer_email: email,
+        p_periodicity: periodicity, p_status: remoteStatus, p_access_until: expiresAt,
+        p_cancelled_at: cancelledAt, p_event_at: eventAt,
+      });
+      if (recordError) throw recordError;
 
       if (data?.contractId) {
-        await database.from('lavatop_checkout_intents').update({
+        const { error: intentUpdateError } = await database.from('lavatop_checkout_intents').update({
           state: remoteStatus === 'ACTIVE' ? 'completed' : remoteStatus.toLowerCase(),
           updated_at: new Date().toISOString(),
         }).eq('contract_id', data.contractId);
+        if (intentUpdateError) throw intentUpdateError;
       }
     } else if (eventType === 'refund.success' || eventType === 'chargeback.initiated') {
       // The provider sends a separate subscription.cancelled event when a refund/chargeback

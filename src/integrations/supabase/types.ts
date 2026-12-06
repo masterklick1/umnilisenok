@@ -570,6 +570,111 @@ export type Database = {
         }
         Relationships: []
       }
+      lavatop_checkout_intents: {
+        Row: {
+          buyer_email: string
+          contract_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          offer_id: string
+          payment_url: string | null
+          periodicity: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_email: string
+          contract_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          offer_id: string
+          payment_url?: string | null
+          periodicity: string
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          buyer_email?: string
+          contract_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          offer_id?: string
+          payment_url?: string | null
+          periodicity?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lavatop_subscriptions: {
+        Row: {
+          access_until: string | null
+          buyer_email: string
+          cancelled_at: string | null
+          created_at: string
+          last_event_at: string
+          parent_contract_id: string
+          periodicity: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_until?: string | null
+          buyer_email: string
+          cancelled_at?: string | null
+          created_at?: string
+          last_event_at: string
+          parent_contract_id: string
+          periodicity: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_until?: string | null
+          buyer_email?: string
+          cancelled_at?: string | null
+          created_at?: string
+          last_event_at?: string
+          parent_contract_id?: string
+          periodicity?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lavatop_webhook_events: {
+        Row: {
+          contract_id: string | null
+          event_key: string
+          event_type: string
+          processed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_id?: string | null
+          event_key: string
+          event_type: string
+          processed_at?: string
+        }
+        Update: {
+          contract_id?: string | null
+          event_key?: string
+          event_type?: string
+          processed_at?: string
+        }
+        Relationships: []
+      }
       learning_progress: {
         Row: {
           child_id: string
@@ -1546,6 +1651,19 @@ export type Database = {
         Returns: undefined
       }
       open_parent_gift: { Args: { _gift_id: string }; Returns: boolean }
+      record_lavatop_subscription: {
+        Args: {
+          p_access_until: string
+          p_buyer_email: string
+          p_cancelled_at: string
+          p_event_at: string
+          p_parent_contract_id: string
+          p_periodicity: string
+          p_status: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       record_paddle_customer: {
         Args: {
           p_customer_id: string

@@ -23,6 +23,7 @@ const courseSchema = z.object({
   xp: z.number().int().min(0).default(0),
   streak: z.number().int().min(0).default(0),
   lastStudyDate: z.string().nullable().default(null),
+  reviewQueue: z.array(z.object({ lesson: z.number().int().min(0).max(LESSONS.length - 1), words: wordIds })).max(100).default([]),
   run: z.object({
     lesson: z.number().int().min(0).max(LESSONS.length - 1),
     order: wordIds,
@@ -37,6 +38,7 @@ const courseSchema = z.object({
 
 type Course = z.infer<typeof courseSchema>;
 type Run = NonNullable<Course["run"]>;
+type ReviewGroup = { lesson: number; words: number[] };
 
 type SpeechRecognitionEventLike = {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
@@ -93,7 +95,7 @@ function loadCourse(key: string): Course {
   } catch {
     // Keep the course playable when local storage is unavailable.
   }
-  return { completed: 0, xp: 0, streak: 0, lastStudyDate: null, run: null };
+  return { completed: 0, xp: 0, streak: 0, lastStudyDate: null, reviewQueue: [], run: null };
 }
 
 function getRoundType(lesson: (typeof LESSONS)[number], step: number, orderLength: number): EnglishExerciseType {
@@ -155,6 +157,21 @@ function getStudyStats(course: Course, mistakes: number) {
   };
 }
 
+function updateReviewQueue(queue: ReviewGroup[], run: Run): ReviewGroup[] {
+  const groups = new Map<number, Set<number>>();
+  for (const group of queue) groups.set(group.lesson, new Set(group.words));
+  const current = groups.get(run.lesson) ?? new Set<number>();
+  if (run.review) {
+    for (const wordIndex of run.order) current.delete(wordIndex);
+  }
+  for (const wordIndex of run.missed) current.add(wordIndex);
+  if (current.size) groups.set(run.lesson, current);
+  else groups.delete(run.lesson);
+  return [...groups.entries()]
+    .sort(([left], [right]) => left - right)
+    .map(([lesson, words]) => ({ lesson, words: [...words].sort((a, b) => a - b) }));
+}
+
 export function EnglishCourse({ learner }: { learner: string }) {
   const { t } = useLanguage();
   const storageKey = `fox-english-animals-v1:${learner}`;
@@ -165,6 +182,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const { completed, run } = course;
+  const reviewWordCount = course.reviewQueue.reduce((sum, group) => sum + group.words.length, 0);
   const lesson = run ? LESSONS[run.lesson] : null;
   const exerciseCount = lesson && run ? run.order.length * lesson.exerciseTypes.length : 0;
   const done = !!run && run.step >= exerciseCount;
@@ -346,6 +364,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
         ...course,
         completed: Math.max(course.completed, run.lesson + 1),
         ...stats,
+        reviewQueue: updateReviewQueue(course.reviewQueue, run),
         run: { ...run, step: exerciseCount, solved: false, wrong: [], built: [] },
       });
       void speakEnglish("Amazing! You finished the lesson!");

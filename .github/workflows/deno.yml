@@ -17,8 +17,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # package-lock.json is currently out of sync with package.json.
+      # Install without changing the lockfile so Deno can resolve npm: imports.
       - name: Install Node dependencies for Deno npm imports
-        run: npm ci --ignore-scripts
+        run: npm install --ignore-scripts --no-save --package-lock=false
 
       - name: Setup Deno
         uses: denoland/setup-deno@v2

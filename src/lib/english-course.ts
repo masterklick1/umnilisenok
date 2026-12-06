@@ -47,10 +47,10 @@ const BASE_UNITS: Unit[] = [
   { title: "Sports", label: "Спорт", icon: "⚽", words: combine(WORDS.sports, WORDS.sportsMore), example: (w) => example(`I like ${w.word.toLowerCase()}.`, `Мне нравится спорт: ${w.translation.toLowerCase()}.`) },
   { title: "Vegetables", label: "Овощи", icon: "🥕", words: combine(WORDS.vegetables, WORDS.vegetablesMore), example: (w) => example(`I like ${w.word.toLowerCase()}.`, `Мне нравится: ${w.translation.toLowerCase()}.`) },
   { title: "Drinks", label: "Напитки", icon: "🥛", words: combine(WORDS.drinks, WORDS.drinksMore), example: (w) => example(`I drink ${w.word.toLowerCase()}.`, `Я пью: ${w.translation.toLowerCase()}.`) },
-  { title: "Sea animals", label: "Морские животные", icon: "🐬", words: combine(WORDS.sea, WORDS.seaMore), example: (w) => example(`A ${/^[aeiou]/i.test(w.word) ? "n" : ""} ${w.word.toLowerCase()} lives in the sea.`, `${w.translation} живёт в море.`) },
-  { title: "Little creatures", label: "Насекомые", icon: "🦋", words: combine(WORDS.bugs, WORDS.bugsMore), example: (w) => example(`A ${/^[aeiou]/i.test(w.word) ? "n" : ""} ${w.word.toLowerCase()} is a little creature.`, `${w.translation} — маленькое живое существо.`) },
-  { title: "Shapes", label: "Фигуры", icon: "🔺", words: combine(WORDS.shapes, WORDS.shapesMore), example: (w) => example(`This shape is a ${w.word.toLowerCase()}.`, `Эта фигура — ${w.translation.toLowerCase()}.`) },
-  { title: "Time", label: "Время", icon: "⏰", words: combine(WORDS.time, WORDS.timeMore), example: (w) => example(`The word is ${w.word.toLowerCase()}.`, `Это слово означает: ${w.translation.toLowerCase()}.`) },
+  { title: "Sea animals", label: "Морские животные", icon: "🐬", words: combine(WORDS.sea, WORDS.seaMore), example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} lives in the sea.`, `${w.translation} живёт в море.`) },
+  { title: "Little creatures", label: "Насекомые", icon: "🦋", words: combine(WORDS.bugs, WORDS.bugsMore), example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} is a little creature.`, `${w.translation} — маленькое живое существо.`) },
+  { title: "Shapes", label: "Фигуры", icon: "🔺", words: combine(WORDS.shapes, WORDS.shapesMore), example: (w) => example(`This shape is ${/^[aeiou]/i.test(w.word) ? "an" : "a"} ${w.word.toLowerCase()}.`, `Эта фигура — ${w.translation.toLowerCase()}.`) },
+  { title: "Time", label: "Время", icon: "⏰", words: combine(WORDS.time, WORDS.timeMore), example: (w) => example(`The word is ${w.word}.`, `Это слово означает: ${w.translation.toLowerCase()}.`) },
   { title: "How I feel", label: "Как я себя чувствую", icon: "😊", words: combine(WORDS.feelings, WORDS.feelingsMore), example: (w) => example(w.word.endsWith("?") ? w.word : `${w.word.endsWith(".") ? w.word : w.word + "."}`, w.translation) },
   { title: "Questions", label: "Вопросы", icon: "❓", words: combine(WORDS.questions, WORDS.questionsMore), example: (w) => example(w.word, w.translation) },
   { title: "Useful phrases", label: "Полезные фразы", icon: "💬", words: combine(WORDS.verbs, WORDS.verbsMore), example: (w) => example(w.word.endsWith(".") || w.word.endsWith("!") ? w.word : `${w.word}.`, w.translation) },
@@ -69,7 +69,7 @@ const EXTRA_UNITS: Unit[] = [
     { word: "Swan", translation: "Лебедь", emoji: "🦢" }, { word: "Peacock", translation: "Павлин", emoji: "🦚" },
     { word: "Ostrich", translation: "Страус", emoji: "🐦" }, { word: "Crow", translation: "Ворона", emoji: "🐦‍⬛" },
     { word: "Sparrow", translation: "Воробей", emoji: "🐦" }, { word: "Flamingo", translation: "Фламинго", emoji: "🦩" },
-  ], example: (w) => example(`A ${/^[aeiou]/i.test(w.word) ? "n" : ""} ${w.word.toLowerCase()} can fly.`, `${w.translation} может летать.`) },
+  ], example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} can fly.`, `${w.translation} может летать.`) },
   { title: "Farm animals", label: "Домашние животные", icon: "🐄", words: [
     { word: "Cow", translation: "Корова", emoji: "🐄" }, { word: "Horse", translation: "Лошадь", emoji: "🐎" },
     { word: "Sheep", translation: "Овца", emoji: "🐑" }, { word: "Goat", translation: "Коза", emoji: "🐐" },
@@ -77,7 +77,7 @@ const EXTRA_UNITS: Unit[] = [
     { word: "Rooster", translation: "Петух", emoji: "🐓" }, { word: "Donkey", translation: "Осёл", emoji: "🫏" },
     { word: "Duckling", translation: "Утёнок", emoji: "🐥" }, { word: "Goose", translation: "Гусь", emoji: "🪿" },
     { word: "Calf", translation: "Теленок", emoji: "🐄" }, { word: "Lamb", translation: "Ягнёнок", emoji: "🐑" },
-  ], example: (w) => example(`A ${/^[aeiou]/i.test(w.word) ? "n" : ""} ${w.word.toLowerCase()} lives on a farm.`, `${w.translation} живёт на ферме.`) },
+  ], example: (w) => example(`${/^[aeiou]/i.test(w.word) ? "An" : "A"} ${w.word.toLowerCase()} lives on a farm.`, `${w.translation} живёт на ферме.`) },
   { title: "Days and months", label: "Дни и месяцы", icon: "📆", words: [
     { word: "January", translation: "Январь", emoji: "❄️" }, { word: "February", translation: "Февраль", emoji: "💙" },
     { word: "March", translation: "Март", emoji: "🌱" }, { word: "April", translation: "Апрель", emoji: "🌷" },
@@ -173,7 +173,10 @@ const ALL_UNITS: CourseUnit[] = [
     { ...unit, title: `${unit.title} · 1`, label: `${unit.label} · часть 1`, allWords: unit.words, stage: 0, words: unit.words.slice(0, STAGE_SIZE) },
   ]),
   ...BASE_UNITS.map((unit) => ({ ...unit, title: `${unit.title} · 2`, label: `${unit.label} · часть 2`, allWords: unit.words, stage: 1, words: unit.words.slice(STAGE_SIZE, STAGE_SIZE * 2) })),
-  ...EXTRA_UNITS.map((unit) => ({ ...unit, allWords: unit.words, stage: 0 })),
+  ...EXTRA_UNITS.flatMap((unit) => [
+    { ...unit, title: `${unit.title} · 1`, label: `${unit.label} · часть 1`, allWords: unit.words, stage: 0, words: unit.words.slice(0, STAGE_SIZE) },
+  ]),
+  ...EXTRA_UNITS.map((unit) => ({ ...unit, title: `${unit.title} · 2`, label: `${unit.label} · часть 2`, allWords: unit.words, stage: 1, words: unit.words.slice(STAGE_SIZE, STAGE_SIZE * 2) })),
   ...GRAMMAR_UNITS.map((unit) => ({ ...unit, allWords: unit.words, stage: 0 })),
 ];
 

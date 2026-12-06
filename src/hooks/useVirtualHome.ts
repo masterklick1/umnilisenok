@@ -110,7 +110,6 @@ export const useVirtualHome = () => {
 
   // Проверка и списание билета для игры
   const useGameTicket = async (): Promise<boolean> => {
-  const { t } = useLanguage();
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return false;

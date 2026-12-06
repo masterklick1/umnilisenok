@@ -96,6 +96,13 @@ Deno.serve(async request => {
         }).eq('contract_id', data.contractId);
         if (intentUpdateError) throw intentUpdateError;
       }
+    } else if (eventType === 'payment.failed') {
+      if (typeof data?.contractId === 'string') {
+        const { error } = await database.from('lavatop_checkout_intents').update({
+          state: 'failed', updated_at: new Date().toISOString(),
+        }).eq('contract_id', data.contractId);
+        if (error) throw error;
+      }
     } else if (eventType === 'refund.success' || eventType === 'chargeback.initiated') {
       // The provider sends a separate subscription.cancelled event when a refund/chargeback
       // actually terminates a subscription. Do not revoke every subscription for the buyer email.

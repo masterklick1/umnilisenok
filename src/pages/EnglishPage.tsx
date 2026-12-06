@@ -86,7 +86,7 @@ export default function EnglishPage() {
     {
       id: "course",
       title: t("Английский по шагам", "English step by step"),
-      subtitle: t("240 уроков · 44 темы", "240 lessons · 44 topics"),
+      subtitle: t("246 уроков · 46 тем", "246 lessons · 46 topics"),
       icon: <Headphones className="w-10 h-10 text-teal-600" />,
       bgColor: "bg-gradient-to-br from-teal-100 to-cyan-100",
       borderColor: "border-teal-200",

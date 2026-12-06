@@ -72,7 +72,7 @@ Deno.serve(async request => {
     const { data: lavaSubs, error: lavaSubError } = await database.from('lavatop_subscriptions')
       .select('parent_contract_id,status,access_until').eq('user_id', user.id);
     if (lavaSubError) throw lavaSubError;
-    if (lavaSubs?.some(s => s.status === 'ACTIVE' && s.access_until && Date.parse(s.access_until) > Date.now())) {
+    if (lavaSubs?.some(s => ['ACTIVE','CANCELLED'].includes(s.status) && s.access_until && Date.parse(s.access_until) > Date.now())) {
       return reply({ error: 'already_has_active_subscription' }, 409);
     }
 

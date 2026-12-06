@@ -1,6 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 export default function ResetPasswordPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [ready, setReady] = useState(false);
   const [hasSession, setHasSession] = useState(false);
   const [password, setPassword] = useState("");
@@ -19,20 +20,70 @@ export default function ResetPasswordPage() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) {
+      if (active && session) {
         setHasSession(true);
         setReady(true);
       }
     });
 
-    supabase.auth.getSession().then(({ data }) => {
-      setHasSession(!!data.session);
-      setReady(true);
-    });
+    const establishRecoverySession = async () => {
+      try {
+        const tokenHash = searchParams.get("token_hash");
+        const type = searchParams.get("type");
+        if (tokenHash && type === "recovery") {
+          const { data, error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: "recovery",
+          });
+          if (verifyError) throw verifyError;
+          if (active) {
+            setHasSession(!!data.session);
+            setReady(true);
+          }
+          return;
+        }
 
-    return () => sub.subscription.unsubscribe();
-  }, []);
+        // Compatibility with Supabase links that return access_token/refresh_token in the URL hash.
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+        if (accessToken && refreshToken) {
+          const { data, error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError) throw sessionError;
+          if (active) {
+            setHasSession(!!data.session);
+            setReady(true);
+          }
+          return;
+        }
+
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (active) {
+          setHasSession(!!data.session);
+          setReady(true);
+        }
+      } catch (verificationError) {
+        console.error("Password recovery verification failed:", verificationError);
+        if (active) {
+          setHasSession(false);
+          setError(t("Ссылка устарела или недействительна. Запросите новое письмо.", "This link has expired or is invalid. Request a new email."));
+          setReady(true);
+        }
+      }
+    };
+
+    void establishRecoverySession();
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [searchParams, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,32 +141,18 @@ export default function ResetPasswordPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {done ? (
-            <Button className="w-full" onClick={() => navigate("/parent", { replace: true })}>
-              {t("Продолжить", "Continue")}
+            <Button className="w-full" onClick={() => navigate("/auth", { replace: true })}>
+              {t("На страницу входа", "Back to sign in")}
             </Button>
           ) : hasSession ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="new-password">{t("Новый пароль", "New password")}</Label>
-                <Input
-                  id="new-password"
-                  type="password"
-                  placeholder="••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <Input id="new-password" type="password" placeholder="••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm-password">{t("Повторите пароль", "Confirm password")}</Label>
-                <Input
-                  id="confirm-password"
-                  type="password"
-                  placeholder="••••••"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  required
-                />
+                <Input id="confirm-password" type="password" placeholder="••••••" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
               <Button type="submit" className="w-full" disabled={isLoading}>
@@ -124,6 +161,7 @@ export default function ResetPasswordPage() {
             </form>
           ) : (
             <>
+              {error && <p className="text-sm text-destructive text-center">{error}</p>}
               <p className="text-sm text-muted-foreground text-center">
                 {t("Запросите новое письмо для смены пароля на странице входа.", "Request a new password reset email on the sign-in page.")}
               </p>

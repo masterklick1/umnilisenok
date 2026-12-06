@@ -1,23 +1,20 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
-import { EnglishCourse } from "@/components/english/EnglishCourse";
-import { SchoolModeGuard } from "@/components/child/SchoolModeGuard";
-import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, BookOpen, Sparkles, Target, Circle, HelpCircle, Puzzle } from "lucide-react";
+import { ArrowLeft, BookOpen, Sparkles, Target, Circle, HelpCircle, Puzzle, Headphones } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function EnglishPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
-  const learner = user ? `${user.id}:${sessionStorage.getItem("activeChildId") || user.id}` : null;
 
   const handleModuleClick = (id: string, title: string) => {
-    if (id === "abc") {
+    if (id === "course") {
+      navigate("/english/course");
+    } else if (id === "abc") {
       navigate("/english/alphabet");
     } else if (id === "words") {
       navigate("/english/words");
@@ -86,6 +83,14 @@ export default function EnglishPage() {
       bgColor: "bg-gradient-to-br from-emerald-100 to-teal-100",
       borderColor: "border-emerald-200",
     },
+    {
+      id: "course",
+      title: t("Английский по шагам", "English step by step"),
+      subtitle: t("180 уроков · 30 тем", "180 lessons · 30 topics"),
+      icon: <Headphones className="w-10 h-10 text-teal-600" />,
+      bgColor: "bg-gradient-to-br from-teal-100 to-cyan-100",
+      borderColor: "border-teal-200",
+    },
   ];
 
   return (
@@ -107,10 +112,6 @@ export default function EnglishPage() {
             <p className="text-sm text-muted-foreground">{t("Учим английский весело!", "Have fun learning English!")}</p>
           </div>
         </div>
-
-        {learner && (
-          <SchoolModeGuard><EnglishCourse key={learner} learner={learner} /></SchoolModeGuard>
-        )}
 
         <h2 className="text-xl font-extrabold">{t("Карточки и игры", "Flashcards and games")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

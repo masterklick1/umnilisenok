@@ -103,15 +103,35 @@ export default function MembershipPage() {
         {active.scheduled_change_action === 'cancel' && <p>{t('Автопродление отменено. Доступ сохранится до: ', 'Renewal canceled. Access remains until: ')}{new Date(active.scheduled_change_at!).toLocaleString(language)}</p>}
         <Button onClick={manage} disabled={busy}>{t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button></div>
       : <>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" aria-pressed={paymentProvider === 'paddle'}
+            className={`rounded-xl border-2 p-4 text-left ${paymentProvider === 'paddle' ? 'border-primary' : 'border-border'}`}
+            onClick={() => { setPaymentProvider('paddle'); setConsent(false); }}>
+            <strong>Paddle</strong><br /><span className="text-sm text-muted-foreground">{t('Оплата в USD', 'USD checkout')}</span>
+          </button>
+          <button type="button" aria-pressed={paymentProvider === 'lavatop'}
+            className={`rounded-xl border-2 p-4 text-left ${paymentProvider === 'lavatop' ? 'border-primary' : 'border-border'}`}
+            onClick={() => { setPaymentProvider('lavatop'); setConsent(false); }}>
+            <strong>Lava.top</strong><br /><span className="text-sm text-muted-foreground">{t('Оплата в рублях', 'RUB checkout')}</span>
+          </button>
+        </div>
         <div className="grid grid-cols-2 gap-3">{(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={plan === value}
           className={`rounded-xl border-2 p-4 text-left ${plan === value ? 'border-primary' : 'border-border'}`} onClick={() => { setPlan(value); setConsent(false); }}>
-          <strong>{t(value === 'month' ? 'Месяц — $3' : 'Год — $25', value === 'month' ? 'Monthly — $3' : 'Annual — $25')}</strong><br />
-          <span className="text-sm">{value === 'month' ? t('Первые 3 дня бесплатно', 'First 3 days free') : t('Экономия $11 за год', 'Save $11 per year')}</span></button>)}</div>
-        <p className="font-semibold">{plan === 'month' ? t('3 дня бесплатно, затем $3 в месяц.', '3 days free, then $3 per month.') : t('$25 за год одним платежом. Без пробного периода.', '$25 per year, paid in one payment. No free trial.')}</p>
-        <p>{plan === 'month' ? t('Для начала нужна карта. После 3 дней Paddle автоматически спишет месячную оплату, затем будет списывать её каждый месяц. Отмените до окончания пробного периода, чтобы избежать первого списания.', 'A card is required to start. After 3 days Paddle charges the monthly payment, then renews monthly. Cancel before your trial ends to avoid the first charge.')
-          : t('Оплата списывается сразу, подписка автоматически продлевается каждый год. Отключить продление можно в управлении подпиской.', 'Payment is collected immediately and renews annually. Turn off renewal in subscription management.')}</p>
-        <p className="text-sm text-muted-foreground">{t('Базовые цены указаны в USD. Валюта, применимые налоги, итог и точная дата первого списания будут показаны в Paddle перед подтверждением.', 'Base prices are in USD. Currency, applicable tax, total and the exact first payment date are shown in Paddle before confirmation.')}</p>
-        {total && <p>{t('Расчёт Paddle за выбранный период: ', 'Paddle estimate for the selected period: ')}<strong>{total}</strong></p>}
+          <strong>{paymentProvider === 'lavatop'
+            ? (value === 'month' ? 'Месяц — 299 ₽' : 'Год — 2 490 ₽')
+            : t(value === 'month' ? 'Месяц — $3' : 'Год — $25', value === 'month' ? 'Monthly — $3' : 'Annual — $25')}</strong><br />
+          <span className="text-sm">{paymentProvider === 'lavatop'
+            ? t(value === 'month' ? 'Автопродление каждый месяц' : 'Автопродление каждый год', value === 'month' ? 'Renews monthly' : 'Renews yearly')
+            : value === 'month' ? t('Первые 3 дня бесплатно', 'First 3 days free') : t('Экономия $11 за год', 'Save $11 per year')}</span></button>)}</div>
+        <p className="font-semibold">{paymentProvider === 'lavatop'
+          ? (plan === 'month' ? '299 ₽ в месяц, автоматическое продление.' : '2 490 ₽ в год, автоматическое продление.')
+          : plan === 'month' ? t('3 дня бесплатно, затем $3 в месяц.', '3 days free, then $3 per month.') : t('$25 за год одним платежом. Без пробного периода.', '$25 per year, paid in one payment.')}</p>
+        {paymentProvider === 'paddle' ? <>
+          <p>{plan === 'month' ? t('Для начала нужна карта. После 3 дней Paddle автоматически спишет месячную оплату, затем будет списывать её каждый месяц. Отмените до окончания пробного периода, чтобы избежать первого списания.', 'A card is required to start. After 3 days Paddle charges the monthly payment, then renews monthly. Cancel before your trial ends to avoid the first charge.')
+            : t('Оплата списывается сразу, подписка автоматически продлевается каждый год. Отключить продление можно в управлении подпиской.', 'Payment is collected immediately and renews annually. Turn off renewal in subscription management.')}</p>
+          <p className="text-sm text-muted-foreground">{t('Базовые цены указаны в USD. Валюта, применимые налоги, итог и точная дата первого списания будут показаны в Paddle перед подтверждением.', 'Base prices are in USD. Currency, applicable tax, total and the exact first payment date are shown in Paddle before confirmation.')}</p>
+          {total && <p>{t('Расчёт Paddle за выбранный период: ', 'Paddle estimate for the selected period: ')}<strong>{total}</strong></p>}
+        </> : <p className="text-sm text-muted-foreground">{t('Оплата и автопродление выполняются через Lava.top. Подтверждение оплаты поступает в приложение автоматически.', 'Payment and renewals are handled by Lava.top. Payment confirmation is delivered to the app automatically.')}</p>}
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} className="mt-1" />
           <span>{t('Я согласен с выбранной ценой и автопродлением. Я прочитал ', 'I agree to the selected price and automatic renewal. I have read the ')}<a href="/terms.html" className="underline">{t('условия', 'terms')}</a>{t(' и ', ' and ')}<a href="/refunds.html" className="underline">{t('правила возврата и отмены', 'refund and cancellation policy')}</a>.</span></label>
         {!user || isDemo ? <Button asChild><a href="/auth?mode=login&next=checkout">{t('Войти как родитель', 'Sign in as a parent')}</a></Button>

@@ -36,3 +36,13 @@ export function membershipPaddle(config: MembershipConfig, customerId?: string |
   }).catch(error => { instance = undefined; throw error; });
   return instance;
 }
+
+export async function lavaMembershipRequest<T>(action: 'status' | 'checkout', body?: object): Promise<T> {
+  const { data, error } = await supabase.functions.invoke<T>(`lavatop-membership?action=${action}`, { body });
+  if (error) {
+    const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(detail?.error ?? 'lavatop_membership_unavailable');
+  }
+  if (!data) throw new Error('lavatop_membership_unavailable');
+  return data;
+}

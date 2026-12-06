@@ -34,6 +34,11 @@ Deno.serve(async request => {
       }
       for (const id of userIds) {
         if (await manualLifetimeAccess(database, id)) return reply({ paid: true });
+        const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
+          .select('status,access_until').eq('user_id', id);
+        if (lavaError) throw lavaError;
+        if (lavaRows?.some(row => ['ACTIVE','CANCELLED'].includes(row.status) &&
+          row.access_until && Date.parse(row.access_until) > Date.now())) return reply({ paid: true });
         const { data: payer, error } = await database.from('paddle_customers').select('customer_id').eq('environment', 'live').eq('user_id', id).maybeSingle();
         if (error) throw error;
         if (payer && ((await hasFullAccess(database, paddleConfig(), payer.customer_id)) || (await membershipStatus(database, payer.customer_id)).paid)) return reply({ paid: true });
@@ -44,8 +49,13 @@ Deno.serve(async request => {
     const { data: owner, error: ownerError } = await database.from('paddle_customers').select('customer_id').eq('environment', 'live').eq('user_id', user.id).maybeSingle();
     if (ownerError) throw ownerError;
     const status = owner ? await membershipStatus(database, owner.customer_id) : { paid: false, subscriptions: [] };
+    const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
+      .select('status,access_until').eq('user_id', user.id);
+    if (lavaError) throw lavaError;
+    const lavaPaid = lavaRows?.some(row => ['ACTIVE','CANCELLED'].includes(row.status) &&
+      row.access_until && Date.parse(row.access_until) > Date.now()) ?? false;
     const legacy = await manualLifetimeAccess(database, user.id) || (owner ? await hasFullAccess(database, paddleConfig(), owner.customer_id) : false);
-    if (action === 'status') return reply({ ...status, paid: status.paid || legacy, lifetime: legacy, customerId: owner?.customer_id ?? null });
+    if (action === 'status') return reply({ ...status, paid: status.paid || legacy || lavaPaid, lifetime: legacy, customerId: owner?.customer_id ?? null, lavaPaid });
     const paddle = paddleClient('live');
     if (action === 'portal') {
       if (!owner) return reply({ error: 'no_billing_customer' }, 404);
@@ -54,6 +64,7 @@ Deno.serve(async request => {
     }
     if (action !== 'checkout') return reply({ error: 'unknown_action' }, 400);
     if (legacy) return reply({ error: 'already_purchased' }, 409);
+    if (lavaPaid) return reply({ error: 'manage_existing_subscription' }, 409);
     if (status.subscriptions.some(row => ['active', 'trialing', 'past_due', 'paused'].includes(row.status))) return reply({ error: 'manage_existing_subscription' }, 409);
     const body = await request.json();
     const plan = typeof body.priceId === 'string' ? membershipPlan(body.priceId, config.prices) : null;

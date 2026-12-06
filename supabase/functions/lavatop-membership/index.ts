@@ -81,7 +81,7 @@ Deno.serve(async request => {
 
     // Reuse a recent pending checkout instead of creating duplicate payment contracts.
     const { data: pending, error: pendingError } = await database.from('lavatop_checkout_intents')
-      .select('contract_id,payment_url,periodicity,created_at').eq('user_id', user.id)
+      .select('contract_id,payment_url,periodicity,created_at,state').eq('user_id', user.id)
       .in('state', ['creating','pending']).gt('created_at', new Date(Date.now() - 20 * 60 * 1000).toISOString())
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (pendingError) throw pendingError;

@@ -28,7 +28,7 @@ export default function EnglishCoursePage() {
           <div>
             <h1 className="text-3xl font-black text-indigo-600">English</h1>
             <p className="text-sm text-muted-foreground">
-              {t("240 уроков · 44 темы: слова, фразы и грамматика", "240 lessons · 44 topics: words, phrases and grammar")}
+              {t("246 уроков · 46 тем: слова, фразы и грамматика", "246 lessons · 46 topics: words, phrases and grammar")}
             </p>
           </div>
         </header>

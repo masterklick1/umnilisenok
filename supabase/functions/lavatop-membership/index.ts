@@ -114,7 +114,8 @@ Deno.serve(async request => {
       }),
     });
     const result = await apiResponse.json().catch(() => ({}));
-    if (!apiResponse.ok || typeof result?.paymentUrl !== 'string' || !result.paymentUrl.startsWith('https://')) {
+    if (!apiResponse.ok || typeof result?.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(result.id) ||
+        typeof result?.paymentUrl !== 'string' || !result.paymentUrl.startsWith('https://')) {
       await database.from('lavatop_checkout_intents').update({ state: 'failed', updated_at: new Date().toISOString() }).eq('id', intent.id);
       console.error('Lava invoice creation failed', apiResponse.status);
       return reply({ error: 'lavatop_checkout_unavailable' }, 502);

@@ -13,6 +13,7 @@ import AlphabetPage from "./pages/AlphabetPage";
 import ReadingPage from "./pages/ReadingPage";
 import FairyTalesPage from "./pages/FairyTalesPage";
 import EnglishPage from "./pages/EnglishPage";
+import EnglishCoursePage from "./pages/EnglishCoursePage";
 import EnglishAlphabetPage from "./pages/EnglishAlphabetPage";
 import EnglishWordsPage from "./pages/EnglishWordsPage";
 import EnglishQuizPage from "./pages/EnglishQuizPage";
@@ -292,6 +293,14 @@ const AppContent = () => (
               element={
                 <ProtectedRoute>
                   <EnglishPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/english/course"
+              element={
+                <ProtectedRoute>
+                  <EnglishCoursePage />
                 </ProtectedRoute>
               }
             />

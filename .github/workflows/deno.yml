@@ -31,4 +31,4 @@ jobs:
       # incorrectly lints frontend files and legacy imports as Deno source.
       # Run the backend's Deno tests explicitly instead.
       - name: Run Supabase function tests
-        run: deno test -A supabase/functions
+        run: deno test --node-modules-dir=auto -A supabase/functions

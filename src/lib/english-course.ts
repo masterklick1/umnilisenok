@@ -50,6 +50,27 @@ const UNITS: Unit[] = [
     words: WORDS.nature.slice(0, 3).map((item, index) => ({ ...item, reply: index < 2 ? `It's the ${item.word.toLowerCase()}.` : "It's a tree." })),
   },
   { title: "At home", label: "Дом", icon: "🏠", words: [WORDS.home[1], WORDS.home[2], WORDS.home[3]] },
+
+  { title: "School", label: "Школа", icon: "🎒", words: WORDS.school.slice(0, 3) },
+  { title: "Toys", label: "Игрушки", icon: "🧸", words: WORDS.toys.slice(0, 3) },
+  { title: "Rooms", label: "Комнаты", icon: "🛋️", words: WORDS.rooms.slice(0, 3) },
+  { title: "Actions", label: "Действия", icon: "🏃", words: WORDS.actions.slice(0, 3), request: (word) => `Can you ${word.toLowerCase()}?`, question: "What can you do?" },
+  { title: "Greetings", label: "Приветствия", icon: "👋", words: WORDS.greetings.slice(0, 3), request: (word) => `Say ${word.toLowerCase()}.`, question: "What do you say?" },
+  { title: "Prepositions", label: "Где находится?", icon: "📍", words: WORDS.prepositions.slice(0, 3), request: (word) => `Choose ${word.toLowerCase()}.`, question: "Where is the ball?" },
+  { title: "Places", label: "Места", icon: "🗺️", words: WORDS.places.slice(0, 3) },
+  { title: "Jobs", label: "Профессии", icon: "👩‍🚒", words: WORDS.jobs.slice(0, 3), question: "Who is this?" },
+  { title: "Sports", label: "Спорт", icon: "⚽", words: WORDS.sports.slice(0, 3), request: (word) => `Let's try ${word.toLowerCase()}.`, question: "What sport is it?" },
+  { title: "Vegetables", label: "Овощи", icon: "🥕", words: WORDS.vegetables.slice(0, 3) },
+  { title: "Drinks", label: "Напитки", icon: "🥛", words: WORDS.drinks.slice(0, 3) },
+  { title: "Sea animals", label: "Морские животные", icon: "🐬", words: WORDS.sea.slice(0, 3) },
+  { title: "Little creatures", label: "Насекомые", icon: "🦋", words: WORDS.bugs.slice(0, 3) },
+  { title: "Shapes", label: "Фигуры", icon: "🔺", words: WORDS.shapes.slice(0, 3), question: "What shape is it?" },
+  { title: "Time", label: "Время", icon: "⏰", words: WORDS.time.slice(0, 3), question: "When is it?" },
+  { title: "How I feel", label: "Как я себя чувствую", icon: "😊", words: WORDS.feelings.slice(0, 3), question: "How do you feel?" },
+  { title: "Questions", label: "Вопросы", icon: "❓", words: WORDS.questions.slice(0, 3), question: "Listen to the question" },
+  { title: "Useful phrases", label: "Полезные фразы", icon: "💬", words: WORDS.verbs.slice(0, 3), question: "Say it in English" },
+  { title: "Opposites", label: "Противоположности", icon: "↔️", words: WORDS.adjectives.slice(0, 3), question: "Which word do you hear?" },
+  { title: "Good manners", label: "Вежливые слова", icon: "💛", words: WORDS.manners.slice(0, 3), question: "What is the polite answer?" },
 ];
 
 export const ENGLISH_COURSE_UNITS = UNITS.map((unit, index) => ({

@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Check, Ear, Flame, Headphones, Lock, Mic2, PencilLine,
   RotateCcw, Sparkles, Star, Volume2, BookOpen, Trophy, Languages,
@@ -37,6 +37,34 @@ const courseSchema = z.object({
 
 type Course = z.infer<typeof courseSchema>;
 type Run = NonNullable<Course["run"]>;
+
+type SpeechRecognitionEventLike = {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+};
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+function createSpeechRecognition(): SpeechRecognitionLike | null {
+  const speechWindow = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  const Constructor = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+  return Constructor ? new Constructor() : null;
+}
+
+function normalizeSpokenText(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\\s+/g, " ").trim();
+}
 
 function localDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -133,6 +161,9 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const [course, setCourse] = useState<Course>(() => loadCourse(storageKey));
   const [showLesson, setShowLesson] = useState(false);
   const [selectedUnitIndex, setSelectedUnitIndex] = useState<number | null>(null);
+  const [speechMessage, setSpeechMessage] = useState<string | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const { completed, run } = course;
   const lesson = run ? LESSONS[run.lesson] : null;
   const exerciseCount = lesson && run ? run.order.length * lesson.exerciseTypes.length : 0;
@@ -147,7 +178,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const spell = target && exerciseType === "spell" ? spellingData(target, optionSeed) : null;
   const tileData = example && exerciseType === "build" ? sentenceTiles(example.sentence, optionSeed) : null;
 
-  useEffect(() => () => { void stopSpeech(); }, []);
+  useEffect(() => () => { recognitionRef.current?.stop(); void stopSpeech(); }, []);
 
   const save = (next: Course) => {
     setCourse(next);
@@ -172,6 +203,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
     save({ ...course, run: next });
     setSelectedUnitIndex(null);
     setShowLesson(true);
+    setSpeechMessage(null);
     const firstWord = LESSONS[lessonIndex].words[next.order[0]];
     const type = LESSONS[lessonIndex].exerciseTypes[0];
     void speakEnglish(type === "sentence" || type === "build" || type === "repeat"
@@ -198,6 +230,53 @@ export function EnglishCourse({ learner }: { learner: string }) {
       ? example?.sentence ?? target.word
       : target.word;
     void speakEnglish(spoken);
+  };
+
+  const startSpeechPractice = () => {
+    if (!example || !run || run.solved) return;
+    recognitionRef.current?.stop();
+    const recognition = createSpeechRecognition();
+    if (!recognition) {
+      setSpeechMessage(t(
+        "На этом устройстве автоматическая проверка голоса недоступна. Послушай фразу и повтори её самостоятельно.",
+        "Automatic speech checking is unavailable on this device. Listen and repeat the sentence yourself.",
+      ));
+      return;
+    }
+
+    setSpeechMessage(t("Слушаю тебя… Произнеси фразу целиком.", "Listening… Say the whole sentence."));
+    setIsListening(true);
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    recognition.onresult = (event) => {
+      const spoken = event.results[0]?.[0]?.transcript ?? "";
+      const actual = normalizeSpokenText(spoken);
+      const expected = normalizeSpokenText(example.sentence);
+      const matches = actual === expected || (actual.length >= 5 && (actual.includes(expected) || expected.includes(actual)));
+      setIsListening(false);
+      if (matches) {
+        setSpeechMessage(t("Отличное произношение!", "Great speaking!"));
+        solveCurrent();
+      } else {
+        setSpeechMessage(t(
+          `Я услышал: «${spoken}». Попробуй ещё раз медленно.`,
+          `I heard: "${spoken}". Try again slowly.`,
+        ));
+      }
+    };
+    recognition.onerror = () => {
+      setIsListening(false);
+      setSpeechMessage(t("Не удалось распознать речь. Послушай пример и повтори ещё раз.", "I couldn't recognize that. Listen to the example and try again."));
+    };
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setSpeechMessage(t("Не получилось включить микрофон. Проверь разрешение для микрофона.", "Could not start the microphone. Check microphone permission."));
+    }
   };
 
   const chooseWord = (choice: number) => {
@@ -463,9 +542,13 @@ export function EnglishCourse({ learner }: { learner: string }) {
               <div className="space-y-4 rounded-2xl bg-indigo-50 p-5 text-center">
                 <p lang="en" className="text-2xl font-black text-indigo-950">{example.sentence}</p>
                 <p className="text-sm text-indigo-700">{example.translation}</p>
-                <Button size="lg" className="min-h-14 w-full bg-indigo-600 hover:bg-indigo-700" onClick={solveCurrent} disabled={run.solved}>
-                  <Mic2 className="mr-2 h-5 w-5" /> {t("Я повторил!", "I repeated it!")}
+                <Button size="lg" className="min-h-14 w-full bg-indigo-600 hover:bg-indigo-700" onClick={startSpeechPractice} disabled={run.solved || isListening}>
+                  <Mic2 className="mr-2 h-5 w-5" /> {isListening ? t("Слушаю…", "Listening…") : t("Проверить произношение", "Check my speaking")}
                 </Button>
+                <Button size="lg" variant="outline" className="min-h-12 w-full" onClick={solveCurrent} disabled={run.solved}>
+                  {t("Я повторил самостоятельно", "I repeated it myself")}
+                </Button>
+                {speechMessage && <p role="status" className="text-sm font-semibold text-indigo-900">{speechMessage}</p>}
               </div>
             )}
 

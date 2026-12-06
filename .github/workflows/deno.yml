@@ -17,6 +17,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Node dependencies for Deno npm imports
+        run: npm ci --ignore-scripts
+
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:

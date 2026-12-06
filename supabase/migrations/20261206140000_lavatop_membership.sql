@@ -50,3 +50,41 @@ GRANT SELECT, INSERT, UPDATE ON public.lavatop_subscriptions TO service_role;
 GRANT SELECT, INSERT ON public.lavatop_webhook_events TO service_role;
 
 COMMIT;
+
+-- Keep subscription state monotonic when webhook delivery order differs.
+CREATE OR REPLACE FUNCTION public.record_lavatop_subscription(
+  p_parent_contract_id uuid,
+  p_user_id uuid,
+  p_buyer_email text,
+  p_periodicity text,
+  p_status text,
+  p_access_until timestamptz,
+  p_cancelled_at timestamptz,
+  p_event_at timestamptz
+) RETURNS void
+LANGUAGE sql
+SET search_path = ''
+AS $$
+  INSERT INTO public.lavatop_subscriptions AS existing (
+    parent_contract_id, user_id, buyer_email, periodicity, status,
+    access_until, cancelled_at, last_event_at
+  ) VALUES (
+    p_parent_contract_id, p_user_id, p_buyer_email, p_periodicity, p_status,
+    p_access_until, p_cancelled_at, p_event_at
+  )
+  ON CONFLICT (parent_contract_id) DO UPDATE SET
+    buyer_email = EXCLUDED.buyer_email,
+    periodicity = EXCLUDED.periodicity,
+    status = EXCLUDED.status,
+    access_until = EXCLUDED.access_until,
+    cancelled_at = EXCLUDED.cancelled_at,
+    last_event_at = EXCLUDED.last_event_at,
+    updated_at = now()
+  WHERE existing.user_id = EXCLUDED.user_id
+    AND existing.last_event_at <= EXCLUDED.last_event_at;
+$$;
+
+REVOKE ALL ON FUNCTION public.record_lavatop_subscription(uuid,uuid,text,text,text,timestamptz,timestamptz,timestamptz)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_lavatop_subscription(uuid,uuid,text,text,text,timestamptz,timestamptz,timestamptz)
+  TO service_role;

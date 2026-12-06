@@ -1,4 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.84.0';
+import { z } from 'npm:zod@3.25.76';
+import { lavaSnapshot } from '../_shared/lavatop-policy.ts';
 
 const env = (name: string) => {
   const value = Deno.env.get(name)?.trim();
@@ -22,13 +24,24 @@ Deno.serve(async request => {
   if (diff !== 0) return json({ error: 'unauthorized' }, 401);
 
   const raw = await request.text();
-  let event: any;
-  try { event = JSON.parse(raw); } catch { return json({ error: 'invalid_json' }, 400); }
+  let decoded: unknown;
+  try { decoded = JSON.parse(raw); } catch { return json({ error: 'invalid_json' }, 400); }
+  const parsed = z.object({ eventType: z.string().optional(), event_type: z.string().optional(),
+    event_id: z.string().uuid().optional(), contractId: z.string().uuid().optional(),
+    parentContractId: z.string().uuid().nullable().optional(), timestamp: z.string().datetime({ offset: true }).optional(),
+    created_at: z.string().datetime({ offset: true }).optional(), data: z.unknown().optional() }).passthrough().safeParse(decoded);
+  if (!parsed.success) return json({ error: 'invalid_event' }, 400);
+  const event = parsed.data;
 
   const eventType = typeof event.eventType === 'string' ? event.eventType : event.event_type;
-  const data = eventType === 'refund.success' || eventType === 'chargeback.initiated' ? event.data : event;
-  const contractId = data?.contractId ?? data?.parentContractId ?? null;
+  const data = event;
+  const contractId = data.contractId ?? data.parentContractId ?? null;
   const eventKey = typeof event.event_id === 'string' ? event.event_id : await fingerprint(raw);
+  const eventAt = event.timestamp ?? event.created_at;
+  const handled = ['payment.success','payment.failed','subscription.recurring.payment.success',
+    'subscription.recurring.payment.failed','subscription.cancelled'];
+  if (!eventType || !handled.includes(eventType)) return json({ received: true, ignored: true });
+  if (!eventAt || !contractId) return json({ error: 'invalid_event' }, 400);
 
   let database;
   try {
@@ -40,6 +53,7 @@ Deno.serve(async request => {
     if (seenError) throw seenError;
     if (seen) return json({ received: true, duplicate: true });
 
+    let subscriptionRecord: object | null = null;
     if (eventType === 'payment.success' || eventType === 'subscription.recurring.payment.success' ||
         eventType === 'subscription.cancelled' || eventType === 'subscription.recurring.payment.failed') {
       const parentId = eventType === 'payment.success' ? data?.contractId : (data?.parentContractId ?? data?.contractId);
@@ -50,59 +64,33 @@ Deno.serve(async request => {
 
       let userId: string | null = null;
       let email: string | null = null;
+      let expectedPeriod: string | null = null;
       const { data: existing, error: existingError } = await database.from('lavatop_subscriptions')
-        .select('user_id,buyer_email').eq('parent_contract_id', parentId).maybeSingle();
+        .select('user_id,buyer_email,periodicity').eq('parent_contract_id', parentId).maybeSingle();
       if (existingError) throw existingError;
-      if (existing) { userId = existing.user_id; email = existing.buyer_email; }
+      if (existing) { userId = existing.user_id; email = existing.buyer_email; expectedPeriod = existing.periodicity; }
       if (!userId) {
         const lookupContract = data?.contractId ?? parentId;
         const { data: intent, error: intentError } = await database.from('lavatop_checkout_intents')
           .select('user_id,buyer_email,periodicity').eq('contract_id', lookupContract).maybeSingle();
         if (intentError) throw intentError;
-        if (intent) { userId = intent.user_id; email = intent.buyer_email; }
+        if (intent) { userId = intent.user_id; email = intent.buyer_email; expectedPeriod = intent.periodicity; }
       }
-      if (!userId || !email) {
+      if (!userId || !email || !expectedPeriod) {
         // Do not grant access from an unlinked email-only webhook.
-        console.error('Lava webhook has no matching checkout intent', eventType, parentId);
-        return json({ received: true, ignored: true });
+        // Invoice creation may still be saving its ID; retry instead of losing the payment.
+        return json({ error: 'checkout_not_linked_yet' }, 503);
       }
 
       const apiResponse = await fetch(`https://gate.lava.top/api/v1/subscriptions/${parentId}`, {
-        headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY'), 'Accept': 'application/json' },
+        headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY'), 'Accept': 'application/json' }, signal: AbortSignal.timeout(15000),
       });
       const subscription = await apiResponse.json().catch(() => ({}));
       if (!apiResponse.ok) throw new Error(`Lava subscription lookup failed: ${apiResponse.status}`);
-      const periodicity = subscription.periodicity;
-      if (!['MONTHLY','PERIOD_90_DAYS','PERIOD_180_DAYS','PERIOD_YEAR'].includes(periodicity)) {
-        throw new Error('Unexpected Lava subscription periodicity');
-      }
-      const remoteStatus = subscription.subscriptionStatus;
-      if (!['ACTIVE','CANCELLED','FAILED'].includes(remoteStatus)) throw new Error('Unexpected Lava subscription status');
-      const expiresAt = typeof subscription.expiredAt === 'string' ? subscription.expiredAt : null;
-      const cancelledAt = typeof subscription.cancelledAt === 'string' ? subscription.cancelledAt : null;
-      const eventAt = typeof data.timestamp === 'string' ? data.timestamp : new Date().toISOString();
-
-      const { error: recordError } = await database.rpc('record_lavatop_subscription', {
-        p_parent_contract_id: parentId, p_user_id: userId, p_buyer_email: email,
-        p_periodicity: periodicity, p_status: remoteStatus, p_access_until: expiresAt,
-        p_cancelled_at: cancelledAt, p_event_at: eventAt,
-      });
-      if (recordError) throw recordError;
-
-      if (data?.contractId) {
-        const { error: intentUpdateError } = await database.from('lavatop_checkout_intents').update({
-          state: remoteStatus === 'ACTIVE' ? 'completed' : remoteStatus.toLowerCase(),
-          updated_at: new Date().toISOString(),
-        }).eq('contract_id', data.contractId);
-        if (intentUpdateError) throw intentUpdateError;
-      }
+      const snapshot = lavaSnapshot(subscription, parentId, email, expectedPeriod);
+      subscriptionRecord = { parent_contract_id: parentId, user_id: userId, buyer_email: email, ...snapshot };
     } else if (eventType === 'payment.failed') {
-      if (typeof data?.contractId === 'string') {
-        const { error } = await database.from('lavatop_checkout_intents').update({
-          state: 'failed', updated_at: new Date().toISOString(),
-        }).eq('contract_id', data.contractId);
-        if (error) throw error;
-      }
+      // Recorded atomically with the event below.
     } else if (eventType === 'refund.success' || eventType === 'chargeback.initiated') {
       // The provider sends a separate subscription.cancelled event when a refund/chargeback
       // actually terminates a subscription. Do not revoke every subscription for the buyer email.
@@ -111,12 +99,14 @@ Deno.serve(async request => {
       return json({ received: true, ignored: true });
     }
 
-    const { error: logError } = await database.from('lavatop_webhook_events')
-      .insert({ event_key: eventKey, event_type: String(eventType ?? 'unknown'), contract_id: contractId });
-    if (logError && logError.code !== '23505') throw logError;
-    return json({ received: true });
+    const { data: processed, error: logError } = await database.rpc('process_lavatop_event', {
+      p_event_key: eventKey, p_event_type: eventType, p_contract_id: contractId,
+      p_event_at: eventAt, p_subscription: subscriptionRecord,
+    });
+    if (logError) throw logError;
+    return json({ received: true, duplicate: processed === false });
   } catch (error) {
-    console.error('Lava webhook processing failed', error instanceof Error ? error.message : 'unknown');
+    console.error('Lava webhook processing failed');
     return json({ error: 'webhook_processing_failed' }, 500);
   }
 });

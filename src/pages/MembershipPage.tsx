@@ -23,8 +23,9 @@ export default function MembershipPage() {
   const preview = useQuery({ queryKey: ['membership-prices', config.data?.prices, status.data?.customerId, user?.id],
     enabled: paymentProvider === 'paddle' && Boolean(config.data && (!user || isDemo || status.isSuccess)),
     queryFn: async () => {
-      const paddle = await membershipPaddle(config.data!, status.data?.customerId);
-      const { data } = await paddle.PricePreview({ items: Object.values(config.data!.prices).map(priceId => ({ priceId, quantity: 1 })) });
+      if (!config.data) throw new Error('Paddle configuration unavailable');
+      const paddle = await membershipPaddle(config.data, status.data?.customerId);
+      const { data } = await paddle.PricePreview({ items: Object.values(config.data.prices).map(priceId => ({ priceId, quantity: 1 })) });
       return Object.fromEntries(data.details.lineItems.map(item => [item.price.id, item.formattedTotals.total]));
     }, retry: false });
   const paddleActive = status.data?.subscriptions.find(sub => ['active', 'trialing', 'past_due', 'paused'].includes(sub.status));
@@ -44,7 +45,9 @@ export default function MembershipPage() {
     setBusy(true); setError('');
     try {
       if (activeProvider === 'lavatop') {
-        window.open('https://lava.top', '_blank', 'noopener,noreferrer');
+        if (!lavaActive || !window.confirm(t('Отключить автопродление? Оплаченный доступ сохранится до окончания срока.', 'Turn off automatic renewal? Paid access remains until its expiry date.'))) return;
+        await lavaMembershipRequest('cancel', { contractId: lavaActive.parent_contract_id });
+        await lavaStatus.refetch();
         return;
       }
       const { url } = await membershipRequest<{ url: string }>('portal');
@@ -60,7 +63,7 @@ export default function MembershipPage() {
     setBusy(true); setError('');
     try {
       if (paymentProvider === 'lavatop') {
-        const result = await lavaMembershipRequest<{ url: string; invoiceId: string }>('checkout', { plan });
+        const result = await lavaMembershipRequest<{ url: string; invoiceId: string }>('checkout', { plan, language: language === 'en' ? 'EN' : 'RU' });
         const target = new URL(result.url);
         if (target.protocol !== 'https:') throw new Error('Invalid Lava checkout URL');
         window.location.assign(target.href);
@@ -100,8 +103,8 @@ export default function MembershipPage() {
     {status.data?.lifetime ? <p role="status" className="rounded-xl bg-secondary p-4">{t('У вас уже есть полный доступ по прежней разовой покупке. Подписка не нужна.', 'You already have full access from your previous one-time purchase. No subscription is needed.')}</p>
       : active ? <div className="space-y-3 rounded-xl border p-4"><p role="status">{active.status === 'trialing' && status.data?.paid ? t('Пробный полный доступ активен.', 'Your full-access trial is active.') : status.data?.paid ? t('Полный доступ активен.', 'Full access is active.') : t('Для доступа обновите оплату или возобновите подписку.', 'Update your payment or resume your subscription to restore access.')}</p>
         {active.access_until && <p>{t('Доступ до: ', 'Access until: ')}{new Date(active.access_until).toLocaleString(language)}</p>}
-        {active.scheduled_change_action === 'cancel' && <p>{t('Автопродление отменено. Доступ сохранится до: ', 'Renewal canceled. Access remains until: ')}{new Date(active.scheduled_change_at!).toLocaleString(language)}</p>}
-        <Button onClick={manage} disabled={busy}>{activeProvider === 'lavatop' ? t('Управлять подпиской на Lava.top', 'Manage subscription on Lava.top') : t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button></div>
+        {active.scheduled_change_action === 'cancel' && active.access_until && <p>{t('Автопродление отменено. Доступ сохранится до: ', 'Renewal canceled. Access remains until: ')}{new Date(active.access_until).toLocaleString(language)}</p>}
+        <Button onClick={manage} disabled={busy || (activeProvider === 'lavatop' && lavaActive?.status === 'CANCELLED')}>{activeProvider === 'lavatop' ? t('Отключить автопродление Lava.top', 'Cancel Lava.top renewal') : t('Управлять подпиской / отменить', 'Manage / cancel subscription')}</Button></div>
       : <>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" aria-pressed={paymentProvider === 'paddle'}

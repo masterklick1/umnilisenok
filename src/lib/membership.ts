@@ -37,7 +37,7 @@ export function membershipPaddle(config: MembershipConfig, customerId?: string |
   return instance;
 }
 
-export async function lavaMembershipRequest<T>(action: 'status' | 'checkout', body?: object): Promise<T> {
+export async function lavaMembershipRequest<T>(action: 'status' | 'checkout' | 'cancel', body?: object): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>(`lavatop-membership?action=${action}`, { body });
   if (error) {
     const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);

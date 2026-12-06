@@ -1,8 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.84.0';
+import { z } from 'npm:zod@3.25.76';
+import { lavaInvoiceBody, lavaPlans, lavaGrantsAccess } from '../_shared/lavatop-policy.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
+  'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Cache-Control': 'no-store',
 };
@@ -40,14 +42,29 @@ Deno.serve(async request => {
         .select('parent_contract_id,status,periodicity,access_until,cancelled_at')
         .eq('user_id', user.id).order('last_event_at', { ascending: false });
       if (error) throw error;
-      const active = (subscriptions ?? []).find(s =>
-        ['ACTIVE','CANCELLED'].includes(s.status) && s.access_until && Date.parse(s.access_until) > Date.now());
+      const active = (subscriptions ?? []).find(s => lavaGrantsAccess(s));
       return reply({ paid: Boolean(active), subscription: active ?? null, subscriptions: subscriptions ?? [] });
     }
+    if (action === 'cancel') {
+      const parsed = z.object({ contractId: z.string().uuid() }).strict().safeParse(await request.json().catch(() => null));
+      if (!parsed.success) return reply({ error: 'invalid_contract' }, 400);
+      const { data: owned, error } = await database.from('lavatop_subscriptions').select('buyer_email')
+        .eq('parent_contract_id', parsed.data.contractId).eq('user_id', user.id).maybeSingle();
+      if (error) throw error;
+      if (!owned) return reply({ error: 'subscription_not_found' }, 404);
+      const query = new URLSearchParams({ contractId: parsed.data.contractId, email: owned.buyer_email });
+      const response = await fetch(`https://gate.lava.top/api/v1/subscriptions?${query}`, {
+        method: 'DELETE', headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY') }, signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) return reply({ error: 'cancellation_unavailable' }, 502);
+      // Only the authenticated webhook changes entitlement, never this button or a return URL.
+      return reply({ cancelled: true, awaitingConfirmation: true });
+    }
     if (action !== 'checkout') return reply({ error: 'unknown_action' }, 400);
-    const body = await request.json().catch(() => ({}));
-    const plan = body?.plan === 'month' || body?.plan === 'year' ? body.plan : null;
-    if (!plan) return reply({ error: 'invalid_plan' }, 400);
+    const parsed = z.object({ plan: z.enum(['month', 'year']), language: z.enum(['RU', 'EN']).default('RU') })
+      .strict().safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return reply({ error: 'invalid_plan' }, 400);
+    const { plan, language } = parsed.data;
 
     // Preserve existing Paddle and lifetime access: never start a second provider subscription.
     const { data: lifetime, error: lifetimeError } = await database.from('manual_payments')
@@ -59,6 +76,11 @@ Deno.serve(async request => {
       .select('customer_id').eq('environment', 'live').eq('user_id', user.id).maybeSingle();
     if (customerError) throw customerError;
     if (paddleCustomer) {
+      const { data: purchases, error: purchaseError } = await database.from('paddle_purchases')
+        .select('transaction_id').eq('environment', 'live').eq('customer_id', paddleCustomer.customer_id)
+        .eq('price_id', env('PADDLE_FULL_ACCESS_PRICE_ID')).not('completed_at', 'is', null).limit(1);
+      if (purchaseError) throw purchaseError;
+      if (purchases?.length) return reply({ error: 'already_has_full_access' }, 409);
       const { data: paddleSubs, error: paddleSubError } = await database.from('paddle_subscriptions')
         .select('status,access_until').eq('environment', 'live').eq('customer_id', paddleCustomer.customer_id)
         .in('status', ['active','trialing','past_due','paused']);
@@ -76,8 +98,24 @@ Deno.serve(async request => {
       return reply({ error: 'already_has_active_subscription' }, 409);
     }
 
-    const offerId = env(plan === 'month' ? 'LAVA_TOP_MONTH_OFFER_ID' : 'LAVA_TOP_YEAR_OFFER_ID');
+    const offerId = env('LAVA_TOP_OFFER_ID');
     if (!/^[0-9a-f-]{36}$/i.test(offerId)) throw new Error('Invalid Lava offer ID');
+
+    // The official v2 products API omits annual prices unless explicitly requested.
+    let catalogUrl: string | null = 'https://gate.lava.top/api/v2/products?showAllSubscriptionPeriods=true';
+    let priceVerified = false;
+    for (let page = 0; catalogUrl && page < 10; page++) {
+      const catalogResponse = await fetch(catalogUrl, { headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY') }, signal: AbortSignal.timeout(15000) });
+      if (!catalogResponse.ok) throw new Error('Lava catalog unavailable');
+      const catalog = await catalogResponse.json();
+      const price = catalog.items?.flatMap((item: { data?: { offers?: { id: string; prices: { currency: string; periodicity: string; amount: number }[] }[] } }) => item.data?.offers ?? [])
+        .find((offer: { id: string }) => offer.id === offerId)?.prices
+        ?.find((value: { currency: string; periodicity: string }) => value.currency === 'RUB' && value.periodicity === lavaPlans[plan].periodicity);
+      if (price) { priceVerified = price.amount === lavaPlans[plan].amount; break; }
+      const next = catalog.nextPage ? new URL(catalog.nextPage) : null;
+      catalogUrl = next?.origin === 'https://gate.lava.top' && next.pathname === '/api/v2/products' ? next.href : null;
+    }
+    if (!priceVerified) return reply({ error: 'lavatop_price_unavailable' }, 503);
 
     // Reuse a recent pending checkout instead of creating duplicate payment contracts.
     const { data: pending, error: pendingError } = await database.from('lavatop_checkout_intents')
@@ -85,7 +123,7 @@ Deno.serve(async request => {
       .in('state', ['creating','pending']).gt('created_at', new Date(Date.now() - 20 * 60 * 1000).toISOString())
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (pendingError) throw pendingError;
-    const periodicity = plan === 'month' ? 'MONTHLY' : 'PERIOD_YEAR';
+    const periodicity = lavaPlans[plan].periodicity;
     if (pending?.state === 'creating') return reply({ error: 'checkout_preparing' }, 409);
     if (pending?.payment_url && pending.periodicity === periodicity) {
       return reply({ url: pending.payment_url, invoiceId: pending.contract_id, provider: 'lavatop' });
@@ -98,20 +136,11 @@ Deno.serve(async request => {
       .select('id').single();
     if (intentError) throw intentError;
 
-    const siteUrl = 'https://umnilisenok.lovable.app';
     const apiResponse = await fetch('https://gate.lava.top/api/v3/invoice', {
       method: 'POST',
       headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY'), 'Accept': 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: user.email,
-        offerId,
-        currency: 'RUB',
-        periodicity,
-        buyerLanguage: 'RU',
-        successful_return_url: `${siteUrl}/membership?provider=lava&result=returned`,
-        failure_return_url: `${siteUrl}/membership?provider=lava&result=failed`,
-        cancel_return_url: `${siteUrl}/membership?provider=lava&result=cancelled`,
-      }),
+      body: JSON.stringify(lavaInvoiceBody(plan, offerId, user.email, language)),
+      signal: AbortSignal.timeout(15000),
     });
     const result = await apiResponse.json().catch(() => ({}));
     if (!apiResponse.ok || typeof result?.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(result.id) ||
@@ -127,7 +156,7 @@ Deno.serve(async request => {
     if (updateError) throw updateError;
     return reply({ url: result.paymentUrl, invoiceId: result.id, provider: 'lavatop' });
   } catch (error) {
-    console.error('Lava membership checkout failed', error instanceof Error ? error.message : 'unknown');
+    console.error('Lava membership checkout failed');
     return reply({ error: 'lavatop_checkout_unavailable' }, 503);
   }
 });

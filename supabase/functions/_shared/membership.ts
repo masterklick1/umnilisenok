@@ -1,5 +1,6 @@
 import { billingDatabase, hasFullAccess, paddleClient, paddleConfig, requiredEnv } from './paddle.ts';
 import { membershipGrantsAccess, type MembershipPlan } from './membership-policy.ts';
+import { lavaGrantsAccess } from './lavatop-policy.ts';
 
 export function membershipConfig() {
   if (Deno.env.get('PADDLE_MEMBERSHIP_ENABLED') !== 'true') throw new Error('Membership launch is disabled');
@@ -55,6 +56,10 @@ export async function manualLifetimeAccess(database: ReturnType<typeof billingDa
 export async function parentHasFullAccess(userId: string) {
   const database = billingDatabase();
   if (await manualLifetimeAccess(database, userId)) return true;
+  const { data: lava, error: lavaError } = await database.from('lavatop_subscriptions')
+    .select('status,access_until').eq('user_id', userId);
+  if (lavaError) throw lavaError;
+  if (lava?.some(row => lavaGrantsAccess(row))) return true;
   const { data: owner, error } = await database.from('paddle_customers').select('customer_id')
     .eq('environment', 'live').eq('user_id', userId).maybeSingle();
   if (error) throw error;

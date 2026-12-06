@@ -27,7 +27,7 @@ const withExample = (sentence: string, translation: string): EnglishExample => (
 const articleFor = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 const pluralFor = (word: string) => ({
   Apple: "apples", Banana: "bananas", Orange: "oranges", Grapes: "grapes", Pear: "pears",
-  Cherry: "cherries", Lemon: "lemons", Mango: "mangoes", Peach: "peaches",
+  Cherry: "cherries", Lemon: "lemons", Mango: "mangoes", Peach: "peaches", Cookie: "cookies", Sandwich: "sandwiches", Egg: "eggs",
   Watermelon: "watermelons", Pineapple: "pineapples", Strawberry: "strawberries",
   Carrot: "carrots", Potato: "potatoes", Tomato: "tomatoes", Cucumber: "cucumbers",
   Onion: "onions", Pepper: "peppers", Peas: "peas", Mushroom: "mushrooms",
@@ -68,7 +68,7 @@ const BASE_UNITS: Unit[] = [
 
 const EXTRA_UNITS: Unit[] = [
   { title: "Weather", label: "Погода", icon: "🌦️", words: combine(WORDS.weather, WORDS.weatherMore), example: (w) => example(`The weather is ${w.word.toLowerCase()}.`, `Погода: ${w.translation.toLowerCase()}.`) },
-  { title: "Fruit", label: "Фрукты", icon: "🍓", words: combine(WORDS.fruits, WORDS.fruitsMore), example: (w) => example(`I like ${w.word.toLowerCase()}.`, `Мне нравится: ${w.translation.toLowerCase()}.`) },
+  { title: "Fruit", label: "Фрукты", icon: "🍓", words: combine(WORDS.fruits, WORDS.fruitsMore), example: (w) => example(`I like ${pluralFor(w.word)}.`, `Мне нравится: ${w.translation.toLowerCase()}.`) },
   { title: "Emotions", label: "Эмоции", icon: "💗", words: combine(WORDS.emotions, WORDS.emotionsMore), example: (w) => example(`I feel ${w.word.toLowerCase()}.`, `Я чувствую себя: ${w.translation.toLowerCase()}.`) },
   { title: "Birds", label: "Птицы", icon: "🐦", words: [
     { word: "Bird", translation: "Птица", emoji: "🐦" }, { word: "Duck", translation: "Утка", emoji: "🦆" },
@@ -77,7 +77,7 @@ const EXTRA_UNITS: Unit[] = [
     { word: "Swan", translation: "Лебедь", emoji: "🦢" }, { word: "Peacock", translation: "Павлин", emoji: "🦚" },
     { word: "Ostrich", translation: "Страус", emoji: "🐦" }, { word: "Crow", translation: "Ворона", emoji: "🐦‍⬛" },
     { word: "Sparrow", translation: "Воробей", emoji: "🐦" }, { word: "Flamingo", translation: "Фламинго", emoji: "🦩" },
-  ], example: (w) => example(`Look at this bird: ${articleFor(w.word)} ${w.word.toLowerCase()}.`, `Посмотри на эту птицу: ${w.translation.toLowerCase()}.`) },
+  ], example: (w) => example(w.word === "Penguin" ? "A penguin can swim." : w.word === "Ostrich" ? "An ostrich can run fast." : `Look at this bird: ${articleFor(w.word)} ${w.word.toLowerCase()}.`, `Посмотри на эту птицу: ${w.translation.toLowerCase()}.`) },
   { title: "Farm animals", label: "Домашние животные", icon: "🐄", words: [
     { word: "Cow", translation: "Корова", emoji: "🐄" }, { word: "Horse", translation: "Лошадь", emoji: "🐎" },
     { word: "Sheep", translation: "Овца", emoji: "🐑" }, { word: "Goat", translation: "Коза", emoji: "🐐" },
@@ -176,6 +176,30 @@ const GRAMMAR_UNITS: Unit[] = [
     { word: "The fox eats the apple.", translation: "Лисёнок ест яблоко.", emoji: "😋", example: "The fox eats the apple.", exampleTranslation: "Лисёнок ест яблоко." },
     { word: "Now the fox is happy.", translation: "Теперь лисёнок счастлив.", emoji: "😊", example: "Now the fox is happy.", exampleTranslation: "Теперь лисёнок счастлив." },
     { word: "Let's go and play!", translation: "Пойдём играть!", emoji: "⚽", example: "Let's go and play!", exampleTranslation: "Пойдём играть!" },
+  ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
+  { title: "There is / There are", label: "Есть и находятся", icon: "🏡", grammar: true, words: [
+    { word: "There is a cat", translation: "Здесь есть кошка", emoji: "🐱", example: "There is a cat in the room.", exampleTranslation: "В комнате есть кошка." },
+    { word: "There is a book", translation: "Здесь есть книга", emoji: "📘", example: "There is a book on the table.", exampleTranslation: "На столе есть книга." },
+    { word: "There are two dogs", translation: "Здесь есть две собаки", emoji: "🐶", example: "There are two dogs in the park.", exampleTranslation: "В парке есть две собаки." },
+    { word: "There are many toys", translation: "Здесь много игрушек", emoji: "🧸", example: "There are many toys in the box.", exampleTranslation: "В коробке много игрушек." },
+    { word: "Is there a ball?", translation: "Здесь есть мяч?", emoji: "⚽", example: "Is there a ball under the chair?", exampleTranslation: "Под стулом есть мяч?" },
+    { word: "Are there apples?", translation: "Здесь есть яблоки?", emoji: "🍎", example: "Are there apples in the bag?", exampleTranslation: "В сумке есть яблоки?" },
+  ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
+  { title: "Possessives", label: "Чей? Мой, твой, его, её", icon: "🎒", grammar: true, words: [
+    { word: "my book", translation: "моя книга", emoji: "📘", example: "This is my book.", exampleTranslation: "Это моя книга." },
+    { word: "your bag", translation: "твоя сумка", emoji: "🎒", example: "Is this your bag?", exampleTranslation: "Это твоя сумка?" },
+    { word: "his ball", translation: "его мяч", emoji: "⚽", example: "This is his ball.", exampleTranslation: "Это его мяч." },
+    { word: "her doll", translation: "её кукла", emoji: "🪆", example: "That is her doll.", exampleTranslation: "Вон та кукла — её." },
+    { word: "our house", translation: "наш дом", emoji: "🏠", example: "Our house is big.", exampleTranslation: "Наш дом большой." },
+    { word: "their cat", translation: "их кошка", emoji: "🐱", example: "Their cat is small.", exampleTranslation: "Их кошка маленькая." },
+  ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
+  { title: "Past simple", label: "Прошедшее время", icon: "🕰️", grammar: true, words: [
+    { word: "I played", translation: "Я играл", emoji: "⚽", example: "I played with my friends.", exampleTranslation: "Я играл с друзьями." },
+    { word: "I walked", translation: "Я гулял", emoji: "🚶", example: "I walked in the park.", exampleTranslation: "Я гулял в парке." },
+    { word: "I watched", translation: "Я смотрел", emoji: "📺", example: "I watched a cartoon.", exampleTranslation: "Я смотрел мультфильм." },
+    { word: "I went", translation: "Я ходил / ездил", emoji: "🚌", example: "I went to school.", exampleTranslation: "Я ходил в школу." },
+    { word: "I saw", translation: "Я увидел", emoji: "👀", example: "I saw a little bird.", exampleTranslation: "Я увидел маленькую птицу." },
+    { word: "I had", translation: "У меня было", emoji: "🍎", example: "I had an apple.", exampleTranslation: "У меня было яблоко." },
   ], example: (w) => withExample(w.example ?? w.word, w.exampleTranslation ?? w.translation) },
 ];
 

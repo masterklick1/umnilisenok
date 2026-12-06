@@ -242,7 +242,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
   const chooseSentenceTile = (tileIndex: number) => {
     if (!run || !target || !tileData || run.solved || run.built.includes(tileIndex)) return;
     const expectedIndex = run.built.length;
-    if (tileData.tokens[tileIndex] === tileData.tokens[expectedIndex]) {
+    if (tileIndex === expectedIndex) {
       const built = [...run.built, tileIndex];
       if (built.length === tileData.tokens.length) {
         save({ ...course, run: { ...run, built, solved: true, wrong: [] } });

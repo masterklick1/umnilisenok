@@ -102,7 +102,7 @@ Deno.serve(async request => {
     if (!/^[0-9a-f-]{36}$/i.test(offerId)) throw new Error('Invalid Lava offer ID');
 
     // The official v2 products API omits annual prices unless explicitly requested.
-    let catalogUrl: string | null = 'https://gate.lava.top/api/v2/products?showAllSubscriptionPeriods=true';
+    let catalogUrl: string | null = 'https://gate.lava.top/api/v2/products?feedVisibility=ALL&showAllSubscriptionPeriods=true';
     let priceVerified = false;
     for (let page = 0; catalogUrl && page < 10; page++) {
       const catalogResponse = await fetch(catalogUrl, { headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY') }, signal: AbortSignal.timeout(15000) });

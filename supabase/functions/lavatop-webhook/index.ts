@@ -40,6 +40,12 @@ Deno.serve(async request => {
   const eventAt = event.timestamp ?? event.createdAt ?? event.created_at;
   const handled = ['payment.success','payment.failed','subscription.recurring.payment.success',
     'subscription.recurring.payment.failed','subscription.cancelled'];
+  // Refund/chargeback payloads do not reliably identify a subscription contract.
+  // Lava.top emits subscription.cancelled separately when access must end; acknowledge
+  // these financial events without revoking access by buyer email.
+  if (eventType === 'refund.success' || eventType === 'chargeback.initiated') {
+    return json({ received: true, ignored: true });
+  }
   if (!eventType || !handled.includes(eventType)) return json({ received: true, ignored: true });
   if (!eventAt || !contractId) return json({ error: 'invalid_event' }, 400);
 
@@ -91,12 +97,6 @@ Deno.serve(async request => {
       subscriptionRecord = { parent_contract_id: parentId, user_id: userId, buyer_email: email, ...snapshot };
     } else if (eventType === 'payment.failed') {
       // Recorded atomically with the event below.
-    } else if (eventType === 'refund.success' || eventType === 'chargeback.initiated') {
-      // The provider sends a separate subscription.cancelled event when a refund/chargeback
-      // actually terminates a subscription. Do not revoke every subscription for the buyer email.
-    } else if (!['payment.failed'].includes(eventType)) {
-      // Unknown events are acknowledged so Lava.top does not retry indefinitely.
-      return json({ received: true, ignored: true });
     }
 
     const { data: processed, error: logError } = await database.rpc('process_lavatop_event', {

@@ -1651,6 +1651,16 @@ export type Database = {
         Returns: undefined
       }
       open_parent_gift: { Args: { _gift_id: string }; Returns: boolean }
+      process_lavatop_event: {
+        Args: {
+          p_contract_id: string
+          p_event_at: string
+          p_event_key: string
+          p_event_type: string
+          p_subscription?: Json
+        }
+        Returns: boolean
+      }
       record_lavatop_subscription: {
         Args: {
           p_access_until: string

@@ -16,10 +16,12 @@ const env = (name: string) => {
 };
 
 Deno.serve(async request => {
+  let diagnosticStage = 'request_received';
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
 
   try {
+    diagnosticStage = 'authentication';
     const bearer = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
     if (!bearer) return reply({ error: 'unauthorized' }, 401);
     const auth = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), {
@@ -28,6 +30,7 @@ Deno.serve(async request => {
     const { data: { user }, error: authError } = await auth.auth.getUser(bearer);
     if (authError || !user?.email || user.is_anonymous) return reply({ error: 'unauthorized' }, 401);
 
+    diagnosticStage = 'profile_lookup';
     const database = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -98,6 +101,7 @@ Deno.serve(async request => {
       return reply({ error: 'already_has_active_subscription' }, 409);
     }
 
+    diagnosticStage = 'lava_configuration';
     const offerId = env('LAVA_TOP_OFFER_ID');
     if (!/^[0-9a-f-]{36}$/i.test(offerId)) throw new Error('Invalid Lava offer ID');
 
@@ -106,7 +110,11 @@ Deno.serve(async request => {
     let priceVerified = false;
     for (let page = 0; catalogUrl && page < 10; page++) {
       const catalogResponse = await fetch(catalogUrl, { headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY') }, signal: AbortSignal.timeout(15000) });
-      if (!catalogResponse.ok) throw new Error('Lava catalog unavailable');
+      if (!catalogResponse.ok) {
+        console.error('Lava catalog request failed', { status: catalogResponse.status, page });
+        throw new Error('Lava catalog unavailable');
+      }
+      diagnosticStage = 'catalog_response';
       const catalog = await catalogResponse.json();
       const price = catalog.items?.flatMap((item: { data?: { offers?: { id: string; prices: { currency: string; periodicity: string; amount: number }[] }[] } }) => item.data?.offers ?? [])
         .find((offer: { id: string }) => offer.id === offerId)?.prices
@@ -115,8 +123,12 @@ Deno.serve(async request => {
       const next = catalog.nextPage ? new URL(catalog.nextPage) : null;
       catalogUrl = next?.origin === 'https://gate.lava.top' && next.pathname === '/api/v2/products' ? next.href : null;
     }
-    if (!priceVerified) return reply({ error: 'lavatop_price_unavailable' }, 503);
+    if (!priceVerified) {
+      console.error('Lava offer price not found or mismatched', { plan, periodicity: lavaPlans[plan].periodicity });
+      return reply({ error: 'lavatop_price_unavailable' }, 503);
+    }
 
+    diagnosticStage = 'pending_checkout_lookup';
     // Reuse a recent pending checkout instead of creating duplicate payment contracts.
     const { data: pending, error: pendingError } = await database.from('lavatop_checkout_intents')
       .select('contract_id,payment_url,periodicity,created_at,state').eq('user_id', user.id)
@@ -130,12 +142,14 @@ Deno.serve(async request => {
     }
     if (pending) return reply({ error: 'checkout_pending_other_plan' }, 409);
 
+    diagnosticStage = 'checkout_intent_insert';
     const { data: intent, error: intentError } = await database.from('lavatop_checkout_intents')
       .insert({ user_id: user.id, buyer_email: user.email.toLowerCase(), offer_id: offerId,
         periodicity, currency: 'RUB', state: 'creating' })
       .select('id').single();
     if (intentError) throw intentError;
 
+    diagnosticStage = 'lava_invoice_request';
     const apiResponse = await fetch('https://gate.lava.top/api/v3/invoice', {
       method: 'POST',
       headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY'), 'Accept': 'application/json', 'Content-Type': 'application/json' },
@@ -146,17 +160,25 @@ Deno.serve(async request => {
     if (!apiResponse.ok || typeof result?.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(result.id) ||
         typeof result?.paymentUrl !== 'string' || !result.paymentUrl.startsWith('https://')) {
       await database.from('lavatop_checkout_intents').update({ state: 'failed', updated_at: new Date().toISOString() }).eq('id', intent.id);
-      console.error('Lava invoice creation failed', apiResponse.status);
+      console.error('Lava invoice creation failed', { status: apiResponse.status });
       return reply({ error: 'lavatop_checkout_unavailable' }, 502);
     }
 
+    diagnosticStage = 'checkout_intent_update';
     const { error: updateError } = await database.from('lavatop_checkout_intents')
       .update({ contract_id: result.id, payment_url: result.paymentUrl, state: 'pending', updated_at: new Date().toISOString() })
       .eq('id', intent.id);
     if (updateError) throw updateError;
     return reply({ url: result.paymentUrl, invoiceId: result.id, provider: 'lavatop' });
   } catch (error) {
-    console.error('Lava membership checkout failed');
+    const errorName = error instanceof Error ? error.name : typeof error;
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    const safeMessage = rawMessage
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')
+      .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+      .replace(/\b[a-f0-9]{32,}\b/gi, '[redacted-token]')
+      .slice(0, 240);
+    console.error('Lava membership checkout failed', { stage: diagnosticStage, errorName, message: safeMessage });
     return reply({ error: 'lavatop_checkout_unavailable' }, 503);
   }
 });

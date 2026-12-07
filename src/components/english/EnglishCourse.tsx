@@ -158,9 +158,11 @@ function getStudyStats(course: Course, mistakes: number) {
   };
 }
 
-function updateReviewQueue(queue: ReviewGroup[], run: Run): ReviewGroup[] {
+function updateReviewQueue(queue: Array<Partial<ReviewGroup>>, run: Run): ReviewGroup[] {
   const groups = new Map<number, Set<number>>();
-  for (const group of queue) groups.set(group.lesson, new Set(group.words));
+  for (const group of queue) {
+    if (typeof group.lesson === "number") groups.set(group.lesson, new Set(group.words ?? []));
+  }
   const current = groups.get(run.lesson) ?? new Set<number>();
   if (run.review || run.missed.length === 0) {
     for (const wordIndex of run.order) current.delete(wordIndex);

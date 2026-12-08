@@ -287,6 +287,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
                 key={idx}
                 disabled={clickedIdx >= 0}
                 onClick={() => {
+                  if (answerLocked.current) return;
                   if (s.size === nextNeeded) {
                     const next = [...sortClicked, s.size];
                     setSortClicked(next);

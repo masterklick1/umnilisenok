@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
@@ -52,6 +52,8 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   const [score, setScore] = useState(0);
   const [total, setTotal] = useState(0);
   const [round, setRound] = useState(0);
+  const answerLocked = useRef(false);
+  const backToMenu = () => { answerLocked.current = false; setCurrentExercise(null); };
 
   const reward = (msg: string) => {
     addStars(1, "math", true);
@@ -66,6 +68,8 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   };
 
   const handle = (ok: boolean, correct: string, ex: string) => {
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setTotal((t) => t + 1);
     if (ok) {
       reward(t("Отлично", "Excellent"));
@@ -74,7 +78,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
       wrong(correct);
       logWrongAnswer({ section: "math", level: 4, exercise: ex, correct });
     }
-    setTimeout(() => setRound((r) => r + 1), 1300);
+    setTimeout(() => { answerLocked.current = false; setRound((r) => r + 1); }, 1300);
   };
 
   const exercises = [
@@ -161,7 +165,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
               <Card
                 key={ex.type}
                 className="p-6 cursor-pointer hover:shadow-lg transition-all border-2 border-purple-400/30 bg-gradient-to-br from-purple-100/50 to-pink-100/50"
-                onClick={() => setCurrentExercise(ex.type)}
+                onClick={() => { answerLocked.current = false; setCurrentExercise(ex.type); }}
               >
                 <div className="text-5xl mb-3">{ex.emoji}</div>
                 <h3 className="text-xl font-bold mb-1">{ex.title}</h3>
@@ -178,7 +182,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   if (currentExercise === "count100" && count100Data) {
     const r = count100Data;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-xl font-semibold mb-3">{t("Это число чётное или нечётное?", "Is this number even or odd?")}</h2>
         <div className="text-8xl font-bold text-primary mb-8">{r.n}</div>
         <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
@@ -206,7 +210,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   if (currentExercise === "multiplication" && multiplicationData) {
     const r = multiplicationData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-xl font-semibold mb-4">
           {r.a} {t("групп(ы) по", "groups of")} {r.b} = ?
         </h2>
@@ -239,7 +243,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   if (currentExercise === "puzzles" && puzzlesData) {
     const r = puzzlesData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-xl font-semibold mb-6">{t("Какое число продолжит ряд?", "Which number comes next?")}</h2>
         <div className="flex justify-center gap-3 mb-8 text-4xl font-bold">
           {r.seq.map((n, i) => (
@@ -269,7 +273,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   if (currentExercise === "spatial" && spatialData) {
     const r = spatialData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-xl font-semibold mb-4">{t("Найди такую же фигуру в зеркале", "Find the matching reflection")}</h2>
         <div className="flex justify-center items-center gap-4 mb-6">
           <span className="text-7xl">{r.target}</span>
@@ -297,7 +301,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   if (currentExercise === "division" && divisionData) {
     const r = divisionData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-xl font-semibold mb-4">{t("Раздели поровну", "Share equally")}</h2>
         <div className="text-6xl font-bold text-primary mb-8">
           {r.c} ÷ {r.a} = ?
@@ -322,7 +326,7 @@ export const Level4Exercises = ({ onBack }: Level4ExercisesProps) => {
   if (currentExercise === "addbig" && addbigData) {
     const r = addbigData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-xl font-semibold mb-4">{t("Посчитай сумму", "Work out the sum")}</h2>
         <div className="text-6xl font-bold text-primary mb-8">
           {r.a} + {r.b} = ?

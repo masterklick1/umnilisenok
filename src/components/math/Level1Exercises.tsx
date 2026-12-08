@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Check, X } from "lucide-react";
@@ -61,6 +61,8 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
   const [currentExercise, setCurrentExercise] = useState<ExerciseType | null>(null);
   const [score, setScore] = useState(0);
   const [total, setTotal] = useState(0);
+  const answerLocked = useRef(false);
+  const backToMenu = () => { answerLocked.current = false; setCurrentExercise(null); };
 
   // Кормление
   const [feedingAnimals, setFeedingAnimals] = useState<number>(() => Math.floor(Math.random() * 5) + 1);
@@ -166,7 +168,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
               <Card
                 key={ex.type}
                 className="p-6 cursor-pointer hover:shadow-lg transition-all border-2 border-yellow-400/30 bg-gradient-to-br from-yellow-100/50 to-orange-100/50"
-                onClick={() => setCurrentExercise(ex.type)}
+                onClick={() => { answerLocked.current = false; setCurrentExercise(ex.type); }}
               >
                 <div className="text-5xl mb-3">{ex.emoji}</div>
                 <h3 className="text-xl font-bold mb-1">{ex.title}</h3>
@@ -183,7 +185,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
   if (currentExercise === "count") {
     const animal = ["🐰", "🐶", "🐱", "🐼", "🐨"][feedingAnimals % 5];
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-4">{t("Посчитай животных и покорми их! 🍎", "Count the animals and feed them! 🍎")}</h2>
         <div className="flex justify-center gap-3 mb-8 text-6xl flex-wrap">
           {Array(feedingAnimals)
@@ -202,6 +204,8 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
               size="lg"
               disabled={selectedCount !== null}
               onClick={() => {
+                if (answerLocked.current) return;
+                answerLocked.current = true;
                 setSelectedCount(n);
                 setTotal((t) => t + 1);
                 if (n === feedingAnimals) {
@@ -212,6 +216,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
                   logWrongAnswer({ section: "math", level: 1, exercise: "counting", answer: n, correct: feedingAnimals });
                 }
                 setTimeout(() => {
+                  answerLocked.current = false;
                   setSelectedCount(null);
                   setFeedingAnimals(Math.floor(Math.random() * 5) + 1);
                 }, 1500);
@@ -231,7 +236,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
   // ===== Фигуры =====
   if (currentExercise === "shapes") {
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Найди такую же фигуру", "Find the matching shape")}</h2>
         <div className="text-8xl mb-8">{EMOJI_MAP[currentShape]}</div>
         <div className="grid grid-cols-4 gap-4 max-w-2xl mx-auto">
@@ -241,6 +246,8 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
               size="lg"
               className="text-6xl h-24"
               onClick={() => {
+                if (answerLocked.current) return;
+                answerLocked.current = true;
                 setTotal((t) => t + 1);
                 if (s === currentShape) {
                   reward(t("Правильно", "Correct"));
@@ -250,6 +257,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
                   logWrongAnswer({ section: "math", level: 1, exercise: "shapes", shape: s, correct: currentShape });
                 }
                 setTimeout(() => {
+                  answerLocked.current = false;
                   setCurrentShape(SHAPES_LIST[Math.floor(Math.random() * SHAPES_LIST.length)]);
                   setShapesRound((r) => r + 1);
                 }, 1000);
@@ -268,7 +276,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
     const nextNeeded = sortClicked.length + 1;
 
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-2">{t("Разложи от маленького к большому", "Sort from smallest to biggest")}</h2>
         <p className="text-muted-foreground mb-6">{t("Нажми сначала на самый маленький", "Tap the smallest one first")}</p>
         <div className="flex justify-center gap-6 items-end mb-6 min-h-[160px]">
@@ -283,18 +291,24 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
                     const next = [...sortClicked, s.size];
                     setSortClicked(next);
                     if (next.length === 3) {
+                      if (answerLocked.current) return;
+                      answerLocked.current = true;
                       reward(t("Молодец", "Well done"));
                       setTotal((t) => t + 1);
                       logCorrectAnswer({ section: "math", level: 1, exercise: "sort" });
                       setTimeout(() => {
+                        answerLocked.current = false;
                         setSortClicked([]);
                         setSortRound((r) => r + 1);
                       }, 1500);
                     }
                   } else {
+                    if (answerLocked.current) return;
+                    answerLocked.current = true;
                     setTotal((t) => t + 1);
                     wrong(t("сначала меньший", "start with the smaller one"));
                     logWrongAnswer({ section: "math", level: 1, exercise: "sort" });
+                    setTimeout(() => { answerLocked.current = false; }, 900);
                     setSortClicked([]);
                   }
                 }}
@@ -315,6 +329,8 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
     const round = compareRoundData;
 
     const pick = (side: "a" | "b") => {
+      if (answerLocked.current) return;
+      answerLocked.current = true;
       setTotal((t) => t + 1);
       if (side === round.bigger) {
         reward(t("Точно", "Exactly"));
@@ -323,11 +339,11 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
         wrong(t(`Группа ${round.bigger === "a" ? "слева" : "справа"}`, `The group on the ${round.bigger === "a" ? "left" : "right"}`));
         logWrongAnswer({ section: "math", level: 1, exercise: "compare" });
       }
-      setTimeout(() => setCompareRound((r) => r + 1), 1200);
+      setTimeout(() => { answerLocked.current = false; setCompareRound((r) => r + 1); }, 1200);
     };
 
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Где фруктов больше?", "Which group has more fruit?")}</h2>
         <div className="grid grid-cols-2 gap-4">
           {(["a", "b"] as const).map((side) => (
@@ -355,7 +371,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
   if (currentExercise === "colors") {
     const r = colorData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-4">
           {t("Найди цвет:", "Find the color:")} <span className="text-primary">{r.target.name}</span>
         </h2>
@@ -368,6 +384,8 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
               variant="outline"
               className="text-6xl h-20"
               onClick={() => {
+                if (answerLocked.current) return;
+                answerLocked.current = true;
                 setTotal((t) => t + 1);
                 if (o.name === r.target.name) {
                   reward(t("Верно", "Correct"));
@@ -376,7 +394,7 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
                   wrong(r.target.name);
                   logWrongAnswer({ section: "math", level: 1, exercise: "colors", color: o.name, correct: r.target.name });
                 }
-                setTimeout(() => setColorRound((x) => x + 1), 1200);
+                setTimeout(() => { answerLocked.current = false; setColorRound((x) => x + 1); }, 1200);
               }}
             >
               {o.emoji}
@@ -393,6 +411,8 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
     const sizes = r.bigLeft ? ["text-8xl", "text-3xl"] : ["text-3xl", "text-8xl"];
     const bigSide = r.bigLeft ? "left" : "right";
     const pick = (side: "left" | "right") => {
+      if (answerLocked.current) return;
+      answerLocked.current = true;
       setTotal((t) => t + 1);
       const pickedBig = side === bigSide;
       const ok = pickedBig === r.askBig;
@@ -403,10 +423,10 @@ export const Level1Exercises = ({ onBack }: Level1ExercisesProps) => {
         wrong(r.askBig ? t("большой", "big") : t("маленький", "small"));
         logWrongAnswer({ section: "math", level: 1, exercise: "bigsmall" });
       }
-      setTimeout(() => setBigRound((x) => x + 1), 1200);
+      setTimeout(() => { answerLocked.current = false; setBigRound((x) => x + 1); }, 1200);
     };
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-8">{t("Нажми", "Tap")} {r.askBig ? t("БОЛЬШОЙ", "BIG") : t("МАЛЕНЬКИЙ", "SMALL")}</h2>
         <div className="grid grid-cols-2 gap-6 items-center max-w-md mx-auto">
           {(["left", "right"] as const).map((side, i) => (

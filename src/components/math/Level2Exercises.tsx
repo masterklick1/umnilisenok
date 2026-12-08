@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
@@ -52,6 +52,8 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
   const [currentExercise, setCurrentExercise] = useState<ExerciseType | null>(null);
   const [score, setScore] = useState(0);
   const [total, setTotal] = useState(0);
+  const answerLocked = useRef(false);
+  const backToMenu = () => { answerLocked.current = false; setCurrentExercise(null); };
 
   const [abacusNumber, setAbacusNumber] = useState(Math.floor(Math.random() * 10) + 1);
   const [buildingProblem, setBuildingProblem] = useState(generateBuildingProblem());
@@ -83,6 +85,8 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
   };
 
   const checkAnswer = (selected: number, correct: number) => {
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setTotal((t) => t + 1);
     if (selected === correct) {
       reward(t("Молодец", "Well done"));
@@ -153,7 +157,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               <Card
                 key={ex.type}
                 className="p-6 cursor-pointer hover:shadow-lg transition-all border-2 border-blue-400/30 bg-gradient-to-br from-blue-100/50 to-cyan-100/50"
-                onClick={() => setCurrentExercise(ex.type)}
+                onClick={() => { answerLocked.current = false; setCurrentExercise(ex.type); }}
               >
                 <div className="text-5xl mb-3">{ex.emoji}</div>
                 <h3 className="text-xl font-bold mb-1">{ex.title}</h3>
@@ -168,7 +172,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
 
   if (currentExercise === "abacus") {
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Посчитай шарики на абаке!", "Count the beads on the abacus!")}</h2>
         <div className="flex justify-center gap-1 mb-8 text-4xl flex-wrap max-w-md mx-auto">
           {[...Array(abacusNumber)].map((_, i) => (
@@ -183,7 +187,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               className="text-2xl h-16"
               onClick={() => {
                 checkAnswer(i + 1, abacusNumber);
-                setTimeout(() => setAbacusNumber(Math.floor(Math.random() * 10) + 1), 1200);
+                setTimeout(() => { answerLocked.current = false; setAbacusNumber(Math.floor(Math.random() * 10) + 1); }, 1200);
               }}
             >
               {i + 1}
@@ -196,7 +200,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
 
   if (currentExercise === "building") {
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Строим домики!", "Let’s build houses!")}</h2>
         <div className="text-6xl mb-8">{buildingProblem.question} = ?</div>
         <div className="grid grid-cols-5 gap-3 max-w-md mx-auto">
@@ -207,7 +211,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               className="text-2xl h-16"
               onClick={() => {
                 checkAnswer(i + 1, buildingProblem.answer);
-                setTimeout(() => setBuildingProblem(generateBuildingProblem()), 1500);
+                setTimeout(() => { answerLocked.current = false; setBuildingProblem(generateBuildingProblem()); }, 1500);
               }}
             >
               {i + 1}
@@ -222,7 +226,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
     const shapes3dData = shapes3d;
 
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">
           {t("Найди фигуру:", "Find the shape:")} <span className="text-primary">{shapes3dData.target.name}</span>
         </h2>
@@ -236,6 +240,8 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               className="h-32 text-7xl"
               variant="outline"
               onClick={() => {
+                if (answerLocked.current) return;
+                answerLocked.current = true;
                 setTotal((t) => t + 1);
                 if (s.name === shapes3dData.target.name) {
                   reward(t("Точно", "Exactly"));
@@ -250,7 +256,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
                     correct: shapes3dData.target.name,
                   });
                 }
-                setTimeout(() => setShape3dRound((r) => r + 1), 1200);
+                setTimeout(() => { answerLocked.current = false; setShape3dRound((r) => r + 1); }, 1200);
               }}
             >
               {s.emoji}
@@ -265,7 +271,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
     const patternData = pattern;
 
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Что дальше в узоре?", "What comes next in the pattern?")}</h2>
         <div className="flex justify-center gap-2 mb-8 text-5xl">
           {patternData.seq.map((c, i) => (
@@ -280,6 +286,8 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               className="h-20 text-4xl"
               variant="outline"
               onClick={() => {
+                if (answerLocked.current) return;
+                answerLocked.current = true;
                 setTotal((t) => t + 1);
                 if (c === patternData.next) {
                   reward(t("Точно", "Exactly"));
@@ -288,7 +296,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
                   wrong(patternData.next);
                   logWrongAnswer({ section: "math", level: 2, exercise: "patterns", correct: patternData.next });
                 }
-                setTimeout(() => setPatternRound((r) => r + 1), 1200);
+                setTimeout(() => { answerLocked.current = false; setPatternRound((r) => r + 1); }, 1200);
               }}
             >
               {c}
@@ -302,7 +310,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
   if (currentExercise === "neighbors") {
     const r = neighborData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Какое число идёт после", "What number comes after")} {r.n}?</h2>
         <div className="text-6xl mb-8">{r.n} → ?</div>
         <div className="grid grid-cols-5 gap-3 max-w-md mx-auto">
@@ -313,7 +321,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               className="text-2xl h-16"
               onClick={() => {
                 checkAnswer(i + 1, r.ans);
-                setTimeout(() => setNeighborRound((x) => x + 1), 1200);
+                setTimeout(() => { answerLocked.current = false; setNeighborRound((x) => x + 1); }, 1200);
               }}
             >
               {i + 1}
@@ -327,6 +335,8 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
   if (currentExercise === "comparenum") {
     const r = compareNumData;
     const pick = (side: "a" | "b") => {
+      if (answerLocked.current) return;
+      answerLocked.current = true;
       setTotal((t) => t + 1);
       if (side === r.bigger) {
         reward(t("Верно", "Correct"));
@@ -335,10 +345,10 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
         wrong(String(r[r.bigger]));
         logWrongAnswer({ section: "math", level: 2, exercise: "comparenum" });
       }
-      setTimeout(() => setCompareNumRound((x) => x + 1), 1200);
+      setTimeout(() => { answerLocked.current = false; setCompareNumRound((x) => x + 1); }, 1200);
     };
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-8">{t("Где число больше?", "Which number is bigger?")}</h2>
         <div className="grid grid-cols-2 gap-6 max-w-md mx-auto">
           {(["a", "b"] as const).map((side) => (

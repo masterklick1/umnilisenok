@@ -1,6 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Volume2 } from "lucide-react";
@@ -131,6 +131,9 @@ const VowelsMode = ({ onResult, onExit }: { onResult: ResultFn; onExit: () => vo
   const [total, setTotal] = useState(0);
   const [round, setRound] = useState(0);
   const [locked, setLocked] = useState<"vowel" | "consonant" | null>(null);
+  const answerLocked = useRef(false);
+  const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (answerTimer.current) clearTimeout(answerTimer.current); }, []);
 
   const data = useMemo(() => {
     const pool = russianAlphabet.filter((l) => l.letter !== "Ъ" && l.letter !== "Ь");
@@ -139,13 +142,14 @@ const VowelsMode = ({ onResult, onExit }: { onResult: ResultFn; onExit: () => vo
   }, [round]);
 
   const pick = (choice: "vowel" | "consonant") => {
-    if (locked) return;
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setLocked(choice);
     const ok = (choice === "vowel") === data.isVowel;
     setTotal((t) => t + 1);
     if (ok) setScore((s) => s + 1);
     onResult(ok, data.isVowel ? t("гласная", "vowel") : t("согласная", "consonant"));
-    setTimeout(() => { setLocked(null); setRound((r) => r + 1); }, 1300);
+    answerTimer.current = setTimeout(() => { answerLocked.current = false; setLocked(null); setRound((r) => r + 1); answerTimer.current = null; }, 1300);
   };
 
   const btnClass = (choice: "vowel" | "consonant") =>
@@ -186,6 +190,9 @@ const MissingMode = ({ onResult, onExit }: { onResult: ResultFn; onExit: () => v
   const [total, setTotal] = useState(0);
   const [round, setRound] = useState(0);
   const [locked, setLocked] = useState<string | null>(null);
+  const answerLocked = useRef(false);
+  const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (answerTimer.current) clearTimeout(answerTimer.current); }, []);
 
   const data = useMemo(() => {
     const i = Math.floor(Math.random() * (russianAlphabet.length - 2));
@@ -200,13 +207,14 @@ const MissingMode = ({ onResult, onExit }: { onResult: ResultFn; onExit: () => v
   }, [round]);
 
   const pick = (letter: string) => {
-    if (locked) return;
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setLocked(letter);
     const ok = letter === data.mid;
     setTotal((t) => t + 1);
     if (ok) setScore((s) => s + 1);
     onResult(ok, data.mid);
-    setTimeout(() => { setLocked(null); setRound((r) => r + 1); }, 1300);
+    answerTimer.current = setTimeout(() => { answerLocked.current = false; setLocked(null); setRound((r) => r + 1); answerTimer.current = null; }, 1300);
   };
 
   return (
@@ -252,6 +260,9 @@ export default function AlphabetPage() {
   const [score, setScore] = useState(0);
   const [total, setTotal] = useState(0);
   const [showResult, setShowResult] = useState<boolean | null>(null);
+  const answerLocked = useRef(false);
+  const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (answerTimer.current) clearTimeout(answerTimer.current); }, []);
 
   const handleResult = (modeName: string): ResultFn => (ok, correct) => {
     if (ok) {
@@ -306,6 +317,8 @@ export default function AlphabetPage() {
   };
 
   const checkAnswer = (selected: Letter) => {
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     const correct = selected.letter === russianAlphabet[currentIndex].letter;
     setShowResult(correct);
     setTotal(total + 1);
@@ -330,15 +343,20 @@ export default function AlphabetPage() {
       });
     }
 
-    setTimeout(() => {
+    answerTimer.current = setTimeout(() => {
       setShowResult(null);
       generateNewQuestion();
+      answerLocked.current = false;
+      answerTimer.current = null;
     }, 2000);
   };
 
   const currentLetter = russianAlphabet[currentIndex];
 
   const resetMode = () => {
+    if (answerTimer.current) clearTimeout(answerTimer.current);
+    answerTimer.current = null;
+    answerLocked.current = false;
     setMode(null);
     setCurrentIndex(0);
     setScore(0);

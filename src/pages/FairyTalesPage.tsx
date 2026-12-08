@@ -1,7 +1,7 @@
 import { englishTales } from "@/lib/fairy-tales-en";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -178,6 +178,7 @@ export default function FairyTalesPage() {
   const [tale, setTale] = useState<Tale | null>(null);
   const [page, setPage] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
+  const correctAnswerLocked = useRef(false);
   const current = MODES.find((m) => m.key === mode)!;
 
   const isQuiz = tale ? page >= tale.pages.length : false;
@@ -193,9 +194,10 @@ export default function FairyTalesPage() {
   }, [tale, page, narration, readLocale]);
 
   const choose = (opt: string) => {
-    if (!tale) return;
+    if (!tale || correctAnswerLocked.current) return;
     setAnswer(opt);
     if (opt === tale.question.correct) {
+      correctAnswerLocked.current = true;
       void speak(t("Молодец! Правильно!", "Well done! That’s right!"), readLocale);
       void recordLearned("tales", current.prefix + tale.title);
     } else {
@@ -231,7 +233,7 @@ export default function FairyTalesPage() {
             {current.list.map((t, i) => (
               <Card
                 key={t.id}
-                onClick={() => { setTale(t); setPage(0); setAnswer(null); }}
+                onClick={() => { correctAnswerLocked.current = false; setTale(t); setPage(0); setAnswer(null); }}
                 className={`group relative overflow-hidden p-8 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${GRADS[i % GRADS.length]}`}
                 style={{ animationDelay: `${i * 70}ms` }}
               >
@@ -249,7 +251,7 @@ export default function FairyTalesPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/5 to-primary/5 p-4 flex flex-col">
       <StreakBonusBanner />
-      <Button variant="ghost" className="self-start" onClick={() => setTale(null)}>
+      <Button variant="ghost" className="self-start" onClick={() => { correctAnswerLocked.current = false; setTale(null); setAnswer(null); }}>
         <ArrowLeft className="w-5 h-5 mr-2" /> {t("Назад к списку", "Back to stories")}
       </Button>
       <h1 className="text-2xl font-bold text-center my-2" lang={readLocale}>{story?.title ?? tale.title}</h1>

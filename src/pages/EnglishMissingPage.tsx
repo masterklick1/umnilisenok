@@ -2,6 +2,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { speakEnglish } from "@/lib/sound";
+import { recordLearned } from "@/lib/learning-progress";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, RotateCcw } from "lucide-react";
@@ -76,6 +77,7 @@ export default function EnglishMissingPage() {
     if (letter === task.correctLetter) {
       setScore((prev) => prev + 1);
       speak(task.fullWord);
+      void recordLearned("english", task.fullWord);
     } else {
       speak(letter);
     }

@@ -11,7 +11,7 @@ import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getActivityChildId } from "@/lib/activity-log";
-import { SafetyScene } from "@/components/safety/SafetyScene";
+import { SafetyOptionArt, SafetyScene } from "@/components/safety/SafetyScene";
 
 const safetyEnglish: Record<string, { prompt: string; options: [string, string]; explanation: string }> = {
   "traffic-light": { prompt: "The light is red. What should the fox do?", options: ["Stop and wait", "Run across quickly"], explanation: "Always stop at a red light. Cross only with a trusted adult." },
@@ -208,7 +208,7 @@ export default function SafetyPage() {
                 const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
                 const isCorrect = index === question.correctIndex;
                 const isSelected = selected === index;
-                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-14 whitespace-normal rounded-2xl px-4 py-4 text-base" disabled={selected !== null} onClick={() => void answer(index)}>{displayOption}</Button>;
+                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
               })}
             </div>
             {selected !== null && (

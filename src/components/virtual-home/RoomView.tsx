@@ -126,7 +126,7 @@ export const RoomView = () => {
         {furniture.length > 0 ? (
           <div className="flex items-center gap-3 overflow-x-auto pb-2">
             {furniture.map((item: UserRoomItem, idx: number) => (
-              {item.room_items?.name === "Интерактивный светофор" ? (
+              item.room_items?.name === "Интерактивный светофор" ? (
                 <button
                   key={item.id || idx}
                   type="button"
@@ -159,7 +159,7 @@ export const RoomView = () => {
                     {label(item.room_items?.name)}
                   </span>
                 </Card>
-              )}
+              )
             ))}
           </div>
         ) : (

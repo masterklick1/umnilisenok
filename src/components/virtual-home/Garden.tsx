@@ -58,7 +58,7 @@ export const Garden = () => {
     if (data) { void speak(t(`Посадили: ${SEEDS[seed].name}!`, `We planted ${label(SEEDS[seed].name)}!`), language === "en" ? "en-US" : "ru-RU"); toast({ title: t(`🌱 ${SEEDS[seed].name} посажена!`, `🌱 Planted ${label(SEEDS[seed].name)}!`) }); }
   });
   const water = (slot: number) => run(async () => {
-    const { data } = await supabase.rpc("garden_water", { _slot: slot });
+    const { data, error } = await supabase.rpc("garden_water", { _slot: slot });
     if (error) throw error;
     if (data) { void speak(t("Полили! Растение радо!", "You watered it! Your plant is happy!"), language === "en" ? "en-US" : "ru-RU"); toast({ title: t("💧 Полито!", "💧 Watered!") }); }
     else toast({ title: t("Сегодня уже полито 💧", "Already watered today 💧"), description: t("Приходи завтра!", "Come back tomorrow!") });

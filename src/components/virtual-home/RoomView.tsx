@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sparkles, Heart } from "lucide-react";
 import { listDrawings, useGalleryOwner, type Drawing } from "@/lib/drawing-gallery";
 import { getPetStage } from "@/lib/pet-growth";
+import { playCarHorn } from "@/lib/sound";
 
 const FRAME_COLORS = ["border-amber-700", "border-rose-400", "border-emerald-500"];
 const GOLD = ["border-yellow-400", "border-amber-400", "border-yellow-500"];
@@ -15,7 +16,7 @@ export const RoomView = () => {
   const { t, label } = useLanguage();
   const { userPet, userRoomItems, loading } = useVirtualHome();
   const [drawings, setDrawings] = useState<Drawing[]>([]);
-  const [zoom, setZoom] = useState<Drawing | null>(null);
+  const [zoom, setZoom] = useState<Drawing | null>(null);\n  const [trafficLightColor, setTrafficLightColor] = useState(0);
 
   const owner = useGalleryOwner();
   const ownerId = owner?.id;
@@ -34,7 +35,7 @@ export const RoomView = () => {
 
   const frameIcons = userRoomItems.filter((i) => i.room_items?.category === "frame").map((i) => i.room_items?.icon);
   const frames = frameIcons.includes("🌈") ? RAINBOW : frameIcons.includes("🖼️") ? GOLD : FRAME_COLORS;
-  const furniture = userRoomItems.filter((i) => i.room_items?.category !== "frame");
+  const furniture = userRoomItems.filter((i) => i.room_items?.category !== "frame");\n  const trafficLightColors = [\n    { color: "bg-red-500", label: t("Красный — стой", "Red — stop") },\n    { color: "bg-yellow-400", label: t("Жёлтый — внимание", "Yellow — caution") },\n    { color: "bg-green-500", label: t("Зелёный — можно идти", "Green — go") },\n  ];
 
   if (loading) {
     return <Skeleton className="h-96 w-full rounded-2xl" />;

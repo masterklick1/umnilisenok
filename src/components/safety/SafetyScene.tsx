@@ -1,40 +1,62 @@
 import { useMemo } from "react";
 
-type Props = { questionId: string; className?: string };
+type Scene = { title: string; hint: string; sky: string; ground: string; objects: { emoji: string; label: string; motion?: string }[] };
 
-const scenes: Record<string, { title: string; hint: string; items: { emoji: string; label: string; className: string }[] }> = {
-  "traffic-light": { title: "Светофор показывает красный", hint: "Машины едут — лисёнок ждёт рядом со взрослым", items: [{ emoji: "🚦", label: "Красный", className: "text-5xl animate-pulse" }, { emoji: "🦊", label: "Ждём", className: "text-6xl animate-bounce" }, { emoji: "🚗", label: "Машины", className: "text-4xl" }] },
-  zebra: { title: "Найди безопасный переход", hint: "Зебра, остановка и рука взрослого", items: [{ emoji: "🚸", label: "Знак", className: "text-4xl" }, { emoji: "🦊", label: "Лисёнок", className: "text-6xl animate-bounce" }, { emoji: "🤝", label: "Со взрослым", className: "text-5xl" }, { emoji: "🚶", label: "Зебра", className: "text-4xl" }] },
-  ball: { title: "Мяч укатился к машине", hint: "Не беги за ним — остановись и позови взрослого", items: [{ emoji: "⚽", label: "Мяч", className: "text-5xl animate-bounce" }, { emoji: "🚙", label: "Машина", className: "text-5xl" }, { emoji: "🦊", label: "Стой!", className: "text-5xl" }] },
-  reflector: { title: "На улице уже темно", hint: "Светоотражатель помогает водителю заметить тебя", items: [{ emoji: "🌙", label: "Темно", className: "text-5xl" }, { emoji: "🦺", label: "Светоотражатель", className: "text-5xl animate-pulse" }, { emoji: "🚘", label: "Фары", className: "text-5xl" }] },
-  socket: { title: "Опасная розетка", hint: "Не трогай её — отойди и скажи взрослому", items: [{ emoji: "🔌", label: "Не трогай", className: "text-5xl animate-pulse" }, { emoji: "✋", label: "Стоп", className: "text-5xl" }, { emoji: "🦊", label: "Позови взрослого", className: "text-5xl" }] },
-  "hot-kettle": { title: "Чайник горячий!", hint: "Пар может обжечь. Держись подальше", items: [{ emoji: "🫖", label: "Горячо", className: "text-6xl animate-pulse" }, { emoji: "♨️", label: "Пар", className: "text-5xl animate-bounce" }, { emoji: "🦊", label: "Не трогай", className: "text-5xl" }] },
-  sharp: { title: "На столе опасный нож", hint: "Игрушка — для игры. Нож трогать нельзя", items: [{ emoji: "🧸", label: "Игрушка", className: "text-5xl" }, { emoji: "🔪", label: "Опасно", className: "text-5xl" }, { emoji: "🦊", label: "Спроси взрослого", className: "text-5xl" }] },
-  chemicals: { title: "Таблетки — не конфеты", hint: "Не пробуй лекарства и бытовую химию", items: [{ emoji: "💊", label: "Лекарства", className: "text-5xl" }, { emoji: "🧴", label: "Химия", className: "text-5xl" }, { emoji: "🚫", label: "Не пробовать", className: "text-5xl animate-pulse" }] },
-  stranger: { title: "Незнакомец зовёт с собой", hint: "Не уходи. Громко скажи «Нет!» и найди своего взрослого", items: [{ emoji: "🧑", label: "Незнакомец", className: "text-5xl" }, { emoji: "🦊", label: "Нет!", className: "text-6xl animate-bounce" }, { emoji: "👨‍👩‍👧", label: "Свои взрослые", className: "text-5xl" }] },
-  lost: { title: "Ты потерялся в магазине", hint: "Останься внутри и попроси помощи у сотрудника", items: [{ emoji: "🏬", label: "Магазин", className: "text-5xl" }, { emoji: "🦊", label: "Не уходи", className: "text-5xl animate-bounce" }, { emoji: "🧑‍💼", label: "Сотрудник", className: "text-5xl" }] },
-  fire: { title: "Ты заметил дым или огонь", hint: "Не прячься. Отойди в безопасное место и зови взрослого", items: [{ emoji: "🔥", label: "Опасность", className: "text-5xl animate-pulse" }, { emoji: "🦊", label: "Отойди", className: "text-5xl" }, { emoji: "🧑‍🚒", label: "Помощь", className: "text-5xl" }] },
-  numbers: { title: "Кому нужна помощь?", hint: "Позови взрослого — он вызовет нужную службу", items: [{ emoji: "🚒", label: "Пожарные", className: "text-5xl" }, { emoji: "🚓", label: "Полиция", className: "text-5xl" }, { emoji: "🚑", label: "Скорая", className: "text-5xl" }] },
+const scenes: Record<string, Scene> = {
+  "traffic-light": { title: "Красный свет — стой!", hint: "Лисёнок ждёт рядом со взрослым. Машины пока едут.", sky: "from-sky-200 via-cyan-50 to-amber-50", ground: "bg-slate-400", objects: [{ emoji: "🚦", label: "Красный сигнал", motion: "animate-pulse" }, { emoji: "🚗", label: "Машины едут", motion: "animate-[safetyDrive_4s_ease-in-out_infinite]" }, { emoji: "🦊", label: "Лисёнок ждёт", motion: "animate-bounce" }, { emoji: "🧑", label: "Взрослый рядом" }] },
+  zebra: { title: "Переходим только по зебре", hint: "Остановись у края дороги, посмотри по сторонам и держи взрослого за руку.", sky: "from-sky-200 via-white to-emerald-100", ground: "bg-slate-500", objects: [{ emoji: "🚸", label: "Знак перехода" }, { emoji: "🦊", label: "Лисёнок", motion: "animate-bounce" }, { emoji: "🤝", label: "Рука взрослого", motion: "animate-pulse" }, { emoji: "🚶", label: "Пешеходная зебра" }] },
+  ball: { title: "Мяч укатился к машине", hint: "Не выбегай за мячом. Остановись в безопасном месте и позови взрослого.", sky: "from-sky-200 via-white to-orange-100", ground: "bg-slate-500", objects: [{ emoji: "⚽", label: "Мяч укатился", motion: "animate-[safetyBall_2s_ease-in-out_infinite]" }, { emoji: "🚙", label: "Рядом машина" }, { emoji: "✋", label: "Стой!", motion: "animate-pulse" }, { emoji: "🦊", label: "Позови взрослого" }] },
+  reflector: { title: "Сделай себя заметным в темноте", hint: "Носи светоотражатель. Он отражает свет фар, но гулять всё равно нужно со взрослым.", sky: "from-indigo-950 via-slate-800 to-blue-900", ground: "bg-slate-700", objects: [{ emoji: "🌙", label: "Вечер" }, { emoji: "🦺", label: "Светоотражатель", motion: "animate-pulse" }, { emoji: "🚘", label: "Свет фар", motion: "animate-[safetyGlow_2s_ease-in-out_infinite]" }, { emoji: "🦊", label: "Рядом со взрослым" }] },
+  socket: { title: "Розетка — не игрушка", hint: "Не вставляй пальцы и предметы в розетку. Отойди и скажи взрослому.", sky: "from-amber-100 via-white to-rose-100", ground: "bg-amber-200", objects: [{ emoji: "🔌", label: "Не трогай", motion: "animate-pulse" }, { emoji: "✋", label: "Остановись" }, { emoji: "🦊", label: "Отойди", motion: "animate-bounce" }, { emoji: "🧑", label: "Скажи взрослому" }] },
+  "hot-kettle": { title: "Горячо! Не подходи к чайнику", hint: "Пар и горячая вода могут обжечь. Не трогай чайник и позови взрослого.", sky: "from-orange-100 via-white to-rose-100", ground: "bg-orange-200", objects: [{ emoji: "🫖", label: "Горячий чайник", motion: "animate-pulse" }, { emoji: "♨️", label: "Горячий пар", motion: "animate-bounce" }, { emoji: "🦊", label: "Держись подальше" }, { emoji: "🧑", label: "Позови взрослого" }] },
+  sharp: { title: "Острые предметы опасны", hint: "Игрушкой можно играть, а ножи и острые инструменты трогать нельзя.", sky: "from-violet-100 via-white to-amber-100", ground: "bg-amber-200", objects: [{ emoji: "🧸", label: "Безопасная игрушка" }, { emoji: "🔪", label: "Острый нож", motion: "animate-pulse" }, { emoji: "🚫", label: "Не трогай" }, { emoji: "🦊", label: "Спроси взрослого" }] },
+  chemicals: { title: "Таблетки — не конфеты", hint: "Не пробуй лекарства и бытовую химию. Не трогай их и сразу скажи взрослому.", sky: "from-rose-100 via-white to-purple-100", ground: "bg-rose-200", objects: [{ emoji: "💊", label: "Лекарства" }, { emoji: "🧴", label: "Бытовая химия" }, { emoji: "🚫", label: "Не пробовать", motion: "animate-pulse" }, { emoji: "🦊", label: "Скажи взрослому" }] },
+  stranger: { title: "Не уходи с незнакомцем", hint: "Скажи громкое «Нет!». Не бери подарки и сразу иди к своему взрослому.", sky: "from-rose-100 via-white to-sky-100", ground: "bg-emerald-200", objects: [{ emoji: "🧑", label: "Незнакомец" }, { emoji: "🦊", label: "Нет!", motion: "animate-bounce" }, { emoji: "✋", label: "Стой!", motion: "animate-pulse" }, { emoji: "👨‍👩‍👧", label: "Твои близкие" }] },
+  lost: { title: "Потерялся в магазине?", hint: "Останься внутри. Попроси помощи у кассира или сотрудника в форме. Не выходи на улицу один.", sky: "from-sky-100 via-white to-amber-100", ground: "bg-amber-200", objects: [{ emoji: "🏬", label: "Оставайся внутри" }, { emoji: "🦊", label: "Не уходи", motion: "animate-bounce" }, { emoji: "🧑‍💼", label: "Сотрудник магазина" }, { emoji: "🛟", label: "Попроси помощи" }] },
+  fire: { title: "Дым или огонь — уходи в безопасное место", hint: "Не прячься и не туши пожар сам. Отойди подальше и немедленно позови взрослого.", sky: "from-orange-100 via-white to-rose-100", ground: "bg-orange-200", objects: [{ emoji: "🔥", label: "Огонь", motion: "animate-pulse" }, { emoji: "🦊", label: "Отойди", motion: "animate-bounce" }, { emoji: "🚪", label: "В безопасное место" }, { emoji: "🧑‍🚒", label: "Взрослые помогут" }] },
+  numbers: { title: "Службы, которые помогают", hint: "Если случилась беда, сразу скажи взрослому. Он позвонит в нужную службу.", sky: "from-blue-100 via-white to-rose-100", ground: "bg-slate-200", objects: [{ emoji: "🚒", label: "Пожарные · 101" }, { emoji: "🚓", label: "Полиция · 102" }, { emoji: "🚑", label: "Скорая · 103" }, { emoji: "🦊", label: "Скажи взрослому" }] },
 };
 
-export function SafetyScene({ questionId, className = "" }: Props) {
+const optionArt: Record<string, [string, string]> = {
+  "traffic-light": ["🛑", "🏃"], zebra: ["🚗", "🚸"], ball: ["⚽", "🧑"], reflector: ["✨", "🌑"],
+  socket: ["🛑", "⚡"], "hot-kettle": ["✋", "♨️"], sharp: ["🧸", "🔪"], chemicals: ["💊", "🚫"],
+  stranger: ["🚶", "✋"], lost: ["🚪", "🧑‍💼"], fire: ["🙈", "🛟"], numbers: ["🧑‍🚒", "📱"],
+};
+
+export function SafetyScene({ questionId, className = "" }: { questionId: string; className?: string }) {
   const scene = useMemo(() => scenes[questionId] ?? scenes.zebra, [questionId]);
   return (
-    <section aria-label={scene.title} className={`relative isolate overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-100 via-white to-emerald-100 px-4 py-5 shadow-inner sm:px-6 ${className}`}>
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-yellow-200/50 blur-2xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32 rounded-full bg-cyan-200/60 blur-2xl" />
+    <section aria-label={scene.title} className={`relative isolate overflow-hidden rounded-[2rem] border border-white/80 bg-gradient-to-br ${scene.sky} p-4 shadow-lg sm:p-5 ${className}`}>
+      <style>{`
+        @keyframes safetyDrive { 0%,100% { transform:translateX(-5px) } 50% { transform:translateX(9px) } }
+        @keyframes safetyBall { 0%,100% { transform:translate(0,0) rotate(0) } 50% { transform:translate(12px,-7px) rotate(20deg) } }
+        @keyframes safetyGlow { 0%,100% { opacity:.65; filter:drop-shadow(0 0 0px #fde68a) } 50% { opacity:1; filter:drop-shadow(0 0 9px #fde68a) } }
+        @media (prefers-reduced-motion: reduce) { .safety-motion { animation:none !important } }
+      `}</style>
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/50 blur-2xl" />
       <div className="relative">
-        <p className="text-center text-lg font-black text-slate-800 sm:text-xl">{scene.title}</p>
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {scene.items.map((item, index) => (
-            <div key={item.label} className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-white/80 bg-white/75 px-2 py-3 shadow-sm" style={{ animationDelay: `${index * 140}ms` }}>
-              <span aria-hidden="true" className={`leading-none drop-shadow-sm ${item.className}`}>{item.emoji}</span>
-              <span className="mt-3 text-center text-xs font-bold text-slate-700">{item.label}</span>
-            </div>
-          ))}
+        <div className="mx-auto flex max-w-xl items-center justify-center gap-2 rounded-full bg-white/75 px-4 py-2 text-center shadow-sm">
+          <span className="text-xl">🦊</span>
+          <h2 className="text-base font-black text-slate-800 sm:text-lg">{scene.title}</h2>
         </div>
-        <p className="mt-4 rounded-xl bg-white/75 px-3 py-2 text-center text-sm font-semibold text-slate-700">{scene.hint}</p>
+        <div className="relative mt-4 overflow-hidden rounded-3xl border border-white/70 bg-white/45 px-3 pb-4 pt-5 shadow-inner">
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-5 bg-emerald-300/60" />
+          <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {scene.objects.map((item, index) => (
+              <div key={item.label} className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-white/80 bg-white/75 px-2 py-3 shadow-md transition-transform duration-300 hover:-translate-y-1">
+                <span aria-hidden="true" className={`text-5xl leading-none drop-shadow-sm sm:text-6xl ${item.motion ?? ""}`}>{item.emoji}</span>
+                <span className="mt-3 text-center text-xs font-extrabold text-slate-700 sm:text-sm">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="mt-3 rounded-2xl border border-white/70 bg-white/80 px-4 py-3 text-center text-sm font-semibold leading-relaxed text-slate-700">{scene.hint}</p>
       </div>
     </section>
   );
+}
+
+export function SafetyOptionArt({ questionId, index }: { questionId: string; index: number }) {
+  const art = optionArt[questionId] ?? ["🦊", "🛡️"];
+  return <span aria-hidden="true" className="mr-3 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-3xl shadow-inner">{art[index] ?? "🦊"}</span>;
 }

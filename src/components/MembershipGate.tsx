@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { membershipRequest } from "@/lib/membership";
+import { BookOpen, House, Sparkles } from "lucide-react";
 
 export function MembershipGate({ children }: { children: React.ReactNode }) {
   const { user, isDemo } = useAuth();
@@ -36,44 +37,51 @@ export function MembershipGate({ children }: { children: React.ReactNode }) {
   // The catalog, account settings and Russian alphabet remain free samples.
   if (!enabled || freeSection || access.data?.paid) return <>{children}</>;
   return (
-    <main className="mx-auto max-w-lg space-y-4 px-6 py-12 text-center">
-      <h1 className="text-2xl font-bold">
-        {childContext
-          ? t("Хочешь попробовать новое?", "Want to try something new?")
-          : t("Полный доступ", "Full access")}
-      </h1>
-      <p>
-        {!isDemo && access.isPending
-          ? t("Проверяем доступ…", "Checking access…")
-          : access.isError
-            ? t(
-                "Не удалось проверить доступ. Попробуйте ещё раз.",
-                "Could not check access. Please try again.",
-              )
-            : childContext
+    <main className="mx-auto flex min-h-[70vh] w-full max-w-xl flex-col items-center justify-center gap-6 px-5 py-10 text-center sm:px-8">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Sparkles className="h-9 w-9" aria-hidden="true" />
+      </div>
+      <div className="space-y-3">
+        <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">
+          {childContext
+            ? t("Хочешь попробовать новое?", "Want to try something new?")
+            : t("Полный доступ", "Full access")}
+        </h1>
+        <p className="mx-auto max-w-md text-lg leading-relaxed text-foreground/80">
+          {!isDemo && access.isPending
+            ? t("Проверяем доступ…", "Checking access…")
+            : access.isError
               ? t(
-                  "Попроси родителя открыть полный доступ к занятиям.",
-                  "Ask your parent to unlock full access to learning.",
+                  "Не удалось проверить доступ. Попробуй ещё раз.",
+                  "Could not check access. Please try again.",
                 )
-              : t(
-                  "Полный доступ открывает все занятия для вашей семьи.",
-                  "Full access unlocks all learning activities for your family.",
-                )}
-      </p>
+              : childContext
+                ? t(
+                    "Попроси родителя открыть полный доступ к занятиям. А пока можно читать азбуку!",
+                    "Ask your parent to unlock all lessons. You can read the alphabet while you wait!",
+                  )
+                : t(
+                    "Полный доступ открывает все занятия для вашей семьи.",
+                    "Full access unlocks all learning activities for your family.",
+                  )}
+        </p>
+      </div>
       {access.isError && (
-        <Button onClick={() => void access.refetch()}>
-          {t("Повторить", "Retry")}
+        <Button className="min-h-14 w-full max-w-sm rounded-2xl text-lg font-bold" onClick={() => void access.refetch()}>
+          {t("Повторить проверку", "Try again")}
         </Button>
       )}
       {denied && childContext && childId && section && (
-        <AskParentButton
-          key={`${childId}:${section}`}
-          childId={childId}
-          section={section}
-        />
+        <div className="w-full max-w-sm">
+          <AskParentButton
+            key={`${childId}:${section}`}
+            childId={childId}
+            section={section}
+          />
+        </div>
       )}
       {isDemo && (
-        <p>
+        <p className="max-w-md text-base text-muted-foreground">
           {t(
             "Попроси родителя войти в свой аккаунт, чтобы открыть больше занятий.",
             "Ask a parent to sign in to unlock more learning activities.",
@@ -85,20 +93,26 @@ export function MembershipGate({ children }: { children: React.ReactNode }) {
         !Capacitor.isNativePlatform() &&
         !access.isPending &&
         !access.isError && (
-          <Button asChild>
+          <Button asChild className="min-h-14 w-full max-w-sm rounded-2xl text-lg font-bold">
             <a href="/checkout">
               {t("Посмотреть полный доступ", "See full access")}
             </a>
           </Button>
         )}
-      <div className="flex flex-wrap justify-center gap-4">
-        <Link className="underline" to="/alphabet">
-          {t("Открыть азбуку", "Try the alphabet")}
-        </Link>
-        <Link className="underline" to="/">
-          {t("На главную", "Home")}
-        </Link>
-      </div>
+      <nav aria-label={t("Навигация", "Navigation")} className="grid w-full max-w-sm grid-cols-1 gap-3">
+        <Button asChild className="min-h-16 rounded-2xl text-lg font-bold shadow-md">
+          <Link to="/alphabet" className="flex items-center justify-center gap-3">
+            <BookOpen className="h-6 w-6 shrink-0" aria-hidden="true" />
+            {t("Читать азбуку", "Read the alphabet")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="min-h-14 rounded-2xl text-base font-semibold">
+          <Link to="/" className="flex items-center justify-center gap-3">
+            <House className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t("На главную", "Home")}
+          </Link>
+        </Button>
+      </nav>
     </main>
   );
 }

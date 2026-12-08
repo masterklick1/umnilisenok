@@ -25,20 +25,11 @@ export const StickerBoard = () => {
   const [placed, setPlaced] = useState<PlacedSticker[]>([]);
   const nextId = useRef(0);
 
-  const handleBoardClick = (e: React.MouseEvent | React.TouchEvent) => {
+  const handleBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!boardRef.current) return;
     const rect = boardRef.current.getBoundingClientRect();
-    let clientX: number, clientY: number;
-    if ("touches" in e) {
-      if (e.touches.length === 0) return;
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    }
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
     setPlaced((prev) => [...prev, { id: nextId.current++, emoji: selected, x, y }]);
   };
 
@@ -75,8 +66,7 @@ export const StickerBoard = () => {
       {/* Board */}
       <div
         ref={boardRef}
-        onClick={handleBoardClick}
-        onTouchStart={handleBoardClick}
+        onPointerDown={handleBoardPointerDown}
         className="relative w-full max-w-2xl aspect-[3/2] rounded-3xl border-4 border-primary/20 shadow-xl overflow-hidden cursor-pointer touch-none bg-gradient-to-br from-sky-100 via-emerald-50 to-amber-100"
       >
         {placed.length === 0 && (

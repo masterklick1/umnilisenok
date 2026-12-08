@@ -179,10 +179,11 @@ export const useVirtualHome = () => {
 
     try {
       const newEnergy = 100;
-      await supabase
+      const { error } = await supabase
         .from("user_pets")
         .update({ energy: newEnergy })
         .eq("id", userPet.id);
+      if (error) throw error;
 
       setUserPet((prev) => (prev ? { ...prev, energy: newEnergy } : null));
 
@@ -192,6 +193,7 @@ export const useVirtualHome = () => {
       });
     } catch (error) {
       console.error("Ошибка при отдыхе:", error);
+      toast({ title: t("Ошибка", "Error"), description: t("Не удалось сохранить отдых питомца.", "Could not save your pet's rest."), variant: "destructive" });
     }
   };
 
@@ -235,14 +237,17 @@ export const useVirtualHome = () => {
     if (!userPet) return;
     try {
       const newHappiness = Math.min(100, userPet.happiness + 25);
-      await supabase
+      const { error } = await supabase
         .from("user_pets")
         .update({ happiness: newHappiness })
         .eq("id", userPet.id);
+      if (error) throw error;
 
       setUserPet((prev) => (prev ? { ...prev, happiness: newHappiness } : null));
+      toast({ title: t("Здорово поиграли! 🎉", "Great playtime! 🎉") });
     } catch (error) {
       console.error("Ошибка игры с питомцем:", error);
+      toast({ title: t("Ошибка", "Error"), description: t("Не удалось сохранить игру с питомцем.", "Could not save playtime."), variant: "destructive" });
     }
   };
 

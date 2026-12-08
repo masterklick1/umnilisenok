@@ -125,13 +125,12 @@ export const Checkers = ({
         const [fromRow, fromCol] = selectedCell;
         const movingPiece = { ...newBoard[fromRow][fromCol]! };
 
-        // Check for king promotion
-        if (
+        // Promotion ends the capture sequence under the English/American checkers rules.
+        const promoted = !movingPiece.isKing && (
           (myColor === "red" && row === 7) ||
           (myColor === "black" && row === 0)
-        ) {
-          movingPiece.isKing = true;
-        }
+        );
+        if (promoted) movingPiece.isKing = true;
 
         newBoard[row][col] = movingPiece;
         newBoard[fromRow][fromCol] = null;
@@ -144,7 +143,7 @@ export const Checkers = ({
         }
 
         // Continue a capture sequence with the same checker when another jump exists.
-        const canContinueCapture = Math.abs(row - fromRow) === 2 &&
+        const canContinueCapture = !promoted && Math.abs(row - fromRow) === 2 &&
           getValidMoves(row, col, newBoard).some(([targetRow, targetCol]) =>
             Math.abs(targetRow - row) === 2 && Math.abs(targetCol - col) === 2
           );

@@ -9,6 +9,21 @@ import { useActivityTracker } from "@/hooks/useActivityTracker";
 import { speak, stopSpeech } from "@/lib/sound";
 import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
 
+const safetyEnglish: Record<string, { prompt: string; options: [string, string]; explanation: string }> = {
+  "traffic-light": { prompt: "The light is red. What should the fox do?", options: ["Stop and wait", "Run across quickly"], explanation: "Always stop at a red light. Cross only with a trusted adult." },
+  zebra: { prompt: "Where should you cross the road?", options: ["Between parked cars", "At a pedestrian crossing with an adult"], explanation: "Find the crossing and its sign. Stop and hold an adult's hand before crossing." },
+  ball: { prompt: "A ball rolls under a parked car. What should you do?", options: ["Reach under the car", "Stay back and call an adult"], explanation: "Never run after a ball near a car. Stay in a safe place and call an adult." },
+  reflector: { prompt: "It is dark outside. What helps drivers see pedestrians?", options: ["A reflector on clothes or a backpack", "Dark clothes"], explanation: "A reflector shines in car headlights. Always walk with an adult." },
+  socket: { prompt: "You see an electrical socket. Can you touch it?", options: ["No. Stay away and tell an adult", "Try carefully"], explanation: "Never put fingers or objects into sockets or touch damaged wires. Tell an adult." },
+  "hot-kettle": { prompt: "A kettle is boiling and steam is rising. What should you do?", options: ["Keep away and do not touch it", "Touch it to see if it is hot"], explanation: "Steam, stoves, irons and hot dishes can burn you. Keep away and call an adult." },
+  sharp: { prompt: "There is a toy and a kitchen knife on the table. What can you take?", options: ["The safe toy", "The knife to look at it"], explanation: "Never touch knives or sharp tools. Tell an adult if you find one near your play area." },
+  chemicals: { prompt: "Pills and cleaning products look like sweets. Can you taste them?", options: ["Just one", "No. Do not touch them; tell an adult"], explanation: "Medicine and household chemicals are dangerous. Never taste them." },
+  stranger: { prompt: "A stranger offers you sweets and asks you to go with them. What should you do?", options: ["Go with them", "Say no loudly and go to your trusted adult or a safe staff member"], explanation: "Never go with a stranger or accept gifts. Go to your trusted adult or a safe staff member." },
+  lost: { prompt: "You get lost in a shop. What should you do?", options: ["Go outside to look for your parents", "Stay inside and ask shop staff or security for help"], explanation: "Stay somewhere safe. Ask a uniformed employee or cashier for help. Do not leave with a stranger." },
+  fire: { prompt: "You notice smoke or fire at home. What should you do?", options: ["Hide and stay quiet", "Move to a safe place and call an adult"], explanation: "Do not try to put out a fire yourself. Move to safety and tell an adult immediately." },
+  numbers: { prompt: "Someone needs urgent help. What should you do?", options: ["Tell an adult so they can call the right service", "Play with the phone and call for fun"], explanation: "Emergency numbers are only for real emergencies. Ask an adult to call. Never call as a game." },
+};
+
 export default function SafetyPage() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -20,12 +35,14 @@ export default function SafetyPage() {
   const [finished, setFinished] = useState(false);
   const lesson = useMemo(() => safetyLessons.find((item) => item.id === lessonId) ?? null, [lessonId]);
   const question = lesson?.questions[questionIndex];
+  const englishQuestion = question ? safetyEnglish[question.id] : undefined;
+  const promptText = language === "en" && englishQuestion ? englishQuestion.prompt : question?.prompt ?? "";
   const completedCount = lesson ? questionIndex + (finished ? 1 : 0) : 0;
 
   useEffect(() => () => { void stopSpeech(); }, []);
   useEffect(() => {
     if (!question || finished) return;
-    void speak(question.prompt, language === "en" ? "en-US" : "ru-RU");
+    void speak(promptText, language === "en" ? "en-US" : "ru-RU");
     return () => { void stopSpeech(); };
   }, [question?.id, finished, language]);
 
@@ -147,20 +164,20 @@ export default function SafetyPage() {
             )}
 
             <div className="my-7 rounded-2xl bg-muted/50 p-5">
-              <p className="text-center text-xl font-bold leading-relaxed">{t(question.prompt, question.prompt)}</p>
-              <Button variant="ghost" size="sm" className="mx-auto mt-3 flex gap-2" onClick={() => void speak(question.prompt, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" />{t("Послушать", "Listen")}</Button>
+              <p className="text-center text-xl font-bold leading-relaxed">{promptText}</p>
+              <Button variant="ghost" size="sm" className="mx-auto mt-3 flex gap-2" onClick={() => void speak(promptText, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" />{t("Послушать", "Listen")}</Button>
             </div>
             <div className="grid gap-3">
-              {question.options.map((option, index) => {
+              {question.options.map((option, index) => {\n                const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
                 const isCorrect = index === question.correctIndex;
                 const isSelected = selected === index;
-                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-14 whitespace-normal rounded-2xl px-4 py-4 text-base" disabled={selected !== null} onClick={() => void answer(index)}>{option}</Button>;
+                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-14 whitespace-normal rounded-2xl px-4 py-4 text-base" disabled={selected !== null} onClick={() => void answer(index)}>{displayOption}</Button>;
               })}
             </div>
             {selected !== null && (
               <div className={`mt-5 rounded-2xl p-4 ${selected === question.correctIndex ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
                 <p className="flex items-center gap-2 font-bold">{selected === question.correctIndex ? "✅ " + t("Верно!", "Correct!") : "💡 " + t("Давай запомним", "Let's remember")}</p>
-                <p className="mt-1 text-sm">{t(question.explanation, question.explanation)}</p>
+                <p className="mt-1 text-sm">{language === "en" && englishQuestion ? englishQuestion.explanation : question.explanation}</p>
                 <Button className="mt-3 w-full" onClick={() => void next()}>{questionIndex === lesson.questions.length - 1 ? t("Завершить блок", "Finish section") : t("Дальше", "Next")}</Button>
               </div>
             )}

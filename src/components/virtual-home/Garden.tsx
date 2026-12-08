@@ -27,28 +27,45 @@ export const Garden = () => {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data } = await supabase.from("garden_plots").select("slot, seed, planted_at, last_watered_at").eq("user_id", user.id);
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!user) { setPlots([]); return; }
+    const { data, error } = await supabase.from("garden_plots").select("slot, seed, planted_at, last_watered_at").eq("user_id", user.id);
+    if (error) throw error;
     setPlots((data as Plot[]) ?? []);
   }, []);
 
   useEffect(() => { void load(); }, [load]);
 
-  const run = async (fn: () => Promise<void>) => { setBusy(true); await fn(); await load(); setBusy(false); };
+  const run = async (fn: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+      await load();
+    } catch (error) {
+      console.error("Ошибка действия в садике:", error);
+      toast({ title: t("Ошибка", "Error"), description: t("Не удалось выполнить действие. Проверьте соединение и попробуйте ещё раз.", "Could not complete this action. Check your connection and try again."), variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const plant = (slot: number, seed: string) => run(async () => {
     setPicking(null);
-    const { data } = await supabase.rpc("garden_plant", { _slot: slot, _seed: seed });
+    const { data, error } = await supabase.rpc("garden_plant", { _slot: slot, _seed: seed });
+    if (error) throw error;
     if (data) { void speak(t(`Посадили: ${SEEDS[seed].name}!`, `We planted ${label(SEEDS[seed].name)}!`), language === "en" ? "en-US" : "ru-RU"); toast({ title: t(`🌱 ${SEEDS[seed].name} посажена!`, `🌱 Planted ${label(SEEDS[seed].name)}!`) }); }
   });
   const water = (slot: number) => run(async () => {
     const { data } = await supabase.rpc("garden_water", { _slot: slot });
+    if (error) throw error;
     if (data) { void speak(t("Полили! Растение радо!", "You watered it! Your plant is happy!"), language === "en" ? "en-US" : "ru-RU"); toast({ title: t("💧 Полито!", "💧 Watered!") }); }
     else toast({ title: t("Сегодня уже полито 💧", "Already watered today 💧"), description: t("Приходи завтра!", "Come back tomorrow!") });
   });
   const harvest = (slot: number) => run(async () => {
-    const { data } = await supabase.rpc("garden_harvest", { _slot: slot });
+    const { data, error } = await supabase.rpc("garden_harvest", { _slot: slot });
+    if (error) throw error;
     if (data && data > 0) { void speak(t(`Урожай! Плюс ${data} звёзд!`, `Harvest time! You earned ${data} stars!`), language === "en" ? "en-US" : "ru-RU"); toast({ title: t(`🧺 Урожай! +${data} ⭐`, `🧺 Harvest! +${data} ⭐`) }); }
   });
 

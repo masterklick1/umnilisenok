@@ -33,7 +33,7 @@ export const PetCare = () => {
     useGameTicket,
   } = useVirtualHome();
 
-  const { progress } = useUserProgress();
+  const { progress, refetch: refetchProgress } = useUserProgress();
   const [petName, setPetName] = useState("");
   const [selectedPetToAdopt, setSelectedPetToAdopt] = useState<Pet | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -63,18 +63,18 @@ export const PetCare = () => {
   };
 
   // Функция открытия игровой комнаты с проверкой билета
-  const handleStartPlay = async (e: React.MouseEvent) => {
+  const handleStartPlay = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (useGameTicket) {
-      const hasTicket = await useGameTicket();
-      if (hasTicket) {
-        setIsGameModalOpen(true);
-      }
-    } else {
-      setIsGameModalOpen(true);
-    }
+    setIsGameModalOpen(true);
+  };
+
+  const handleChooseGame = async (game: "quiz") => {
+    const hasTicket = await useGameTicket();
+    if (!hasTicket) return;
+    await refetchProgress();
+    setSelectedGame(game);
   };
 
   if (loading) {
@@ -222,7 +222,7 @@ export const PetCare = () => {
             {!selectedGame ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
                 <Card
-                  onClick={() => setSelectedGame("quiz")}
+                  onClick={() => void handleChooseGame("quiz")}
                   className="p-4 cursor-pointer hover:border-indigo-500 transition-all border-2 flex flex-col items-center text-center gap-2"
                 >
                   <div className="p-3 bg-indigo-100 rounded-full text-indigo-600">
@@ -233,13 +233,13 @@ export const PetCare = () => {
                 </Card>
 
                 <Card
-                  onClick={() => setSelectedGame("quiz")}
-                  className="p-4 cursor-pointer hover:border-indigo-500 transition-all border-2 flex flex-col items-center text-center opacity-80"
+                  aria-disabled="true"
+                  className="p-4 border-2 flex flex-col items-center text-center opacity-60"
                 >
                   <div className="p-3 bg-purple-100 rounded-full text-purple-600">
                     <Sparkles className="w-8 h-8" />
                   </div>
-                  <h3 className="font-bold text-lg">{t("Тренировка памяти", "Memory game")}</h3>
+                  <h3 className="font-bold text-lg">{t("Тренировка памяти — скоро", "Memory game — coming soon")}</h3>
                   <p className="text-xs text-muted-foreground">{t("Мини-игра на запоминание картинок", "A game about remembering pictures")}</p>
                 </Card>
               </div>

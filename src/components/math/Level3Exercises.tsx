@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
@@ -52,6 +52,8 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   const [score, setScore] = useState(0);
   const [total, setTotal] = useState(0);
   const [round, setRound] = useState(0);
+  const answerLocked = useRef(false);
+  const backToMenu = () => { answerLocked.current = false; setCurrentExercise(null); };
 
   const reward = (msg: string) => {
     addStars(1, "math", true);
@@ -66,6 +68,8 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   };
 
   const handle = (ok: boolean, correct: string, ex: string) => {
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setTotal((t) => t + 1);
     if (ok) {
       reward(t("Молодец", "Well done"));
@@ -74,7 +78,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
       wrong(correct);
       logWrongAnswer({ section: "math", level: 3, exercise: ex, correct });
     }
-    setTimeout(() => setRound((r) => r + 1), 1300);
+    setTimeout(() => { answerLocked.current = false; setRound((r) => r + 1); }, 1300);
   };
 
   const exercises = [
@@ -173,7 +177,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
               <Card
                 key={ex.type}
                 className="p-6 cursor-pointer hover:shadow-lg transition-all border-2 border-green-400/30 bg-gradient-to-br from-green-100/50 to-emerald-100/50"
-                onClick={() => setCurrentExercise(ex.type)}
+                onClick={() => { answerLocked.current = false; setCurrentExercise(ex.type); }}
               >
                 <div className="text-5xl mb-3">{ex.emoji}</div>
                 <h3 className="text-xl font-bold mb-1">{ex.title}</h3>
@@ -190,7 +194,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   if (currentExercise === "count20" && count20Data) {
     const r = count20Data;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Сколько здесь?", "How many are there?")}</h2>
         <div className="flex flex-col items-center gap-3 mb-6">
           {r.tens > 0 && (
@@ -234,7 +238,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   if (currentExercise === "problems" && problemsData) {
     const r = problemsData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <div className="text-6xl mb-4">{r.s.emoji}</div>
         <h2 className="text-xl font-semibold mb-2">{r.story}</h2>
         <Button size="sm" variant="outline" onClick={() => speak(r.story)} className="mb-6">
@@ -260,7 +264,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   if (currentExercise === "measurement" && measurementData) {
     const r = measurementData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{r.q}</h2>
         <div className="grid grid-cols-3 gap-4">
           {r.items.map((it, i) => (
@@ -282,7 +286,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   if (currentExercise === "charts" && chartsData) {
     const r = chartsData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Чего больше всего?", "Which has the most?")}</h2>
         <div className="flex justify-center gap-6 items-end mb-6 h-48">
           {r.labels.map((l, i) => (
@@ -313,7 +317,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   if (currentExercise === "doubles" && doublesData) {
     const r = doublesData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Удвой число!", "Double the number!")}</h2>
         <div className="text-6xl font-bold text-primary mb-8">
           {r.n} + {r.n} = ?
@@ -338,7 +342,7 @@ export const Level3Exercises = ({ onBack }: Level3ExercisesProps) => {
   if (currentExercise === "missing" && missingData) {
     const r = missingData;
     return (
-      <Wrapper score={score} total={total} onBack={() => setCurrentExercise(null)}>
+      <Wrapper score={score} total={total} onBack={backToMenu}>
         <h2 className="text-2xl font-bold mb-6">{t("Какого числа не хватает?", "What number is missing?")}</h2>
         <div className="text-5xl font-bold text-primary mb-8">
           {r.a} + ❓ = {r.c}

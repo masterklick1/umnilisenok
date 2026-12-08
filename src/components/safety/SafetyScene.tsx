@@ -31,26 +31,35 @@ export function SafetyScene({ questionId, className = "" }: { questionId: string
         @keyframes safetyDrive { 0%,100% { transform:translateX(-5px) } 50% { transform:translateX(9px) } }
         @keyframes safetyBall { 0%,100% { transform:translate(0,0) rotate(0) } 50% { transform:translate(12px,-7px) rotate(20deg) } }
         @keyframes safetyGlow { 0%,100% { opacity:.65; filter:drop-shadow(0 0 0px #fde68a) } 50% { opacity:1; filter:drop-shadow(0 0 9px #fde68a) } }
+        @keyframes safetyReveal { 0% { opacity:0; transform:translateY(12px) scale(.94) } 100% { opacity:1; transform:translateY(0) scale(1) } }
+        @keyframes safetyArrow { 0%,100% { opacity:.45; transform:translateX(-2px) } 50% { opacity:1; transform:translateX(3px) } }
         @media (prefers-reduced-motion: reduce) { .safety-motion { animation:none !important } }
       `}</style>
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/50 blur-2xl" />
       <div className="relative">
-        <div className="mx-auto flex max-w-xl items-center justify-center gap-2 rounded-full bg-white/75 px-4 py-2 text-center shadow-sm">
-          <span className="text-xl">🦊</span>
+        <div className="mx-auto flex max-w-xl items-center justify-center gap-2 rounded-full bg-white/80 px-4 py-2 text-center shadow-sm">
+          <span className="text-2xl" aria-hidden="true">🦊</span>
           <h2 className="text-base font-black text-slate-800 sm:text-lg">{scene.title}</h2>
         </div>
-        <div className="relative mt-4 overflow-hidden rounded-3xl border border-white/70 bg-white/45 px-3 pb-4 pt-5 shadow-inner">
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-5 bg-emerald-300/60" />
+        <div className="relative mt-4 overflow-hidden rounded-3xl border border-white/70 bg-white/55 px-3 py-5 shadow-inner sm:px-4">
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-6 bg-emerald-300/50" />
           <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-4">
             {scene.objects.map((item, index) => (
-              <div key={item.label} className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-white/80 bg-white/75 px-2 py-3 shadow-md transition-transform duration-300 hover:-translate-y-1">
+              <div key={item.label} className="relative flex min-h-32 flex-col items-center justify-center rounded-2xl border border-white/90 bg-white/85 px-2 py-3 shadow-md" style={{ animation: "safetyReveal 550ms both", animationDelay: `${index * 160}ms` }}>
                 <span aria-hidden="true" className={`text-5xl leading-none drop-shadow-sm sm:text-6xl ${item.motion ?? ""}`}>{item.emoji}</span>
-                <span className="mt-3 text-center text-xs font-extrabold text-slate-700 sm:text-sm">{item.label}</span>
+                <span className="mt-3 text-center text-xs font-extrabold leading-tight text-slate-700 sm:text-sm">{item.label}</span>
+                {index < scene.objects.length - 1 && <span aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white px-1 text-lg font-black text-sky-600 shadow sm:block" style={{ animation: "safetyArrow 1.2s ease-in-out infinite", animationDelay: `${index * 180}ms` }}>›</span>}
               </div>
             ))}
           </div>
+          <div className="relative mt-4 flex items-center justify-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-sky-500" />
+            <span className="h-2 w-2 rounded-full bg-sky-300" />
+            <span className="h-2 w-2 rounded-full bg-sky-200" />
+            <span className="ml-1 text-xs font-bold text-slate-600">Смотри, слушай и выбирай</span>
+          </div>
         </div>
-        <p className="mt-3 rounded-2xl border border-white/70 bg-white/80 px-4 py-3 text-center text-sm font-semibold leading-relaxed text-slate-700">{scene.hint}</p>
+        <p className="mt-3 rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-center text-sm font-semibold leading-relaxed text-slate-700">{scene.hint}</p>
       </div>
     </section>
   );

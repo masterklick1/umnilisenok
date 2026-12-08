@@ -168,7 +168,8 @@ export default function SafetyPage() {
               <Button variant="ghost" size="sm" className="mx-auto mt-3 flex gap-2" onClick={() => void speak(promptText, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" />{t("Послушать", "Listen")}</Button>
             </div>
             <div className="grid gap-3">
-              {question.options.map((option, index) => {\n                const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
+              {question.options.map((option, index) => {
+                const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
                 const isCorrect = index === question.correctIndex;
                 const isSelected = selected === index;
                 return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-14 whitespace-normal rounded-2xl px-4 py-4 text-base" disabled={selected !== null} onClick={() => void answer(index)}>{displayOption}</Button>;

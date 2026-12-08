@@ -215,7 +215,7 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const [flipped, setFlipped] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [reportedWin, setReportedWin] = useState(false);
-  const flipLock = useRef(false);
+  const flipCount = useRef(0);
 
   useEffect(() => {
     if (flipped.length === 2) {
@@ -223,7 +223,7 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
       if (cards[a].emoji === cards[b].emoji) {
         setMatched((m) => [...m, a, b]);
         onAnswer(true);
-        setTimeout(() => { flipLock.current = false; setFlipped([]); }, 700);
+        setTimeout(() => { flipCount.current = 0; setFlipped([]); }, 700);
       } else {
         onAnswer(false);
         setTimeout(() => { flipLock.current = false; setFlipped([]); }, 1000);
@@ -239,8 +239,8 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   }, [matched, cards.length, reportedWin]);
 
   const flip = (id: number) => {
-    if (flipLock.current || flipped.length >= 2 || flipped.includes(id) || matched.includes(id)) return;
-    flipLock.current = true;
+    if (flipCount.current >= 2 || flipped.includes(id) || matched.includes(id)) return;
+    flipCount.current += 1;
     setFlipped((f) => [...f, id]);
   };
 

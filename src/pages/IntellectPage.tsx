@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
@@ -76,14 +76,17 @@ const OddOneOut = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const { t } = useLanguage();
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * oddPuzzles.length));
   const [locked, setLocked] = useState<number | null>(null);
+  const answerLocked = useRef(false);
   const puzzle = oddPuzzles[idx];
 
   const handle = (i: number) => {
-    if (locked !== null) return;
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setLocked(i);
     const correct = i === puzzle.odd;
     onAnswer(correct);
     setTimeout(() => {
+      answerLocked.current = false;
       setLocked(null);
       setIdx(Math.floor(Math.random() * oddPuzzles.length));
     }, 1500);
@@ -149,14 +152,17 @@ const Sequence = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const { t } = useLanguage();
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * sequencePuzzles.length));
   const [locked, setLocked] = useState<number | null>(null);
+  const answerLocked = useRef(false);
   const puzzle = sequencePuzzles[idx];
 
   const handle = (i: number) => {
-    if (locked !== null) return;
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setLocked(i);
     const correct = i === puzzle.answer;
     onAnswer(correct);
     setTimeout(() => {
+      answerLocked.current = false;
       setLocked(null);
       setIdx(Math.floor(Math.random() * sequencePuzzles.length));
     }, 1500);
@@ -209,6 +215,7 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const [flipped, setFlipped] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [reportedWin, setReportedWin] = useState(false);
+  const flipLock = useRef(false);
 
   useEffect(() => {
     if (flipped.length === 2) {
@@ -216,10 +223,10 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
       if (cards[a].emoji === cards[b].emoji) {
         setMatched((m) => [...m, a, b]);
         onAnswer(true);
-        setTimeout(() => setFlipped([]), 700);
+        setTimeout(() => { flipLock.current = false; setFlipped([]); }, 700);
       } else {
         onAnswer(false);
-        setTimeout(() => setFlipped([]), 1000);
+        setTimeout(() => { flipLock.current = false; setFlipped([]); }, 1000);
       }
     }
   }, [flipped, cards, onAnswer]);
@@ -232,7 +239,8 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   }, [matched, cards.length, reportedWin]);
 
   const flip = (id: number) => {
-    if (flipped.length >= 2 || flipped.includes(id) || matched.includes(id)) return;
+    if (flipLock.current || flipped.length >= 2 || flipped.includes(id) || matched.includes(id)) return;
+    flipLock.current = true;
     setFlipped((f) => [...f, id]);
   };
 
@@ -271,6 +279,7 @@ const CountGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const { t } = useLanguage();
   const [round, setRound] = useState(0);
   const [locked, setLocked] = useState<number | null>(null);
+  const answerLocked = useRef(false);
   const data = useMemo(() => {
     const count = Math.floor(Math.random() * 7) + 3; // 3..9
     const emoji = countEmojis[Math.floor(Math.random() * countEmojis.length)];
@@ -280,11 +289,13 @@ const CountGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   }, [round]);
 
   const handle = (n: number) => {
-    if (locked !== null) return;
+    if (answerLocked.current) return;
+    answerLocked.current = true;
     setLocked(n);
     const correct = n === data.count;
     onAnswer(correct);
     setTimeout(() => {
+      answerLocked.current = false;
       setLocked(null);
       setRound((r) => r + 1);
     }, 1300);

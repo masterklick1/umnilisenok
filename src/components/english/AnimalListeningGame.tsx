@@ -38,7 +38,7 @@ export function AnimalListeningGame({ animals, onBack }: { animals: readonly Ani
   const round = rounds[index];
   const finished = rounds.length > 0 && !round;
   const revealed = missed.length === 2;
-  const locked = solved || revealed;
+  const locked = solved || revealed || showWord;
   const playWord = (animal: Animal) => void speakEnglish(animal.word, 0.8);
 
   const start = (targets: readonly Animal[]) => {

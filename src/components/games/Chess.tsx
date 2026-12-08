@@ -88,7 +88,8 @@ export const Chess = ({ gameState, isMyTurn, myColor, onMove, myId }: ChessProps
   const insufficient = engine.isInsufficientMaterial();
   const repetitionClaim = engine.isThreefoldRepetition();
   const fiftyMoveClaim = engine.isDrawByFiftyMoves();
-  const automaticDraw = stalemate || insufficient;
+  const halfmoveClock = Number(engine.fen().split(" ")[4] ?? 0);
+  const automaticDraw = stalemate || insufficient || halfmoveClock >= 150;
   const finished = checkmated || automaticDraw;
   const kingSquare = isCheck ? engine.board().flatMap((row, r) => row.map((piece, c) =>
     piece?.type === "k" && piece.color === engine.turn() ? toSquare(r, c) : null
@@ -97,7 +98,6 @@ export const Chess = ({ gameState, isMyTurn, myColor, onMove, myId }: ChessProps
 
   const submitMove = (move: Move) => {
     if (!isMyTurn || finished) return;
-    const next = new ChessEngine(engine.fen());
     // Rebuild from the complete persisted history so repetition and move counters remain exact.
     const moves = [...(gameState.moves ?? []), `${move.from}${move.to}${move.promotion ?? ""}`];
     try {
@@ -158,6 +158,7 @@ export const Chess = ({ gameState, isMyTurn, myColor, onMove, myId }: ChessProps
     ? t(`Мат! Победили ${turnColor === "white" ? "чёрные" : "белые"}.`, `Checkmate! ${turnColor === "white" ? "Black" : "White"} wins.`)
     : stalemate ? t("Пат — ничья.", "Stalemate — draw.")
     : insufficient ? t("Ничья: недостаточно материала для мата.", "Draw: insufficient mating material.")
+    : halfmoveClock >= 150 ? t("Ничья по правилу 75 ходов.", "Draw by the 75-move rule.")
     : isCheck ? t(`Шах! Ход ${turnColor === "white" ? "белых" : "чёрных"}.`, `Check! ${turnColor} to move.`)
     : t(`Ход ${turnColor === "white" ? "белых" : "чёрных"}.`, `${turnColor} to move.`);
 

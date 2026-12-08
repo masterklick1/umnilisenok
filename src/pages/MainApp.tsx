@@ -6,7 +6,7 @@ import { ScoreDisplay } from "@/components/ScoreDisplay";
 import { UserAvatar } from "@/components/UserAvatar";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { Button } from "@/components/ui/button";
-import { Calculator, BookOpen, BookOpenText, Leaf, Palette, Brain, ArrowLeft, Globe } from "lucide-react";
+import { Calculator, BookOpen, BookOpenText, Leaf, Palette, Brain, ArrowLeft, Globe, ShieldCheck } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
 import { ChildAccountBanner } from "@/components/child/ChildAccountBanner";
 import { useToast } from "@/hooks/use-toast";
@@ -286,6 +286,16 @@ export const MainApp = () => {
             onClick={() => navigate("/intellect")}
             bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
             decorativeElements="🧩"
+          />
+
+
+          <SubjectCard
+            icon={<ShieldCheck className="w-8 h-8 text-emerald-600" />}
+            title={t("Школа безопасности", "Safety school")}
+            subtitle={t("ПДД, безопасный дом и помощь", "Road rules, home safety and getting help")}
+            onClick={() => navigate("/safety")}
+            bgColor="bg-gradient-to-br from-emerald-100 to-cyan-100"
+            decorativeElements="🛡️"
           />
 
           <SubjectCard

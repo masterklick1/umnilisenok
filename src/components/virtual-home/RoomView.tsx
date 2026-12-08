@@ -126,15 +126,40 @@ export const RoomView = () => {
         {furniture.length > 0 ? (
           <div className="flex items-center gap-3 overflow-x-auto pb-2">
             {furniture.map((item: UserRoomItem, idx: number) => (
-              <Card
-                key={item.id || idx}
-                className="p-3 min-w-[70px] flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm border-indigo-100 shadow-sm hover:shadow-md transition-shadow"
-              >
-                <span className="text-3xl">{item.room_items?.icon || "📦"}</span>
-                <span className="text-[10px] font-medium text-gray-600 mt-1 truncate max-w-[60px]">
-                  {label(item.room_items?.name)}
-                </span>
-              </Card>
+              {item.room_items?.name === "Интерактивный светофор" ? (
+                <button
+                  key={item.id || idx}
+                  type="button"
+                  onClick={() => {
+                    setTrafficLightColor((current) => (current + 1) % trafficLightColors.length);
+                    playCarHorn();
+                  }}
+                  aria-label={t("Переключить цвет светофора", "Change traffic light")}
+                  className="p-3 min-w-[112px] flex flex-col items-center justify-center gap-2 rounded-xl bg-white/95 border-2 border-emerald-200 shadow-md hover:shadow-lg active:scale-95 transition-all"
+                >
+                  <span className="flex flex-col items-center gap-1 rounded-2xl bg-slate-800 p-2.5 shadow-inner">
+                    {trafficLightColors.map((light, lightIndex) => (
+                      <span
+                        key={light.color}
+                        className={`h-5 w-5 rounded-full border border-white/30 ${lightIndex === trafficLightColor ? light.color : "bg-slate-600"}`}
+                      />
+                    ))}
+                  </span>
+                  <span className="text-[10px] font-bold text-gray-700">{label(item.room_items?.name)}</span>
+                  <span className="text-[10px] font-semibold text-emerald-700">{trafficLightColors[trafficLightColor].label}</span>
+                  <span className="text-[9px] text-gray-500">{t("Нажми и переключи", "Tap to change")}</span>
+                </button>
+              ) : (
+                <Card
+                  key={item.id || idx}
+                  className="p-3 min-w-[70px] flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm border-indigo-100 shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <span className="text-3xl">{item.room_items?.icon || "📦"}</span>
+                  <span className="text-[10px] font-medium text-gray-600 mt-1 truncate max-w-[60px]">
+                    {label(item.room_items?.name)}
+                  </span>
+                </Card>
+              )}
             ))}
           </div>
         ) : (

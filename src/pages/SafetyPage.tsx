@@ -11,6 +11,7 @@ import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getActivityChildId } from "@/lib/activity-log";
+import { SafetyScene } from "@/components/safety/SafetyScene";
 
 const safetyEnglish: Record<string, { prompt: string; options: [string, string]; explanation: string }> = {
   "traffic-light": { prompt: "The light is red. What should the fox do?", options: ["Stop and wait", "Run across quickly"], explanation: "Always stop at a red light. Cross only with a trusted adult." },
@@ -195,9 +196,12 @@ export default function SafetyPage() {
               </div>
             )}
 
-            <div className="my-7 rounded-2xl bg-muted/50 p-5">
+            <div className="my-5 space-y-4">
+              <SafetyScene questionId={question.id} />
+              <div className="rounded-2xl bg-muted/50 p-5">
               <p className="text-center text-xl font-bold leading-relaxed">{promptText}</p>
               <Button variant="ghost" size="sm" className="mx-auto mt-3 flex gap-2" onClick={() => void speak(promptText, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" />{t("Послушать", "Listen")}</Button>
+              </div>
             </div>
             <div className="grid gap-3">
               {question.options.map((option, index) => {

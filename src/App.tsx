@@ -22,6 +22,7 @@ import EnglishMissingPage from "./pages/EnglishMissingPage";
 import EnglishWordBuilderPage from "./pages/EnglishWordBuilderPage";
 import WorldPage from "./pages/WorldPage";
 import CreativityPage from "./pages/CreativityPage";
+import SafetyPage from "./pages/SafetyPage";
 import VirtualHomePage from "./pages/VirtualHomePage";
 import IntellectPage from "./pages/IntellectPage";
 import ParentDashboard from "./pages/ParentDashboard";
@@ -365,6 +366,14 @@ const AppContent = () => (
               element={
                 <ProtectedRoute>
                   <CreativityPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/safety"
+              element={
+                <ProtectedRoute>
+                  <SafetyPage />
                 </ProtectedRoute>
               }
             />

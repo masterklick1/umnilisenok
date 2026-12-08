@@ -316,7 +316,7 @@ function getInitialState(gameType: string): Record<string, unknown> {
         board[7][col] = { type: pieces[col], color: "white" };
         board[6][col] = { type: "pawn", color: "white" };
       }
-      return { board, currentPlayer: "white" };
+      return { board, currentPlayer: "white", moves: [] };
     }
     default:
       return {};

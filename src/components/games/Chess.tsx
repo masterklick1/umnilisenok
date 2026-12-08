@@ -1,7 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMemo, useState } from "react";
 import { Chess as ChessEngine, type Square, type Move } from "chess.js";
-import { AlertCircle, Check, Clock3, Crown, Flag, RotateCcw, Swords } from "lucide-react";
+import { AlertCircle, Clock3, Crown, Flag, Swords } from "lucide-react";
 
 export interface ChessPiece {
   type: "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
@@ -25,7 +25,6 @@ const SYMBOLS: Record<string, string> = {
   wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
   bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟",
 };
-const TYPE_NAMES: Record<string, string> = { q: "Queen", r: "Rook", b: "Bishop", n: "Knight" };
 const PROMOTION_NAMES: Record<string, [string, string]> = {
   q: ["Ферзь", "Queen"], r: ["Ладья", "Rook"], b: ["Слон", "Bishop"], n: ["Конь", "Knight"],
 };

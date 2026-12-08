@@ -35,7 +35,6 @@ export const Checkers = ({
     (row: number, col: number, board: (Piece | null)[][]): [number, number][] => {
       const piece = board[row][col];
       if (!piece || piece.color !== myColor) return [];
-      if (gameState.forcedCapture && (gameState.forcedCapture[0] !== row || gameState.forcedCapture[1] !== col)) return [];
 
       const moves: [number, number][] = [];
       const directions = piece.isKing
@@ -103,7 +102,7 @@ export const Checkers = ({
         ? moves.filter(([targetRow, targetCol]) => Math.abs(targetRow - row) === 2)
         : moves;
     },
-    [myColor, gameState.forcedCapture]
+    [myColor]
   );
 
   const handleCellClick = useCallback(

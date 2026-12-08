@@ -2,6 +2,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { speakEnglish } from "@/lib/sound";
+import { recordLearned } from "@/lib/learning-progress";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Volume2, Sparkles } from "lucide-react";
@@ -89,7 +90,10 @@ export default function EnglishVowelsPage() {
           {list.map((item) => (
             <Card
               key={item.letter}
-              onClick={() => speak(`${item.letter}. ${item.example}`)}
+              onClick={() => {
+                speak(`${item.letter}. ${item.example}`);
+                void recordLearned("english", `Letter ${item.letter}: ${item.example}`);
+              }}
               className="p-5 bg-white border-2 border-indigo-100 rounded-3xl cursor-pointer hover:scale-[1.02] transition-all shadow-sm flex items-center justify-between"
             >
               <div className="flex items-center gap-4">

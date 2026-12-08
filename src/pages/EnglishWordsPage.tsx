@@ -1,6 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ENGLISH_VOCABULARY } from "@/lib/english-vocabulary";
 import { ENGLISH_ANIMALS } from "@/lib/english-animals";
+import { recordLearned } from "@/lib/learning-progress";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { speakEnglish } from "@/lib/sound";
@@ -148,7 +149,10 @@ export default function EnglishWordsPage() {
               {activeCategory.items.map((item) => (
                 <Card
                   key={item.word}
-                  onClick={() => speak(item.word)}
+                  onClick={() => {
+                    speak(item.word);
+                    void recordLearned("english", item.word);
+                  }}
                   className="p-5 bg-white border-2 border-amber-200 rounded-3xl text-center cursor-pointer hover:scale-105 transition-all shadow-sm flex flex-col items-center justify-between min-h-[150px]"
                 >
                   <div className="text-5xl my-2">{item.emoji}</div>

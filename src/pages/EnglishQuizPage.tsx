@@ -72,7 +72,7 @@ export default function EnglishQuizPage() {
 
     if (option === q.correct) {
       setScore((prev) => prev + 1);
-      void recordLearned("english", q.correct);
+      void recordLearned("english", q.word);
     }
 
     setTimeout(() => {

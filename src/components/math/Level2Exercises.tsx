@@ -186,6 +186,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               size="lg"
               className="text-2xl h-16"
               onClick={() => {
+                if (answerLocked.current) return;
                 checkAnswer(i + 1, abacusNumber);
                 setTimeout(() => { answerLocked.current = false; setAbacusNumber(Math.floor(Math.random() * 10) + 1); }, 1200);
               }}
@@ -210,6 +211,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               size="lg"
               className="text-2xl h-16"
               onClick={() => {
+                if (answerLocked.current) return;
                 checkAnswer(i + 1, buildingProblem.answer);
                 setTimeout(() => { answerLocked.current = false; setBuildingProblem(generateBuildingProblem()); }, 1500);
               }}
@@ -320,6 +322,7 @@ export const Level2Exercises = ({ onBack }: Level2ExercisesProps) => {
               size="lg"
               className="text-2xl h-16"
               onClick={() => {
+                if (answerLocked.current) return;
                 checkAnswer(i + 1, r.ans);
                 setTimeout(() => { answerLocked.current = false; setNeighborRound((x) => x + 1); }, 1200);
               }}

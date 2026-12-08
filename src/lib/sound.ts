@@ -228,3 +228,32 @@ export const stopSpeech = async (): Promise<void> => {
     console.error('Ошибка остановки речи:', error);
   }
 };
+
+
+/** Короткий двойной сигнал автомобиля для интерактивного светофора. */
+export const playCarHorn = (): void => {
+  if (!isSoundEnabled() || typeof window === "undefined") return;
+  const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    const context = new AudioContextClass();
+    const startAt = context.currentTime;
+    [0, 0.19].forEach((offset) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sawtooth";
+      oscillator.frequency.setValueAtTime(390, startAt + offset);
+      oscillator.frequency.setValueAtTime(330, startAt + offset + 0.12);
+      gain.gain.setValueAtTime(0.0001, startAt + offset);
+      gain.gain.exponentialRampToValueAtTime(0.16, startAt + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + offset + 0.14);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startAt + offset);
+      oscillator.stop(startAt + offset + 0.15);
+    });
+    window.setTimeout(() => { void context.close().catch(() => undefined); }, 500);
+  } catch (error) {
+    console.warn("Car horn sound is unavailable:", error);
+  }
+};

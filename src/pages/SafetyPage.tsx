@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, CheckCircle2, Volume2, ShieldCheck, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useActivityTracker } from "@/hooks/useActivityTracker";
+import { speak, stopSpeech } from "@/lib/sound";
+import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
+
+export default function SafetyPage() {
+  const { t, language } = useLanguage();
+  const navigate = useNavigate();
+  const { logActivity } = useActivityTracker();
+  const [lessonId, setLessonId] = useState<SafetyLesson["id"] | null>(null);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const lesson = useMemo(() => safetyLessons.find((item) => item.id === lessonId) ?? null, [lessonId]);
+  const question = lesson?.questions[questionIndex];
+  const completedCount = lesson ? questionIndex + (finished ? 1 : 0) : 0;
+
+  useEffect(() => () => { void stopSpeech(); }, []);
+  useEffect(() => {
+    if (!question || finished) return;
+    void speak(question.prompt, language === "en" ? "en-US" : "ru-RU");
+    return () => { void stopSpeech(); };
+  }, [question?.id, finished, language]);
+
+  const startLesson = (id: SafetyLesson["id"]) => {
+    setLessonId(id);
+    setQuestionIndex(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+  };
+
+  const answer = async (index: number) => {
+    if (!lesson || !question || selected !== null) return;
+    setSelected(index);
+    const correct = index === question.correctIndex;
+    if (correct) setScore((value) => value + 1);
+    await logActivity(correct ? "answer_correct" : "answer_wrong", {
+      section: "safety",
+      topic: lesson.id,
+      question_id: question.id,
+      correct,
+    });
+  };
+
+  const next = async () => {
+    if (!lesson || selected === null) return;
+    if (questionIndex < lesson.questions.length - 1) {
+      setQuestionIndex((value) => value + 1);
+      setSelected(null);
+      return;
+    }
+    const finalScore = score + (selected === question?.correctIndex ? 1 : 0);
+    setFinished(true);
+    await logActivity("lesson_completed", {
+      section: "safety",
+      topic: lesson.id,
+      correct_count: finalScore,
+      total_count: lesson.questions.length,
+    });
+  };
+
+  const backToLessons = () => {
+    void stopSpeech();
+    setLessonId(null);
+    setFinished(false);
+  };
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-sky-50 via-background to-emerald-50 px-4 py-5">
+      <div className="mx-auto max-w-3xl space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="ghost" onClick={() => lessonId ? backToLessons() : navigate("/")} className="gap-2">
+            <ArrowLeft className="h-4 w-4" /> {t("Назад", "Back")}
+          </Button>
+          <div className="flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 text-sm font-semibold shadow-sm">
+            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+            {t("Школа безопасности", "Safety school")}
+          </div>
+        </div>
+
+        {!lesson ? (
+          <>
+            <section className="rounded-3xl bg-gradient-to-r from-sky-100 to-emerald-100 p-6 text-center shadow-sm">
+              <div className="text-6xl">🦊🛡️</div>
+              <h1 className="mt-3 text-2xl font-black text-slate-800">{t("Школа безопасности", "Safety school")}</h1>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-slate-700">{t("Учимся замечать опасность и звать взрослых на помощь. Проходи задания вместе с мамой, папой или другим взрослым.", "Learn to notice danger and ask grown-ups for help. Play together with a parent or another trusted adult.")}</p>
+            </section>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {safetyLessons.map((item) => (
+                <Card key={item.id} className={`cursor-pointer overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${item.color} p-5 shadow-md transition-transform hover:scale-[1.01]`} onClick={() => startLesson(item.id)}>
+                  <div className="text-5xl">{item.icon}</div>
+                  <h2 className="mt-3 text-lg font-extrabold text-slate-800">{t(item.title, item.id === "traffic" ? "Safe city and road rules" : item.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}</h2>
+                  <p className="mt-1 text-sm text-slate-700">{t(item.subtitle, item.id === "traffic" ? "Traffic lights, crossings and walks" : item.id === "home" ? "Sockets, hot things and sharp objects" : "Strangers, getting lost and asking for help")}</p>
+                  <div className="mt-4 flex items-center justify-between text-sm font-semibold text-slate-700">
+                    <span>{item.questions.length} {t("ситуации", "situations")}</span>
+                    <span>{t("Начать", "Start")} →</span>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </>
+        ) : finished ? (
+          <Card className="rounded-3xl p-7 text-center shadow-lg">
+            <div className="text-6xl">🏅🦊</div>
+            <h1 className="mt-4 text-2xl font-black">{t("Отличная работа!", "Great job!")}</h1>
+            <p className="mt-2 text-muted-foreground">{t("Ты прошёл блок", "You completed")} «{t(lesson.title, lesson.id === "traffic" ? "Safe city and road rules" : lesson.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}».</p>
+            <p className="mt-4 text-3xl font-black text-emerald-600">{score} / {lesson.questions.length}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("Запомни: если сомневаешься — остановись и позови взрослого.", "Remember: if you are unsure, stop and ask a trusted grown-up.")}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button onClick={() => startLesson(lesson.id)} className="gap-2"><RotateCcw className="h-4 w-4" />{t("Повторить", "Try again")}</Button>
+              <Button variant="outline" onClick={backToLessons}>{t("Все блоки", "All lessons")}</Button>
+            </div>
+          </Card>
+        ) : question ? (
+          <Card className="rounded-3xl p-5 shadow-lg sm:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <div><div className="text-3xl">{lesson.icon}</div><h1 className="mt-1 text-lg font-bold">{t(lesson.title, lesson.id === "traffic" ? "Safe city and road rules" : lesson.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}</h1></div>
+              <span className="text-sm font-semibold text-muted-foreground">{questionIndex + 1} / {lesson.questions.length}</span>
+            </div>
+            <Progress value={(questionIndex / lesson.questions.length) * 100} className="mt-4 h-2" />
+            <div className="my-7 rounded-2xl bg-muted/50 p-5">
+              <p className="text-center text-xl font-bold leading-relaxed">{t(question.prompt, question.prompt)}</p>
+              <Button variant="ghost" size="sm" className="mx-auto mt-3 flex gap-2" onClick={() => void speak(question.prompt, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" />{t("Послушать", "Listen")}</Button>
+            </div>
+            <div className="grid gap-3">
+              {question.options.map((option, index) => {
+                const isCorrect = index === question.correctIndex;
+                const isSelected = selected === index;
+                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-14 whitespace-normal rounded-2xl px-4 py-4 text-base" disabled={selected !== null} onClick={() => void answer(index)}>{option}</Button>;
+              })}
+            </div>
+            {selected !== null && (
+              <div className={`mt-5 rounded-2xl p-4 ${selected === question.correctIndex ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
+                <p className="flex items-center gap-2 font-bold">{selected === question.correctIndex ? "✅ " + t("Верно!", "Correct!") : "💡 " + t("Давай запомним", "Let's remember")}</p>
+                <p className="mt-1 text-sm">{t(question.explanation, question.explanation)}</p>
+                <Button className="mt-3 w-full" onClick={() => void next()}>{questionIndex === lesson.questions.length - 1 ? t("Завершить блок", "Finish section") : t("Дальше", "Next")}</Button>
+              </div>
+            )}
+          </Card>
+        ) : null}
+        <p className="text-center text-xs text-muted-foreground">{t("Учебная игра не заменяет присмотр взрослых. В реальной опасности сразу обращайся к взрослому.", "This learning game does not replace adult supervision. In real danger, seek help from an adult immediately.")}</p>
+      </div>
+    </main>
+  );
+}

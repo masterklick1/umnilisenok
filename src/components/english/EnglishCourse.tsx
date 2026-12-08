@@ -66,7 +66,7 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 }
 
 function normalizeSpokenText(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\\s+/g, " ").trim();
+  return value.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 }
 
 function localDateKey(date = new Date()) {

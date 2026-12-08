@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Volume2 } from "lucide-react";
@@ -324,8 +324,21 @@ export default function WorldPage() {
   const [score, setScore] = useState(0);
   const [total, setTotal] = useState(0);
   const [showResult, setShowResult] = useState<boolean | null>(null);
+  const answerLocked = useRef(false);
+  const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAnswerTimer = () => {
+    if (answerTimer.current !== null) clearTimeout(answerTimer.current);
+    answerTimer.current = null;
+    answerLocked.current = false;
+  };
+
+  useEffect(() => () => {
+    if (answerTimer.current !== null) clearTimeout(answerTimer.current);
+  }, []);
 
   const selectTopic = (topic: Topic) => {
+    clearAnswerTimer();
     setSelectedTopic(topic);
     setMode(null);
     setCurrentIndex(0);
@@ -383,7 +396,8 @@ export default function WorldPage() {
   };
 
   const checkAnswer = (selected: Item) => {
-    if (!selectedTopic) return;
+    if (!selectedTopic || answerLocked.current) return;
+    answerLocked.current = true;
     const correct = selected.name === selectedTopic.items[currentIndex].name;
     setShowResult(correct);
     setTotal(total + 1);
@@ -407,13 +421,16 @@ export default function WorldPage() {
       });
     }
 
-    setTimeout(() => {
+    answerTimer.current = setTimeout(() => {
+      answerTimer.current = null;
+      answerLocked.current = false;
       setShowResult(null);
       generateNewQuestion();
     }, 2000);
   };
 
   const resetToTopics = () => {
+    clearAnswerTimer();
     setSelectedTopic(null);
     setMode(null);
     setCurrentIndex(0);
@@ -423,6 +440,7 @@ export default function WorldPage() {
   };
 
   const resetMode = () => {
+    clearAnswerTimer();
     setMode(null);
     setCurrentIndex(0);
     setScore(0);

@@ -10,6 +10,7 @@ interface CheckersProps {
   gameState: {
     board: (Piece | null)[][];
     currentPlayer: string;
+    forcedCapture?: [number, number] | null;
   };
   isMyTurn: boolean;
   myColor: "red" | "black";
@@ -34,6 +35,7 @@ export const Checkers = ({
     (row: number, col: number, board: (Piece | null)[][]): [number, number][] => {
       const piece = board[row][col];
       if (!piece || piece.color !== myColor) return [];
+      if (gameState.forcedCapture && (gameState.forcedCapture[0] !== row || gameState.forcedCapture[1] !== col)) return [];
 
       const moves: [number, number][] = [];
       const directions = piece.isKing
@@ -101,7 +103,7 @@ export const Checkers = ({
         ? moves.filter(([targetRow, targetCol]) => Math.abs(targetRow - row) === 2)
         : moves;
     },
-    [myColor]
+    [myColor, gameState.forcedCapture]
   );
 
   const handleCellClick = useCallback(
@@ -111,7 +113,7 @@ export const Checkers = ({
       const piece = gameState.board[row][col];
 
       // Select piece
-      if (piece && piece.color === myColor) {
+      if (piece && piece.color === myColor && (!gameState.forcedCapture || (gameState.forcedCapture[0] === row && gameState.forcedCapture[1] === col))) {
         setSelectedCell([row, col]);
         setValidMoves(getValidMoves(row, col, gameState.board));
         return;
@@ -141,25 +143,22 @@ export const Checkers = ({
           newBoard[capturedRow][capturedCol] = null;
         }
 
-        // Check for winner
-        const opponentPieces = newBoard.flat().filter(
-          (p) => p && p.color !== myColor
-        );
-
+        // Continue a capture sequence with the same checker when another jump exists.
+        const canContinueCapture = Math.abs(row - fromRow) === 2 &&
+          getValidMoves(row, col, newBoard).some(([targetRow, targetCol]) =>
+            Math.abs(targetRow - row) === 2 && Math.abs(targetCol - col) === 2
+          );
+        const opponentPieces = newBoard.flat().filter((p) => p && p.color !== myColor);
+        const nextPlayer = canContinueCapture ? myColor : (myColor === "red" ? "black" : "red");
         setSelectedCell(null);
         setValidMoves([]);
-
-        if (opponentPieces.length === 0) {
-          onMove(
-            { board: newBoard, currentPlayer: myColor === "red" ? "black" : "red" },
-            myId
-          );
-        } else {
-          onMove({
-            board: newBoard,
-            currentPlayer: myColor === "red" ? "black" : "red",
-          });
-        }
+        const nextState = {
+          board: newBoard,
+          currentPlayer: nextPlayer,
+          forcedCapture: canContinueCapture ? [row, col] as [number, number] : null,
+        };
+        if (opponentPieces.length === 0) onMove(nextState, myId);
+        else onMove(nextState);
       }
     },
     [gameState.board, isMyTurn, myColor, selectedCell, validMoves, getValidMoves, onMove, myId]

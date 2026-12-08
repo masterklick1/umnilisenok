@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.84.0';
 import { z } from 'npm:zod@3.25.76';
 import { lavaInvoiceBody, lavaPlans, lavaGrantsAccess } from '../_shared/lavatop-policy.ts';
+import { catalogPrice, type LavaCatalog } from './catalog.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -109,18 +110,21 @@ Deno.serve(async request => {
     let catalogUrl: string | null = 'https://gate.lava.top/api/v2/products?feedVisibility=ALL&showAllSubscriptionPeriods=true';
     let priceVerified = false;
     for (let page = 0; catalogUrl && page < 10; page++) {
-      const catalogResponse = await fetch(catalogUrl, { headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY') }, signal: AbortSignal.timeout(15000) });
+      const catalogResponse: Response = await fetch(catalogUrl, { headers: { 'X-Api-Key': env('LAVA_TOP_API_KEY') }, signal: AbortSignal.timeout(15000) });
       if (!catalogResponse.ok) {
         console.error('Lava catalog request failed', { status: catalogResponse.status, page });
         throw new Error('Lava catalog unavailable');
       }
       diagnosticStage = 'catalog_response';
-      const catalog = await catalogResponse.json();
-      const price = catalog.items?.flatMap((item: { data?: { offers?: { id: string; prices: { currency: string; periodicity: string; amount: number }[] }[] } }) => item.data?.offers ?? [])
-        .find((offer: { id: string }) => offer.id === offerId)?.prices
-        ?.find((value: { currency: string; periodicity: string }) => value.currency === 'RUB' && value.periodicity === lavaPlans[plan].periodicity);
+      const catalog: LavaCatalog = await catalogResponse.json();
+      const price = catalogPrice(catalog, offerId, lavaPlans[plan].periodicity);
+      console.info('Lava catalog price validation', {
+        page, plan, periodicity: lavaPlans[plan].periodicity,
+        productCount: catalog.items?.length ?? 0,
+        priceFound: Boolean(price), amountMatches: price?.amount === lavaPlans[plan].amount,
+      });
       if (price) { priceVerified = price.amount === lavaPlans[plan].amount; break; }
-      const next = catalog.nextPage ? new URL(catalog.nextPage) : null;
+      const next: URL | null = catalog.nextPage ? new URL(catalog.nextPage) : null;
       catalogUrl = next?.origin === 'https://gate.lava.top' && next.pathname === '/api/v2/products' ? next.href : null;
     }
     if (!priceVerified) {

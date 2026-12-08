@@ -105,9 +105,12 @@ export default function GamePage() {
 
     movePending.current = true;
     const expectedTurn = session.current_turn;
-    const nextTurn = expectedTurn === session.parent_id
+    const checkersNextPlayer = session.game_type === "checkers"
+      ? (newState.currentPlayer === "red" ? session.parent_id : session.child_id)
+      : null;
+    const nextTurn = checkersNextPlayer ?? (expectedTurn === session.parent_id
       ? session.child_id
-      : session.parent_id;
+      : session.parent_id);
 
     const updates: { game_state: Json; current_turn: string; status?: string; winner_id?: string } = {
       game_state: newState as Json,

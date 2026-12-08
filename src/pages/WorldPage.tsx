@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Volume2 } from "lucide-react";
@@ -332,6 +332,10 @@ export default function WorldPage() {
     answerTimer.current = null;
     answerLocked.current = false;
   };
+
+  useEffect(() => () => {
+    if (answerTimer.current !== null) clearTimeout(answerTimer.current);
+  }, []);
 
   const selectTopic = (topic: Topic) => {
     clearAnswerTimer();

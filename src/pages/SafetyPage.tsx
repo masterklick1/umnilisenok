@@ -86,6 +86,31 @@ export default function SafetyPage() {
       correct_count: finalScore,
       total_count: lesson.questions.length,
     });
+    await logActivity("safety_block_completed", { section: "safety", block_id: lesson.id });
+
+    if (user?.id && !isDemo) {
+      const { data: completedBlocks, error: activityError } = await supabase
+        .from("child_activity")
+        .select("details")
+        .eq("child_id", user.id)
+        .eq("activity_type", "safety_block_completed");
+      if (activityError) {
+        console.error("Could not verify safety school completion:", activityError);
+      } else {
+        const blockIds = new Set((completedBlocks || []).map((row) => (row.details as { block_id?: string } | null)?.block_id).filter((blockId): blockId is string => ["traffic", "home", "emergency"].includes(blockId || "")));
+        if (blockIds.size === 3) {
+          const { data: achievement, error: achievementError } = await supabase
+            .from("achievements").select("id").eq("title", "Юный инспектор").maybeSingle();
+          if (achievementError) console.error("Could not load safety achievement:", achievementError);
+          else if (achievement?.id) {
+            const { error: grantError } = await supabase.from("user_achievements")
+              .upsert({ user_id: user.id, achievement_id: achievement.id }, { onConflict: "user_id,achievement_id", ignoreDuplicates: true });
+            if (grantError) console.error("Could not grant safety achievement:", grantError);
+            else setSchoolCompleted(true);
+          }
+        }
+      }
+    }
   };
 
   const backToLessons = () => {
@@ -134,7 +159,9 @@ export default function SafetyPage() {
             <h1 className="mt-4 text-2xl font-black">{t("Отличная работа!", "Great job!")}</h1>
             <p className="mt-2 text-muted-foreground">{t("Ты прошёл блок", "You completed")} «{t(lesson.title, lesson.id === "traffic" ? "Safe city and road rules" : lesson.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}».</p>
             <p className="mt-4 text-3xl font-black text-emerald-600">{score} / {lesson.questions.length}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{t("Запомни: если сомневаешься — остановись и позови взрослого.", "Remember: if you are unsure, stop and ask a trusted grown-up.")}</p>\n            {schoolCompleted && <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"><p className="font-black">🚦 {t("Ты стал Юным инспектором!", "You are a Young Safety Inspector!")}</p><p className="mt-1 text-sm">{t("Все три блока пройдены. Эксклюзивный светофор ждёт тебя в разделе «Награды» в Домике.", "All three sections completed. Your exclusive traffic light is waiting in Rewards in your Home.")}</p><Button className="mt-3" onClick={() => navigate("/home")}>{t("Открыть Домик", "Open Home")}</Button></div>}
+            <p className="mt-2 text-sm text-muted-foreground">{t("Запомни: если сомневаешься — остановись и позови взрослого.", "Remember: if you are unsure, stop and ask a trusted grown-up.")}</p>
+            {schoolCompleted && <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"><p className="font-black">🚦 {t("Ты стал Юным инспектором!", "You are a Young Safety Inspector!")}</p><p className="mt-1 text-sm">{t("Все три блока пройдены. Эксклюзивный светофор ждёт тебя в разделе «Награды» в Домике.", "All three sections completed. Your exclusive traffic light is waiting in Rewards in your Home.")}</p><Button className="mt-3" onClick={() => navigate("/home")}>{t("Открыть Домик", "Open Home")}</Button></div>}
+            {schoolCompleted && <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"><p className="font-black">🚦 {t("Ты стал Юным инспектором!", "You are a Young Safety Inspector!")}</p><p className="mt-1 text-sm">{t("Все три блока пройдены. Эксклюзивный светофор ждёт тебя в разделе «Награды» в Домике.", "All three sections completed. Your exclusive traffic light is waiting in Rewards in your Home.")}</p><Button className="mt-3" onClick={() => navigate("/home")}>{t("Открыть Домик", "Open Home")}</Button></div>}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button onClick={() => startLesson(lesson.id)} className="gap-2"><RotateCcw className="h-4 w-4" />{t("Повторить", "Try again")}</Button>
               <Button variant="outline" onClick={backToLessons}>{t("Все блоки", "All lessons")}</Button>

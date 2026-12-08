@@ -126,6 +126,26 @@ export default function SafetyPage() {
               <span className="text-sm font-semibold text-muted-foreground">{questionIndex + 1} / {lesson.questions.length}</span>
             </div>
             <Progress value={(questionIndex / lesson.questions.length) * 100} className="mt-4 h-2" />
+            {lesson.id === "emergency" && (
+              <div className="mt-4 rounded-2xl border border-rose-100 bg-rose-50 p-4">
+                <p className="mb-3 text-center text-sm font-bold text-rose-900">{t("Запомни номера экстренной помощи", "Emergency help numbers")}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { number: "101", label: t("Пожарные", "Fire service"), icon: "🚒" },
+                    { number: "102", label: t("Полиция", "Police"), icon: "🚓" },
+                    { number: "103", label: t("Скорая", "Ambulance"), icon: "🚑" },
+                  ].map((service) => (
+                    <button key={service.number} type="button" onClick={() => { void speak(`${service.number}. ${service.label}`, language === "en" ? "en-US" : "ru-RU"); void logActivity("click", { section: "safety", element: "emergency_number", number: service.number }); }} className="rounded-xl bg-white p-3 text-center shadow-sm transition-transform active:scale-95">
+                      <span className="block text-2xl">{service.icon}</span>
+                      <span className="block text-2xl font-black text-rose-700">{service.number}</span>
+                      <span className="block text-xs font-semibold">{service.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-center text-xs text-rose-800">{t("Звони только при настоящей опасности. Ребёнку нужно сразу обратиться к взрослому.", "Call only in a real emergency. A child should immediately get help from an adult.")}</p>
+              </div>
+            )}
+
             <div className="my-7 rounded-2xl bg-muted/50 p-5">
               <p className="text-center text-xl font-bold leading-relaxed">{t(question.prompt, question.prompt)}</p>
               <Button variant="ghost" size="sm" className="mx-auto mt-3 flex gap-2" onClick={() => void speak(question.prompt, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" />{t("Послушать", "Listen")}</Button>

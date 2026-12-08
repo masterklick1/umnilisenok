@@ -8,6 +8,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useActivityTracker } from "@/hooks/useActivityTracker";
 import { speak, stopSpeech } from "@/lib/sound";
 import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 const safetyEnglish: Record<string, { prompt: string; options: [string, string]; explanation: string }> = {
   "traffic-light": { prompt: "The light is red. What should the fox do?", options: ["Stop and wait", "Run across quickly"], explanation: "Always stop at a red light. Cross only with a trusted adult." },
@@ -28,6 +30,8 @@ export default function SafetyPage() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
+  const { user, isDemo } = useAuth();
+  const [schoolCompleted, setSchoolCompleted] = useState(false);
   const [lessonId, setLessonId] = useState<SafetyLesson["id"] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -130,7 +134,7 @@ export default function SafetyPage() {
             <h1 className="mt-4 text-2xl font-black">{t("Отличная работа!", "Great job!")}</h1>
             <p className="mt-2 text-muted-foreground">{t("Ты прошёл блок", "You completed")} «{t(lesson.title, lesson.id === "traffic" ? "Safe city and road rules" : lesson.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}».</p>
             <p className="mt-4 text-3xl font-black text-emerald-600">{score} / {lesson.questions.length}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{t("Запомни: если сомневаешься — остановись и позови взрослого.", "Remember: if you are unsure, stop and ask a trusted grown-up.")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("Запомни: если сомневаешься — остановись и позови взрослого.", "Remember: if you are unsure, stop and ask a trusted grown-up.")}</p>\n            {schoolCompleted && <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"><p className="font-black">🚦 {t("Ты стал Юным инспектором!", "You are a Young Safety Inspector!")}</p><p className="mt-1 text-sm">{t("Все три блока пройдены. Эксклюзивный светофор ждёт тебя в разделе «Награды» в Домике.", "All three sections completed. Your exclusive traffic light is waiting in Rewards in your Home.")}</p><Button className="mt-3" onClick={() => navigate("/home")}>{t("Открыть Домик", "Open Home")}</Button></div>}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button onClick={() => startLesson(lesson.id)} className="gap-2"><RotateCcw className="h-4 w-4" />{t("Повторить", "Try again")}</Button>
               <Button variant="outline" onClick={backToLessons}>{t("Все блоки", "All lessons")}</Button>

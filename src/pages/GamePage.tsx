@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,6 +36,7 @@ export default function GamePage() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [opponentName, setOpponentName] = useState<string>("");
+  const movePending = useRef(false);
 
   const fetchSession = useCallback(async () => {
     if (!id) return;
@@ -99,17 +100,20 @@ export default function GamePage() {
   }, [id, fetchSession]);
 
   const updateGame = async (newState: Record<string, unknown>, winnerId?: string, draw?: boolean) => {
-    if (!session || !user) return;
+    if (!session || !user || movePending.current) return;
+    if (session.status !== "active" || session.current_turn !== user.id) return;
 
-    const nextTurn = session.current_turn === session.parent_id 
-      ? session.child_id 
+    movePending.current = true;
+    const expectedTurn = session.current_turn;
+    const nextTurn = expectedTurn === session.parent_id
+      ? session.child_id
       : session.parent_id;
 
     const updates: { game_state: Json; current_turn: string; status?: string; winner_id?: string } = {
       game_state: newState as Json,
       current_turn: nextTurn,
     };
-    
+
     if (winnerId) {
       updates.status = "finished";
       updates.winner_id = winnerId;
@@ -117,10 +121,36 @@ export default function GamePage() {
       updates.status = "finished";
     }
 
-    await supabase
-      .from("game_sessions")
-      .update(updates)
-      .eq("id", session.id);
+    try {
+      // Compare-and-swap: only the player whose turn is still current may commit this move.
+      const { data, error } = await supabase
+        .from("game_sessions")
+        .update(updates)
+        .eq("id", session.id)
+        .eq("current_turn", expectedTurn)
+        .eq("status", "active")
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) {
+        toast({
+          title: t("Ход уже изменился", "The turn has changed"),
+          description: t("Обновляем партию. Попробуйте после обновления.", "The game is being refreshed. Try again after it updates."),
+        });
+        await fetchSession();
+      }
+    } catch (error) {
+      console.error("Error updating game:", error);
+      toast({
+        title: t("Не удалось сохранить ход", "Could not save the move"),
+        description: t("Проверьте соединение и попробуйте ещё раз.", "Check your connection and try again."),
+        variant: "destructive",
+      });
+      await fetchSession();
+    } finally {
+      movePending.current = false;
+    }
   };
 
   const endGame = async () => {

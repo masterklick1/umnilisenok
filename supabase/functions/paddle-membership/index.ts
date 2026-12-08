@@ -33,6 +33,11 @@ Deno.serve(async request => {
         userIds.push(...links.map(link => link.parent_id));
       }
       for (const id of userIds) {
+        // Separate internal test entitlement; never represented as a payment.
+        const { data: testGrant, error: testGrantError } = await database.from('test_access_grants')
+          .select('user_id').eq('user_id', id).maybeSingle();
+        if (testGrantError) throw testGrantError;
+        if (testGrant) return reply({ paid: true });
         if (await manualLifetimeAccess(database, id)) return reply({ paid: true });
         const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
           .select('status,access_until').eq('user_id', id);

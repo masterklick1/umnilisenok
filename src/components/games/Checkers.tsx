@@ -67,7 +67,39 @@ export const Checkers = ({
         }
       }
 
-      return moves;
+      // In checkers, a capture is compulsory: if any piece can jump,
+      // ordinary diagonal moves must not be offered for any piece.
+      let captureAvailable = false;
+      for (let boardRow = 0; boardRow < 8 && !captureAvailable; boardRow++) {
+        for (let boardCol = 0; boardCol < 8 && !captureAvailable; boardCol++) {
+          const candidate = board[boardRow][boardCol];
+          if (!candidate || candidate.color !== myColor) continue;
+
+          const candidateDirections = candidate.isKing
+            ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+            : myColor === "red"
+            ? [[1, -1], [1, 1]]
+            : [[-1, -1], [-1, 1]];
+
+          captureAvailable = candidateDirections.some(([dr, dc]) => {
+            const middleRow = boardRow + dr;
+            const middleCol = boardCol + dc;
+            const landingRow = boardRow + dr * 2;
+            const landingCol = boardCol + dc * 2;
+            return (
+              landingRow >= 0 && landingRow < 8 &&
+              landingCol >= 0 && landingCol < 8 &&
+              !!board[middleRow]?.[middleCol] &&
+              board[middleRow][middleCol]?.color !== myColor &&
+              !board[landingRow][landingCol]
+            );
+          });
+        }
+      }
+
+      return captureAvailable
+        ? moves.filter(([targetRow, targetCol]) => Math.abs(targetRow - row) === 2)
+        : moves;
     },
     [myColor]
   );

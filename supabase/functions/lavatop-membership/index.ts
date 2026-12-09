@@ -76,23 +76,34 @@ Deno.serve(async request => {
     if (lifetimeError) throw lifetimeError;
     if (lifetime?.length) return reply({ error: 'already_has_full_access' }, 409);
 
-    const { data: paddleCustomer, error: customerError } = await database.from('paddle_customers')
-      .select('customer_id').eq('environment', 'live').eq('user_id', user.id).maybeSingle();
-    if (customerError) throw customerError;
-    if (paddleCustomer) {
-      const { data: purchases, error: purchaseError } = await database.from('paddle_purchases')
-        .select('transaction_id').eq('environment', 'live').eq('customer_id', paddleCustomer.customer_id)
-        .eq('price_id', env('PADDLE_FULL_ACCESS_PRICE_ID')).not('completed_at', 'is', null).limit(1);
-      if (purchaseError) throw purchaseError;
-      if (purchases?.length) return reply({ error: 'already_has_full_access' }, 409);
-      const { data: paddleSubs, error: paddleSubError } = await database.from('paddle_subscriptions')
-        .select('status,access_until').eq('environment', 'live').eq('customer_id', paddleCustomer.customer_id)
-        .in('status', ['active','trialing','past_due','paused']);
-      if (paddleSubError) throw paddleSubError;
-      if (paddleSubs?.some(s => ['active','trialing'].includes(s.status) &&
-        s.access_until && Date.parse(s.access_until) > Date.now())) {
-        return reply({ error: 'already_has_active_subscription' }, 409);
+    // Check Paddle entitlements when its billing tables are reachable, but never
+    // make Lava checkout depend on Paddle's availability or configuration.
+    try {
+      const { data: paddleCustomer, error: customerError } = await database.from('paddle_customers')
+        .select('customer_id').eq('environment', 'live').eq('user_id', user.id).maybeSingle();
+      if (customerError) throw customerError;
+      if (paddleCustomer) {
+        const fullAccessPriceId = Deno.env.get('PADDLE_FULL_ACCESS_PRICE_ID')?.trim();
+        if (fullAccessPriceId) {
+          const { data: purchases, error: purchaseError } = await database.from('paddle_purchases')
+            .select('transaction_id').eq('environment', 'live').eq('customer_id', paddleCustomer.customer_id)
+            .eq('price_id', fullAccessPriceId).not('completed_at', 'is', null).limit(1);
+          if (purchaseError) throw purchaseError;
+          if (purchases?.length) return reply({ error: 'already_has_full_access' }, 409);
+        }
+        const { data: paddleSubs, error: paddleSubError } = await database.from('paddle_subscriptions')
+          .select('status,access_until').eq('environment', 'live').eq('customer_id', paddleCustomer.customer_id)
+          .in('status', ['active','trialing','past_due','paused']);
+        if (paddleSubError) throw paddleSubError;
+        if (paddleSubs?.some(s => ['active','trialing'].includes(s.status) &&
+          s.access_until && Date.parse(s.access_until) > Date.now())) {
+          return reply({ error: 'already_has_active_subscription' }, 409);
+        }
       }
+    } catch (error) {
+      console.warn('Lava checkout: Paddle cross-check unavailable; continuing Lava independently', {
+        error: error instanceof Error ? error.name : 'unknown',
+      });
     }
 
     const { data: lavaSubs, error: lavaSubError } = await database.from('lavatop_subscriptions')

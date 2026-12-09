@@ -130,8 +130,8 @@ export const useUserProgress = () => {
             // Upsert для исключения ошибок уникальности
             const { data: reward, error: claimError } = await supabase.rpc("claim_achievement_reward", { _achievement_id: a.id });
             if (claimError) throw claimError;
-            if (Number(reward) >= 0 && reward !== null) {
-              if (Number(reward) > 0 || a.reward_stars === 0) {
+            if (reward !== null) {
+              if (Number(reward) >= 0) {
                 totalReward += Number(reward);
                 toast({ title: `${a.icon} Новое достижение!`, description: `${a.title} — +${reward} ⭐` });
               }

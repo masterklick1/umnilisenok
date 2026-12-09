@@ -1606,6 +1606,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adopt_virtual_pet: {
+        Args: { p_pet_id: string; p_pet_name: string }
+        Returns: boolean
+      }
+      buy_virtual_home_item: { Args: { p_item_id: string }; Returns: boolean }
       claim_membership_checkout: {
         Args: { p_price_id: string; p_product_id: string; p_user_id: string }
         Returns: Json
@@ -1624,10 +1629,15 @@ export type Database = {
         }[]
       }
       clear_parent_pin: { Args: Record<PropertyKey, never>; Returns: undefined }
+      consume_game_ticket: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       create_child_access_requests: {
         Args: { p_actor: string; p_child: string; p_section: string }
         Returns: Json
       }
+      feed_virtual_pet: { Args: { p_user_pet_id: string }; Returns: boolean }
       garden_harvest: { Args: { _slot: number }; Returns: number }
       garden_plant: { Args: { _seed: string; _slot: number }; Returns: boolean }
       garden_seed_info: {

@@ -155,11 +155,12 @@ CREATE OR REPLACE FUNCTION public.safety_young_inspector_eligible(p_user_id uuid
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, private, auth
-AS $1 IS NOT NULL
+AS $$
+  SELECT auth.uid() IS NOT NULL
      AND auth.uid() = p_user_id
      AND (SELECT count(*) FROM private.safety_first_try_credits WHERE user_id = p_user_id) = 12
      AND (SELECT count(*) FROM private.safety_questions WHERE is_active) = 12;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.safety_young_inspector_eligible(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.safety_young_inspector_eligible(uuid) TO authenticated;
 

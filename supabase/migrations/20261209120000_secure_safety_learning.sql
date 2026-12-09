@@ -33,10 +33,12 @@ CREATE TABLE IF NOT EXISTS private.safety_question_attempts (
   session_id uuid NOT NULL REFERENCES private.safety_question_sessions(id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   option_index smallint NOT NULL CHECK (option_index IN (0, 1)),
+  request_id uuid NOT NULL,
   is_correct boolean NOT NULL,
   attempt_number integer NOT NULL CHECK (attempt_number BETWEEN 1 AND 3),
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE(session_id, attempt_number)
+  UNIQUE(session_id, attempt_number),
+  UNIQUE(session_id, request_id)
 );
 
 CREATE TABLE IF NOT EXISTS private.safety_first_try_credits (
@@ -94,25 +96,37 @@ BEGIN
    'attempts',v_s.attempts,'max_attempts',3,'status',v_s.status);
 END; $$;
 
-CREATE OR REPLACE FUNCTION public.submit_safety_answer(p_session_id uuid, p_option_index integer)
+DROP FUNCTION IF EXISTS public.submit_safety_answer(uuid, integer);
+CREATE OR REPLACE FUNCTION public.submit_safety_answer(p_session_id uuid, p_option_index integer, p_request_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, private, auth
 AS $$
 DECLARE v_user uuid := auth.uid(); v_s private.safety_question_sessions%ROWTYPE;
  v_q private.safety_questions%ROWTYPE; v_attempt integer; v_correct boolean; v_credit boolean := false; v_rows integer := 0;
+ v_existing private.safety_question_attempts%ROWTYPE;
 BEGIN
  IF v_user IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
  IF p_option_index NOT IN (0,1) THEN RAISE EXCEPTION 'Invalid option'; END IF;
  SELECT * INTO v_s FROM private.safety_question_sessions
  WHERE id=p_session_id AND user_id=v_user FOR UPDATE;
- IF NOT FOUND OR v_s.status <> 'active' THEN RAISE EXCEPTION 'Session is not active'; END IF;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Session not found'; END IF;
+ SELECT * INTO v_existing FROM private.safety_question_attempts
+ WHERE session_id=v_s.id AND request_id=p_request_id;
+ IF FOUND THEN
+   RETURN jsonb_build_object('correct',v_existing.is_correct,'attempts',v_existing.attempt_number,
+     'max_attempts',3,'remaining_attempts',3-v_existing.attempt_number,
+     'session_status',v_s.status,
+     'first_try_credit',EXISTS(SELECT 1 FROM private.safety_first_try_credits WHERE user_id=v_user AND question_id=v_s.question_id),
+     'explanation',(SELECT explanation_ru FROM private.safety_questions WHERE question_id=v_s.question_id));
+ END IF;
+ IF v_s.status <> 'active' THEN RAISE EXCEPTION 'Session is not active'; END IF;
  IF v_s.attempts >= 3 THEN RAISE EXCEPTION 'No attempts remaining'; END IF;
  SELECT * INTO v_q FROM private.safety_questions WHERE question_id=v_s.question_id AND is_active;
  v_attempt := v_s.attempts + 1;
  v_correct := (p_option_index = v_q.correct_index);
- INSERT INTO private.safety_question_attempts(session_id,user_id,option_index,is_correct,attempt_number)
- VALUES(v_s.id,v_user,p_option_index,v_correct,v_attempt);
+ INSERT INTO private.safety_question_attempts(session_id,user_id,option_index,request_id,is_correct,attempt_number)
+ VALUES(v_s.id,v_user,p_option_index,p_request_id,v_correct,v_attempt);
  UPDATE private.safety_question_sessions SET attempts=v_attempt,
    status=CASE WHEN v_correct AND v_attempt=1 THEN 'completed_first_try'
                WHEN v_correct THEN 'completed_with_errors'
@@ -196,10 +210,10 @@ BEGIN
 END; $$;
 
 REVOKE ALL ON FUNCTION public.start_safety_question(text,text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.submit_safety_answer(uuid,integer) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.submit_safety_answer(uuid,integer,uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.get_safety_progress() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.claim_young_inspector() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.start_safety_question(text,text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.submit_safety_answer(uuid,integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_safety_answer(uuid,integer,uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_safety_progress() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_young_inspector() TO authenticated;

@@ -59,7 +59,7 @@ export default function MembershipPage() {
   }
 
   async function subscribe() {
-    if (!consent || busy || !user || isDemo || status.data?.paid !== false || lavaStatus.data?.paid || active) return;
+    if (!consent || busy || !user || isDemo || active) return;
     setBusy(true); setError('');
     try {
       if (paymentProvider === 'lavatop') {
@@ -138,10 +138,10 @@ export default function MembershipPage() {
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} className="mt-1" />
           <span>{t('Я согласен с выбранной ценой и автопродлением. Я прочитал ', 'I agree to the selected price and automatic renewal. I have read the ')}<a href="/terms.html" className="underline">{t('условия', 'terms')}</a>{t(' и ', ' and ')}<a href="/refunds.html" className="underline">{t('правила возврата и отмены', 'refund and cancellation policy')}</a>.</span></label>
         {!user || isDemo ? <Button asChild><a href="/auth?mode=login&next=checkout">{t('Войти как родитель', 'Sign in as a parent')}</a></Button>
-          : <Button onClick={subscribe} disabled={loading || busy || !consent || !priceReady || status.data?.paid !== false || Boolean(lavaStatus.data?.paid)}>{busy ? t('Открываем…', 'Opening…') : paymentProvider === 'lavatop'
+          : <Button onClick={subscribe} disabled={loading || busy || !consent || !priceReady || Boolean(active)}>{busy ? t('Открываем…', 'Opening…') : paymentProvider === 'lavatop'
               ? t('Оплатить через Lava.top', 'Pay with Lava.top')
               : plan === 'month' ? t('Начать 3 дня бесплатно', 'Start 3 days free') : t('Оформить годовой доступ', 'Get annual access')}</Button>}
-        {(status.isError || lavaStatus.isError || (paymentProvider === 'paddle' && (config.isError || preview.isError))) && <p role="alert">{t('Подписка пока недоступна. Попробуйте позже или напишите в поддержку.', 'Subscriptions are currently unavailable. Try later or contact support.')}</p>}
+        {(paymentProvider === 'paddle' ? (status.isError || config.isError || preview.isError) : lavaStatus.isError) && <p role="alert">{t('Подписка пока недоступна. Попробуйте позже или напишите в поддержку.', 'Subscriptions are currently unavailable. Try later or contact support.')}</p>}
         {!!status.data?.customerId && <Button variant="outline" onClick={manage} disabled={busy}>{t('История и управление подпиской', 'Billing history and subscription management')}</Button>}
       </>}
     <aside className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-muted-foreground" role="note">

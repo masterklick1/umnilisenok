@@ -56,13 +56,32 @@ export async function manualLifetimeAccess(database: ReturnType<typeof billingDa
 export async function parentHasFullAccess(userId: string) {
   const database = billingDatabase();
   if (await manualLifetimeAccess(database, userId)) return true;
-  const { data: lava, error: lavaError } = await database.from('lavatop_subscriptions')
-    .select('status,access_until').eq('user_id', userId);
-  if (lavaError) throw lavaError;
-  if (lava?.some(row => lavaGrantsAccess(row))) return true;
-  const { data: owner, error } = await database.from('paddle_customers').select('customer_id')
-    .eq('environment', 'live').eq('user_id', userId).maybeSingle();
-  if (error) throw error;
-  return owner ? await hasFullAccess(database, paddleConfig(), owner.customer_id) ||
-    (await membershipStatus(database, owner.customer_id)).paid : false;
+
+  let providerCheckFailed = false;
+  try {
+    const { data: lava, error } = await database.from('lavatop_subscriptions')
+      .select('status,access_until').eq('user_id', userId);
+    if (error) throw error;
+    if (lava?.some(row => lavaGrantsAccess(row))) return true;
+  } catch (error) {
+    providerCheckFailed = true;
+    console.warn('Lava entitlement lookup failed', { error: error instanceof Error ? error.name : 'unknown' });
+  }
+
+  try {
+    const { data: owner, error } = await database.from('paddle_customers').select('customer_id')
+      .eq('environment', 'live').eq('user_id', userId).maybeSingle();
+    if (error) throw error;
+    if (owner && ((await hasFullAccess(database, paddleConfig(), owner.customer_id)) ||
+      (await membershipStatus(database, owner.customer_id)).paid)) return true;
+  } catch (error) {
+    providerCheckFailed = true;
+    console.warn('Paddle entitlement lookup failed', { error: error instanceof Error ? error.name : 'unknown' });
+  }
+
+  // Do not deny a valid subscription because one provider's database read failed.
+  // If no provider can confirm access and at least one source failed, surface a
+  // temporary error instead of reporting a definitive unpaid state.
+  if (providerCheckFailed) throw new Error('membership_provider_check_unavailable');
+  return false;
 }

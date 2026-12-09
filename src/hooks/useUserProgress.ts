@@ -261,5 +261,11 @@ export const useUserProgress = () => {
     fetchProgress();
   }, [fetchProgress]);
 
+  useEffect(() => {
+    const refresh = () => { void fetchProgress(); };
+    window.addEventListener("user-progress-updated", refresh);
+    return () => window.removeEventListener("user-progress-updated", refresh);
+  }, [fetchProgress]);
+
   return { progress, loading, addStars, addGameTickets, refetch: fetchProgress };
 };

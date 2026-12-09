@@ -112,8 +112,8 @@ Deno.serve(async request => {
   } catch (error) {
     const errorName = error instanceof Error ? error.name : typeof error;
     const rawMessage = error instanceof Error ? error.message : String(error);
-    const safeMessage = rawMessage.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '[redacted-email]')
-      .replace(/Bearer\\s+\\S+/gi, 'Bearer [redacted]').slice(0, 200);
+    const safeMessage = rawMessage.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')
+      .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]').slice(0, 200);
     console.error('Paddle membership request failed', { action: new URL(request.url).searchParams.get('action'), errorName, message: safeMessage });
     return reply({ error: 'membership_unavailable' }, 503);
   }

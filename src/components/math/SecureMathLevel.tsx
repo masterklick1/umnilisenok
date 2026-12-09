@@ -54,7 +54,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   const next = () => { if(type) void begin(type); };
   const field = (key:string, fallback="") => String(p[key] ?? fallback);
   const arr = (key:string): unknown[] => Array.isArray(p[key]) ? p[key] as unknown[] : [];
-  const options = arr("options").length ? arr("options") : arr("choices");
+  const options = arr("options").length ? arr("options") : arr("choices").length ? arr("choices") : arr("answer_options").length ? arr("answer_options") : type==="charts" ? arr("labels") : [];
   const optionButton = (v:unknown, i:number) => {
     const value = String(v);
     const label = (type==="shapes" || type==="3dshapes") ? (SHAPE[value] ?? value)

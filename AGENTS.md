@@ -43,3 +43,6 @@ local backend/database to start — running the Vite dev server is enough to exe
 - Use one `LAVA_TOP_OFFER_ID` with the official invoice `periodicity` field; validate provider catalog prices before checkout to prevent charging a mismatched offer.
 - Persist Lava.top webhook deduplication and subscription updates in one service-only transaction; use provider-confirmed completion and the earliest expiry/termination deadline so retries and termination cannot extend access.
 - Include Lava.top entitlement in shared server-side Premium checks without changing Paddle billing behavior, so both payment methods unlock the same features.
+
+### Pending learning reward RPCs
+- Keep pending learning-reward RPC contracts local to `useUserProgress`; never add undeployed functions to generated database types, because those types must reflect the live schema.

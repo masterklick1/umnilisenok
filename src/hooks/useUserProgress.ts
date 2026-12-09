@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { demoProgress, isDemoUser } from "@/lib/demo-session";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 export interface UserProgress {
   id?: string;
@@ -14,6 +16,27 @@ export interface UserProgress {
   game_tickets: number;
   last_activity_date: string | null;
 }
+
+// Pending migration contracts; this does not imply these RPCs are deployed.
+type LearningRewardsDatabase = Omit<Database, "public"> & {
+  public: Omit<Database["public"], "Functions"> & {
+    Functions: Database["public"]["Functions"] & {
+      apply_learning_reward: {
+        Args: { _amount: number; _tickets?: number };
+        Returns: UserProgress;
+      };
+      add_game_tickets: {
+        Args: { _amount?: number };
+        Returns: UserProgress;
+      };
+      claim_achievement_reward: {
+        Args: { _achievement_id: string };
+        Returns: number;
+      };
+    };
+  };
+};
+const learningRewardsClient = supabase as unknown as SupabaseClient<LearningRewardsDatabase>;
 
 type AchievementCategory = "math" | "alphabet" | "reading" | "world" | "creativity" | "streak";
 
@@ -128,7 +151,7 @@ export const useUserProgress = () => {
               : counts?.[a.category] ?? 0;
           if (value >= a.requirement_value) {
             // Upsert для исключения ошибок уникальности
-            const { data: reward, error: claimError } = await supabase.rpc("claim_achievement_reward", { _achievement_id: a.id });
+            const { data: reward, error: claimError } = await learningRewardsClient.rpc("claim_achievement_reward", { _achievement_id: a.id });
             if (claimError) throw claimError;
             if (reward !== null) {
               if (Number(reward) >= 0) {
@@ -182,7 +205,7 @@ export const useUserProgress = () => {
       }
 
       try {
-        const { data, error } = await supabase.rpc("apply_learning_reward", { _amount: amount, _tickets: ticketsToAdd });
+        const { data, error } = await learningRewardsClient.rpc("apply_learning_reward", { _amount: amount, _tickets: ticketsToAdd });
         if (error) throw error;
         const updated = data as UserProgress;
         setProgress(updated);
@@ -218,7 +241,7 @@ export const useUserProgress = () => {
       }
 
       try {
-        const { data, error } = await supabase.rpc("add_game_tickets", { _amount: amount });
+        const { data, error } = await learningRewardsClient.rpc("add_game_tickets", { _amount: amount });
         if (error) throw error;
         setProgress(data as UserProgress);
         toast({ title: `Начислено билетов: +${amount} 🎟️` });

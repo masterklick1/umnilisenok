@@ -222,8 +222,8 @@ export default function SafetyPage() {
             <div className="grid gap-3">
               {question.options.map((option, index) => {
                 const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
-                const isAnswerCorrect = isCorrect === true && isSelected;
                 const isSelected = selected === index;
+                const isAnswerCorrect = isCorrect === true && isSelected;
                 return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isAnswerCorrect ? "default" : "destructive") : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null || sessionLoading || !sessionId} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isAnswerCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
               })}
             </div>

@@ -9,8 +9,6 @@ import { useActivityTracker } from "@/hooks/useActivityTracker";
 import { speak, stopSpeech } from "@/lib/sound";
 import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { getActivityChildId } from "@/lib/activity-log";
 import { SafetyOptionArt, SafetyScene } from "@/components/safety/SafetyScene";
 
 const safetyEnglish: Record<string, { prompt: string; options: [string, string]; explanation: string }> = {
@@ -32,11 +30,14 @@ export default function SafetyPage() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
-  const { user, isDemo } = useAuth();
   const [schoolCompleted, setSchoolCompleted] = useState(false);
   const [lessonId, setLessonId] = useState<SafetyLesson["id"] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [attempts, setAttempts] = useState(0);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
   const lesson = useMemo(() => safetyLessons.find((item) => item.id === lessonId) ?? null, [lessonId]);
@@ -56,70 +57,83 @@ export default function SafetyPage() {
     setLessonId(id);
     setQuestionIndex(0);
     setSelected(null);
+    setIsCorrect(null);
+    setAttempts(0);
+    setSessionId(null);
     setScore(0);
     setFinished(false);
+    void openQuestionSession(id, 0);
+  };
+
+  const openQuestionSession = async (blockId: SafetyLesson["id"], index: number) => {
+    const item = safetyLessons.find((entry) => entry.id === blockId);
+    const target = item?.questions[index];
+    if (!target) return;
+    setSessionLoading(true);
+    setSessionId(null);
+    try {
+      const { data, error } = await (supabase as any).rpc("start_safety_question", {
+        p_block_id: blockId, p_question_id: target.id,
+      });
+      if (error) throw error;
+      setSessionId(data.session_id);
+      setAttempts(Number(data.attempts ?? 0));
+    } catch (error) {
+      console.error("Could not start verified safety session:", error);
+      setSessionId(null);
+    } finally { setSessionLoading(false); }
   };
 
   const answer = async (index: number) => {
-    if (!lesson || !question || selected !== null) return;
-    setSelected(index);
-    const correct = index === question.correctIndex;
-    if (correct) setScore((value) => value + 1);
-    await logActivity(correct ? "answer_correct" : "answer_wrong", {
-      section: "safety",
-      topic: lesson.id,
-      question_id: question.id,
-      correct,
-    });
+    if (!lesson || !question || selected !== null || !sessionId || sessionLoading) return;
+    setSessionLoading(true);
+    try {
+      const { data, error } = await (supabase as any).rpc("submit_safety_answer", {
+        p_session_id: sessionId, p_option_index: index,
+      });
+      if (error) throw error;
+      setSelected(index);
+      setIsCorrect(Boolean(data.correct));
+      setAttempts(Number(data.attempts ?? attempts + 1));
+      if (data.correct) setScore((value) => value + 1);
+    } catch (error) {
+      console.error("Could not verify safety answer:", error);
+    } finally { setSessionLoading(false); }
   };
 
   const next = async () => {
     if (!lesson || selected === null) return;
     if (questionIndex < lesson.questions.length - 1) {
-      setQuestionIndex((value) => value + 1);
+      const nextIndex = questionIndex + 1;
+      setQuestionIndex(nextIndex);
       setSelected(null);
+      setIsCorrect(null);
+      setAttempts(0);
+      await openQuestionSession(lesson.id, nextIndex);
       return;
     }
-    const finalScore = score + (selected === question?.correctIndex ? 1 : 0);
     setFinished(true);
-    await logActivity("lesson_completed", {
-      section: "safety",
-      topic: lesson.id,
-      correct_count: finalScore,
-      total_count: lesson.questions.length,
-    });
-    await logActivity("safety_block_completed", { section: "safety", block_id: lesson.id });
-
-    const activityChildId = getActivityChildId(user?.id);
-    if (user?.id && activityChildId && !isDemo) {
-      const { data: completedBlocks, error: activityError } = await supabase
-        .from("child_activity")
-        .select("details")
-        .eq("child_id", activityChildId)
-        .eq("activity_type", "safety_block_completed");
-      if (activityError) {
-        console.error("Could not verify safety school completion:", activityError);
-      } else {
-        const blockIds = new Set((completedBlocks || []).map((row) => (row.details as { block_id?: string } | null)?.block_id).filter((blockId): blockId is string => ["traffic", "home", "emergency"].includes(blockId || "")));
-        if (blockIds.size === 3) {
-          const { data: achievement, error: achievementError } = await supabase
-            .from("achievements").select("id").eq("title", "Юный инспектор").maybeSingle();
-          if (achievementError) console.error("Could not load safety achievement:", achievementError);
-          else if (achievement?.id) {
-            const { error: grantError } = await supabase.from("user_achievements")
-              .upsert({ user_id: user.id, achievement_id: achievement.id }, { onConflict: "user_id,achievement_id", ignoreDuplicates: true });
-            if (grantError) console.error("Could not grant safety achievement:", grantError);
-            else setSchoolCompleted(true);
-          }
-        }
-      }
+    const { data: progress, error: progressError } = await (supabase as any).rpc("get_safety_progress");
+    if (progressError) {
+      console.error("Could not load verified safety progress:", progressError);
+      return;
     }
+    if (Number(progress?.credited_count ?? 0) === 12) {
+      const { data: claim, error: claimError } = await (supabase as any).rpc("claim_young_inspector");
+      if (claimError) console.error("Could not claim Young Inspector achievement:", claimError);
+      else if (claim?.unlocked) setSchoolCompleted(true);
+    }
+    await logActivity("lesson_completed", {
+      section: "safety", topic: lesson.id,
+      correct_count: score + (isCorrect ? 1 : 0), total_count: lesson.questions.length,
+    });
   };
 
   const backToLessons = () => {
     void stopSpeech();
     setLessonId(null);
     setFinished(false);
+    setSessionId(null);
   };
 
   return (
@@ -176,6 +190,8 @@ export default function SafetyPage() {
               <span className="text-sm font-semibold text-muted-foreground">{questionIndex + 1} / {lesson.questions.length}</span>
             </div>
             <Progress value={(questionIndex / lesson.questions.length) * 100} className="mt-4 h-2" />
+            {sessionLoading && <p className="mt-2 text-center text-sm text-muted-foreground">{t("Проверяем задание…", "Preparing question…")}</p>}
+            {!sessionLoading && !sessionId && <p className="mt-2 text-center text-sm text-destructive">{t("Не удалось подключиться к проверке. Вернись к списку и попробуй снова.", "Could not connect to verification. Return to the list and try again.")}</p>}
             {lesson.id === "emergency" && (
               <div className="mt-4 rounded-2xl border border-rose-100 bg-rose-50 p-4">
                 <p className="mb-3 text-center text-sm font-bold text-rose-900">{t("Запомни номера экстренной помощи", "Emergency help numbers")}</p>
@@ -206,16 +222,16 @@ export default function SafetyPage() {
             <div className="grid gap-3">
               {question.options.map((option, index) => {
                 const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
-                const isCorrect = index === question.correctIndex;
+                const isAnswerCorrect = isCorrect === true && isSelected;
                 const isSelected = selected === index;
-                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isCorrect ? "default" : "destructive") : isCorrect ? "secondary" : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
+                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isAnswerCorrect ? "default" : "destructive") : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null || sessionLoading || !sessionId} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isAnswerCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
               })}
             </div>
             {selected !== null && (
-              <div className={`mt-5 rounded-2xl p-4 ${selected === question.correctIndex ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
-                <p className="flex items-center gap-2 font-bold">{selected === question.correctIndex ? "✅ " + t("Верно!", "Correct!") : "💡 " + t("Давай запомним", "Let's remember")}</p>
+              <div className={`mt-5 rounded-2xl p-4 ${isCorrect ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
+                <p className="flex items-center gap-2 font-bold">{isCorrect ? "✅ " + t("Верно!", "Correct!") : "💡 " + t("Давай запомним", "Let's remember")}</p>
                 <p className="mt-1 text-sm">{language === "en" && englishQuestion ? englishQuestion.explanation : question.explanation}</p>
-                <Button className="mt-3 w-full" onClick={() => void next()}>{questionIndex === lesson.questions.length - 1 ? t("Завершить блок", "Finish section") : t("Дальше", "Next")}</Button>
+                {!isCorrect && attempts < 3 ? <Button className="mt-3 w-full" onClick={() => { setSelected(null); setIsCorrect(null); }}>{t("Попробовать ещё", "Try again")} ({3 - attempts})</Button> : <Button className="mt-3 w-full" onClick={() => void next()}>{questionIndex === lesson.questions.length - 1 ? t("Завершить блок", "Finish section") : t("Дальше", "Next")}</Button>}
               </div>
             )}
           </Card>

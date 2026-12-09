@@ -113,3 +113,53 @@ Only after every legitimate writer is migrated and verified:
 ## Known gaps requiring live schema confirmation
 
 The SQL output previously shared included function definitions, but not the complete table columns, achievement rows/requirement semantics, grants, or all policies. Do not write a production migration until those exact definitions are captured from the Lovable Cloud project.
+
+
+## Lovable read-only audit — 2026-12-09
+
+The user supplied a Lovable technical report. It states that no code, database, settings, migration, or publication changes were made during that audit.
+
+### Reported live database facts (not independently queried by this GitHub review)
+
+- `user_progress`: columns include `user_id`, `stars`, `level`, `experience`, `daily_streak`, `game_tickets`, activity dates; reported client policies allow own-row INSERT/UPDATE/SELECT.
+- `user_achievements`: unique pair `(user_id, achievement_id)`; reported client INSERT and SELECT policies allow a user to insert their own achievement row.
+- `achievements`: 13 rows; `requirement_type` is `count` or `streak`. “Юный инспектор” ID is `eeb315e1-c8c1-4eb9-973d-91201c8b5e6a`, category `safety`, count requirement 3, reward 0.
+- `child_activity` accepts client INSERT and therefore remains untrusted telemetry.
+- Reported existing home/pet/ticket operations use SECURITY DEFINER RPCs and should remain unchanged.
+- Report says no lesson-specific Edge Function currently exists; its listed existing RPCs include home/pet/ticket procedures.
+- Report says the only frontend direct write to `user_achievements` is the safety achievement upsert in `SafetyPage.tsx`, and no frontend direct write to `user_progress` remains.
+
+These are audit-reported facts and must be re-confirmed against the actual Lovable Cloud project before production SQL is approved.
+
+### Exact Safety curriculum confirmed from the branch source
+
+The branch source `src/lib/safetyCurriculum.ts` contains 3 blocks and 12 fixed questions, four per block:
+
+- `traffic`: `traffic-light`, `zebra`, `ball`, `reflector`.
+- `home`: `socket`, `hot-kettle`, `sharp`, `chemicals`.
+- `emergency`: `stranger`, `lost`, `fire`, `numbers`.
+
+Each question contains a Russian prompt, exactly two options, a `correctIndex` (0 or 1), and an explanation. English display text is currently held separately in `SafetyPage.tsx` in `safetyEnglish`.
+
+The current `SafetyPage.tsx` performs correctness checks locally using `index === question.correctIndex`, logs `answer_correct` / `answer_wrong` to `child_activity`, and at the end of a block logs `lesson_completed` and `safety_block_completed`. It then reads client-writable `child_activity` to infer completed blocks and directly upserts “Юный инспектор”. This is not a trustworthy completion or achievement path.
+
+### Required corrections before writing the SQL migration
+
+1. **Do not expose expected answers through session SELECT.** The proposed design that stores `expected_answer` in `lesson_sessions` while granting users SELECT on their own sessions leaks the answer key. Either keep all session rows private and expose safe status through RPC, or separate private answer/session secrets into a table with no client privileges. Prefer RPC-only session status for the pilot.
+2. **Do not award the achievement after one completed question per block.** Each of the three blocks has four questions. Server-side block completion must require all four distinct question IDs in that block to have verified successful outcomes (or an equally strict server-owned block-completion record). The final achievement requires all 12 question IDs across all three blocks. Repeated sessions for the same question must not inflate counts.
+3. **Clarify retry semantics.** The three-attempt counter belongs to an individual question attempt/session, not to the whole block. A wrong answer keeps the same question session active until the limit; after the limit, that question session fails. Product behavior for restarting a failed question must be explicit and server-limited so repeated restarts cannot bypass controls or inflate completion.
+4. **Persist each verified question outcome exactly once.** Use a unique key such as `(user_id, question_id)` for the canonical successful completion record, while retaining separate immutable attempt/session history. Concurrent submissions must lock the session row and cannot double-award or double-complete.
+5. **Keep question-bank history.** Retire questions with `is_active = false` or versioning. Do not cascade-delete question rows referenced by session history; use RESTRICT or nullable reference plus a retained question/version snapshot.
+6. **Do not close RLS writes in the pilot migration.** First replace the direct upsert in `SafetyPage.tsx` with `claim_verified_achievement`, ship/test that client change, and audit every other legitimate writer. Only then prepare a separate RLS-hardening migration.
+7. **Do not use client activity as evidence.** `child_activity` can remain for analytics, but verified safety progress must come only from server-owned session/answer records.
+8. **Do not apply the pending `20261209090000_atomic_learning_rewards.sql`.** Its reward RPCs accept client-selected reward amounts / achievement claims and are not a secure replacement.
+
+### Proposed safe pilot contract (design, not yet implemented)
+
+- `start_safety_question(p_block_id text, p_question_id text)`: validates the fixed server-owned question catalog, verifies the block/question relationship, creates or resumes an eligible question session, and returns only prompt/options/explanation/display metadata plus opaque session ID. It never returns the answer key.
+- `submit_safety_answer(p_session_id uuid, p_option_index integer)`: locks the caller-owned active session; increments attempts; compares against the private server answer; returns retry/remaining-attempt information; on success records one canonical verified question completion. No client-supplied reward amount or correctness flag.
+- `get_safety_progress()`: returns safe per-block progress counts and completion booleans without exposing answer data.
+- `claim_young_inspector()`: checks server-owned successful completions for all 12 unique question IDs (four in each of `traffic`, `home`, `emergency`), inserts the existing achievement ID idempotently, and returns whether it was newly/previously unlocked.
+- The safety pilot currently has no per-question star reward in its UI; do not introduce a new star/ticket reward without a separately confirmed product requirement.
+
+This contract deliberately narrows the first pilot to Safety School. It does not migrate Math, Alphabet, Reading, World, Intellect, or English.

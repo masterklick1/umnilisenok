@@ -75,7 +75,7 @@ export function useSecureMathSession() {
       if (rpcError) throw new Error(rpcError.message);
       const result = data as MathAnswerResult;
       if (!result || typeof result.correct !== "boolean") throw new Error("Сервер вернул некорректный результат");
-      setSession((current) => current ? {
+      if (result.correct && result.reward_awarded && typeof window !== "undefined") {\n        window.dispatchEvent(new Event("user-progress-updated"));\n      }\n      setSession((current) => current ? {
         ...current,
         attempts: result.attempts,
         status: result.session_status,

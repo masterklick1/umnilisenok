@@ -211,3 +211,25 @@ This confirms the achievement insertion target and account relationship. It does
 - All legitimate application writers and whether the current app version still calls the pending reward RPCs.
 
 Do not deploy or apply any migration based only on this schema inventory.
+
+
+## Live achievement and function query results — 2026-12-09
+
+The user supplied a separate live query result for the achievement row:
+
+- `id`: `eeb315e1-c8c1-4eb9-973d-91201c8b5e6a`
+- `title`: `Юный инспектор`
+- `category`: `safety`
+- `requirement_type`: `count`
+- `requirement_value`: `3`
+- `reward_stars`: `0`
+
+The achievement row is confirmed in the target database. Its existing count=3 requirement is not sufficient for the secure pilot: the server procedure must enforce all 12 distinct first-attempt question credits.
+
+The user's live function-definition query returned only:
+- `public.get_children_with_progress(p_parent_id uuid)`, SQL, STABLE, SECURITY DEFINER, search_path `public`. It joins `parent_child_links`, `profiles`, and `user_progress`, and filters `pcl.parent_id = p_parent_id AND auth.uid() = p_parent_id`.
+- No live functions matching the queried achievement/progress/safety/learning name patterns were returned besides this function.
+
+The user's earlier routine-privileges query returned EXECUTE for `public.get_children_with_progress` to `authenticated`, `postgres`, and `service_role`.
+
+No evidence from these queries shows a deployed safety-specific RPC or learning reward RPC. Do not assume the client can call any proposed safety RPC until the migration is applied and the RPC grants are installed. The pending unsafe reward migration remains explicitly excluded.

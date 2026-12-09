@@ -149,6 +149,32 @@ BEGIN
  );
 END; $$;
 
+-- Restrictive RLS guard: the existing permissive self-insert policy must not
+-- allow clients to award this specific achievement without all 12 verified credits.
+CREATE OR REPLACE FUNCTION public.safety_young_inspector_eligible(p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, private, auth
+AS $
+  SELECT auth.uid() IS NOT NULL
+     AND auth.uid() = p_user_id
+     AND (SELECT count(*) FROM private.safety_first_try_credits WHERE user_id = p_user_id) = 12
+     AND (SELECT count(*) FROM private.safety_questions WHERE is_active) = 12;
+$;
+REVOKE ALL ON FUNCTION public.safety_young_inspector_eligible(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.safety_young_inspector_eligible(uuid) TO authenticated;
+
+DROP POLICY IF EXISTS "Verified Young Inspector only" ON public.user_achievements;
+CREATE POLICY "Verified Young Inspector only"
+ON public.user_achievements
+AS RESTRICTIVE
+FOR INSERT
+TO authenticated
+WITH CHECK (
+  achievement_id <> 'eeb315e1-c8c1-4eb9-973d-91201c8b5e6a'::uuid
+  OR public.safety_young_inspector_eligible(user_id)
+);
+
 CREATE OR REPLACE FUNCTION public.claim_young_inspector()
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER

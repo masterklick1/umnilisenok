@@ -163,3 +163,21 @@ The current `SafetyPage.tsx` performs correctness checks locally using `index ==
 - The safety pilot currently has no per-question star reward in its UI; do not introduce a new star/ticket reward without a separately confirmed product requirement.
 
 This contract deliberately narrows the first pilot to Safety School. It does not migrate Math, Alphabet, Reading, World, Intellect, or English.
+
+
+## Approved product behavior — Safety School retry policy
+
+Decision: use **Option A, learning retry with first-attempt-only achievement credit**.
+
+- Each question session allows up to 3 answer attempts.
+- After a wrong answer, the UI gives the existing explanation/feedback and allows another attempt. No cooldown or child-facing lockout.
+- A correct answer on attempt 1 creates the canonical verified completion eligible for “Юный инспектор”.
+- A correct answer on attempt 2 or 3 completes the practice session for learning, but is marked `completed_with_errors` (or equivalent immutable outcome) and does **not** create first-try achievement credit.
+- After three wrong attempts, the practice session is closed as failed. The question remains available for another learning pass; restarting it must not erase prior attempt history or create achievement credit by itself.
+- A question that was not credited on the first attempt must be presented again in a later practice pass. Only a fresh server-issued session answered correctly on its first attempt can create its unique achievement-credit record.
+- Do not force the child to replay the entire block after one mistake. Continue the block, then return missed questions in a review pass. The UI can preserve encouraging feedback and audio.
+- “Юный инспектор” is awarded only after all 12 unique Safety question IDs have first-attempt verified credit (4 traffic + 4 home + 4 emergency). Repeated sessions cannot inflate the count.
+- Keep immutable session/attempt history and a unique canonical credit constraint on `(user_id, question_id)`. A previously credited question stays credited; a later retry cannot award it again.
+- No cooldowns, punitive star deductions, or new star/ticket rewards are introduced by this pilot.
+
+This policy supersedes the unresolved retry question in the earlier inventory. The SQL and frontend implementation must follow this behavior exactly.

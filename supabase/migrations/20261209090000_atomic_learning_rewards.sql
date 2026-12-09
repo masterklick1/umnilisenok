@@ -27,9 +27,12 @@ RETURNS public.user_progress LANGUAGE plpgsql SECURITY DEFINER SET search_path =
 DECLARE v_row public.user_progress;
 BEGIN
   IF auth.uid() IS NULL OR _amount < 1 OR _amount > 100 THEN RAISE EXCEPTION 'Invalid ticket amount'; END IF;
-  UPDATE public.user_progress SET game_tickets = COALESCE(game_tickets, 0) + _amount, updated_at = now()
-  WHERE user_id = auth.uid() RETURNING * INTO v_row;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Progress row not found'; END IF;
+  INSERT INTO public.user_progress (user_id, game_tickets, updated_at)
+  VALUES (auth.uid(), _amount, now())
+  ON CONFLICT (user_id) DO UPDATE SET
+    game_tickets = COALESCE(user_progress.game_tickets, 0) + EXCLUDED.game_tickets,
+    updated_at = now()
+  RETURNING * INTO v_row;
   RETURN v_row;
 END; $$;
 
@@ -47,17 +50,22 @@ BEGIN
   SELECT GREATEST(0, LEAST(1000, COALESCE(reward_stars, 0))) INTO v_reward
   FROM public.achievements WHERE id = _achievement_id;
   IF NOT FOUND THEN RETURN NULL; END IF;
+
+  INSERT INTO public.user_progress (user_id)
+  VALUES (auth.uid())
+  ON CONFLICT (user_id) DO NOTHING;
+
   INSERT INTO public.user_achievements (user_id, achievement_id)
   VALUES (auth.uid(), _achievement_id)
   ON CONFLICT (user_id, achievement_id) DO NOTHING
   RETURNING achievement_id INTO v_inserted;
   IF v_inserted IS NULL THEN RETURN NULL; END IF;
+
   UPDATE public.user_progress SET stars = COALESCE(stars, 0) + v_reward,
     experience = COALESCE(experience, 0) + v_reward,
     level = floor((COALESCE(experience, 0) + v_reward) / 100.0)::integer + 1,
     updated_at = now()
   WHERE user_id = auth.uid();
-  IF NOT FOUND THEN RAISE EXCEPTION 'Progress row not found'; END IF;
   RETURN v_reward;
 END; $$;
 REVOKE ALL ON FUNCTION public.claim_achievement_reward(uuid) FROM PUBLIC, anon;

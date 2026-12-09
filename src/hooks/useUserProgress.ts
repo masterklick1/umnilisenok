@@ -128,20 +128,13 @@ export const useUserProgress = () => {
               : counts?.[a.category] ?? 0;
           if (value >= a.requirement_value) {
             // Upsert для исключения ошибок уникальности
-            const { data: inserted, error: insErr } = await supabase
-              .from("user_achievements")
-              .insert({ user_id: user.id, achievement_id: a.id })
-              .select("achievement_id")
-              .maybeSingle();
-
-            if (!insErr && inserted) {
-              const reward = Math.max(0, Math.min(1000, Number(a.reward_stars) || 0));
-              if (reward > 0) {
-                const { error: rewardError } = await supabase.rpc("award_achievement_stars", { _amount: reward });
-                if (rewardError) throw rewardError;
+            const { data: reward, error: claimError } = await supabase.rpc("claim_achievement_reward", { _achievement_id: a.id });
+            if (claimError) throw claimError;
+            if (Number(reward) >= 0 && reward !== null) {
+              if (Number(reward) > 0 || a.reward_stars === 0) {
+                totalReward += Number(reward);
+                toast({ title: `${a.icon} Новое достижение!`, description: `${a.title} — +${reward} ⭐` });
               }
-              totalReward += reward;
-              toast({ title: `${a.icon} Новое достижение!`, description: `${a.title} — +${a.reward_stars} ⭐` });
             }
           }
         }

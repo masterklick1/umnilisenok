@@ -37,6 +37,7 @@ export default function SafetyPage() {
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [verifiedQuestion, setVerifiedQuestion] = useState<{ prompt: string; options: string[]; explanation: string } | null>(null);
   const [pendingAnswerRequestId, setPendingAnswerRequestId] = useState<string | null>(null);
   const [pendingAnswerOption, setPendingAnswerOption] = useState<number | null>(null);
   const [sessionLoading, setSessionLoading] = useState(false);
@@ -45,7 +46,7 @@ export default function SafetyPage() {
   const lesson = useMemo(() => safetyLessons.find((item) => item.id === lessonId) ?? null, [lessonId]);
   const question = lesson?.questions[questionIndex];
   const englishQuestion = question ? safetyEnglish[question.id] : undefined;
-  const promptText = language === "en" && englishQuestion ? englishQuestion.prompt : question?.prompt ?? "";
+  const promptText = language === "en" && englishQuestion ? englishQuestion.prompt : verifiedQuestion?.prompt ?? question?.prompt ?? "";
   const completedCount = lesson ? questionIndex + (finished ? 1 : 0) : 0;
 
   useEffect(() => () => { void stopSpeech(); }, []);
@@ -62,6 +63,7 @@ export default function SafetyPage() {
     setIsCorrect(null);
     setAttempts(0);
     setSessionId(null);
+    setVerifiedQuestion(null);
     setScore(0);
     setFinished(false);
     void openQuestionSession(id, 0);
@@ -73,6 +75,7 @@ export default function SafetyPage() {
     if (!target) return;
     setSessionLoading(true);
     setSessionId(null);
+    setVerifiedQuestion(null);
     setPendingAnswerRequestId(null);
     setPendingAnswerOption(null);
     try {
@@ -80,6 +83,10 @@ export default function SafetyPage() {
         p_block_id: blockId, p_question_id: target.id,
       });
       if (error) throw error;
+      if (!data?.session_id || !data?.prompt || !Array.isArray(data?.options) || data.options.length !== 2 || !data?.explanation) {
+        throw new Error("Invalid verified question payload");
+      }
+      setVerifiedQuestion({ prompt: data.prompt, options: data.options, explanation: data.explanation });
       setSessionId(data.session_id);
       setAttempts(Number(data.attempts ?? 0));
     } catch (error) {
@@ -230,7 +237,7 @@ export default function SafetyPage() {
               </div>
             </div>
             <div className="grid gap-3">
-              {question.options.map((option, index) => {
+              {(verifiedQuestion?.options ?? question.options).map((option, index) => {
                 const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
                 const isSelected = selected === index;
                 const isAnswerCorrect = isCorrect === true && isSelected;
@@ -240,7 +247,7 @@ export default function SafetyPage() {
             {selected !== null && (
               <div className={`mt-5 rounded-2xl p-4 ${isCorrect ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
                 <p className="flex items-center gap-2 font-bold">{isCorrect ? "✅ " + t("Верно!", "Correct!") : "💡 " + t("Давай запомним", "Let's remember")}</p>
-                <p className="mt-1 text-sm">{language === "en" && englishQuestion ? englishQuestion.explanation : question.explanation}</p>
+                <p className="mt-1 text-sm">{language === "en" && englishQuestion ? englishQuestion.explanation : verifiedQuestion?.explanation ?? question.explanation}</p>
                 {!isCorrect && attempts < 3 ? <Button className="mt-3 w-full" onClick={() => { setSelected(null); setIsCorrect(null); }}>{t("Попробовать ещё", "Try again")} ({3 - attempts})</Button> : <Button className="mt-3 w-full" onClick={() => void next()}>{questionIndex === lesson.questions.length - 1 ? t("Завершить блок", "Finish section") : t("Дальше", "Next")}</Button>}
               </div>
             )}

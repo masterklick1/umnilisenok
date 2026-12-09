@@ -59,6 +59,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     const value = String(v);
     const label = (type==="shapes" || type==="3dshapes") ? (SHAPE[value] ?? value)
       : type==="colors" ? ({red:"🔴",blue:"🔵",yellow:"🟡",green:"🟢",orange:"🟠",purple:"🟣"} as Record<string,string>)[value] ?? value
+      : type==="count100" ? (value==="even" ? t("Чётное","Even") : t("Нечётное","Odd"))
       : value;
     return <Button key={i} disabled={busy||done} variant="outline" className="h-20 text-3xl" onClick={()=>void answer(value)}>{label}</Button>;
   };
@@ -66,7 +67,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     switch(type) {
       case "count": case "abacus": return <><h2 className="text-2xl font-bold mb-5">{t("Сколько предметов?","How many items?")}</h2><div className="text-5xl mb-6">{field("emoji","🟠").repeat(Math.min(20,Number(p.count)||1))}</div></>;
       case "shapes": case "3dshapes": return <><h2 className="text-2xl font-bold mb-5">{t("Найди такую же фигуру:","Find the matching shape:")}</h2><div className="text-8xl mb-6">{SHAPE[field("target")]??field("target")}</div></>;
-      case "sort": return <><h2 className="text-2xl font-bold mb-5">{t("Нажимай от маленького к большому","Tap from smallest to biggest")}</h2><div className="flex justify-center gap-4 mb-5">{arr("items").map((x:any)=><Button key={x.id} disabled={selected.includes(Number(x.id))||busy||done} onClick={()=>{const n=[...selected,Number(x.id)];setSelected(n);if(n.length===3)void answer(JSON.stringify(n));}} className="text-4xl">{x.label}</Button>)}</div><p>{selected.length}/3</p></>;
+      case "sort": return <><h2 className="text-2xl font-bold mb-5">{t("Нажимай от маленького к большому","Tap from smallest to biggest")}</h2><div className="flex justify-center gap-4 mb-5">{arr("items").map((x:any)=><Button key={x.id} disabled={selected.includes(Number(x.id))||busy||done} onClick={()=>{const n=[...selected,Number(x.id)];setSelected(n);if(n.length===3)void answer(JSON.stringify(n));}} className={x.size===1?"text-2xl":x.size===2?"text-4xl":"text-6xl"}>{x.label}</Button>)}</div><p>{selected.length}/3</p></>;
       case "compare": case "comparenum": return <><h2 className="text-2xl font-bold mb-5">{t("Какое число больше?","Which number is bigger?")}</h2><div className="grid grid-cols-2 gap-4 text-5xl">{["a","b"].map(k=><Button key={k} disabled={busy||done} className="h-28 text-5xl" onClick={()=>void answer(k)}>{field(k)}</Button>)}</div></>;
       case "colors": return <><h2 className="text-2xl font-bold mb-5">{t("Найди цвет:","Find the color:")} {t(COLOR[field("target")]??field("target"),field("target"))}</h2></>;
       case "bigsmall": return <><h2 className="text-2xl font-bold mb-5">{t("Нажми нужный размер:","Choose the requested size:")} {t(field("target")==="big"?"БОЛЬШОЙ":"МАЛЕНЬКИЙ",field("target").toUpperCase())}</h2><div className="grid grid-cols-2 gap-4">{(["left","right"] as const).map(k=><Button key={k} disabled={busy||done} className="h-28 text-6xl" onClick={()=>void answer(k)}>{field("emoji","⭐")}<span className="text-xs">{field(k+"_size")}</span></Button>)}</div></>;

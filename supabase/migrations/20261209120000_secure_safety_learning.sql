@@ -100,7 +100,7 @@ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, private, auth
 AS $$
 DECLARE v_user uuid := auth.uid(); v_s private.safety_question_sessions%ROWTYPE;
- v_q private.safety_questions%ROWTYPE; v_attempt integer; v_correct boolean; v_credit boolean := false;
+ v_q private.safety_questions%ROWTYPE; v_attempt integer; v_correct boolean; v_credit boolean := false; v_rows integer := 0;
 BEGIN
  IF v_user IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
  IF p_option_index NOT IN (0,1) THEN RAISE EXCEPTION 'Invalid option'; END IF;
@@ -122,7 +122,8 @@ BEGIN
  IF v_correct AND v_attempt=1 THEN
    INSERT INTO private.safety_first_try_credits(user_id,question_id,session_id)
    VALUES(v_user,v_s.question_id,v_s.id) ON CONFLICT(user_id,question_id) DO NOTHING;
-   GET DIAGNOSTICS v_credit = ROW_COUNT;
+   GET DIAGNOSTICS v_rows = ROW_COUNT;
+   v_credit := (v_rows > 0);
  END IF;
  RETURN jsonb_build_object('correct',v_correct,'attempts',v_attempt,'max_attempts',3,
    'remaining_attempts',3-v_attempt,'session_status',v_s.status,

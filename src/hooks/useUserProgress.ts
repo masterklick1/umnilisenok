@@ -128,19 +128,13 @@ export const useUserProgress = () => {
               : counts?.[a.category] ?? 0;
           if (value >= a.requirement_value) {
             // Upsert для исключения ошибок уникальности
-            const { error: insErr } = await supabase
-              .from("user_achievements")
-              .upsert(
-                { user_id: user.id, achievement_id: a.id },
-                { onConflict: "user_id,achievement_id" }
-              );
-
-            if (!insErr) {
-              totalReward += a.reward_stars || 0;
-              toast({
-                title: `${a.icon} Новое достижение!`,
-                description: `${a.title} — +${a.reward_stars} ⭐`,
-              });
+            const { data: reward, error: claimError } = await supabase.rpc("claim_achievement_reward", { _achievement_id: a.id });
+            if (claimError) throw claimError;
+            if (reward !== null) {
+              if (Number(reward) >= 0) {
+                totalReward += Number(reward);
+                toast({ title: `${a.icon} Новое достижение!`, description: `${a.title} — +${reward} ⭐` });
+              }
             }
           }
         }
@@ -188,80 +182,16 @@ export const useUserProgress = () => {
       }
 
       try {
-        const today = todayStr();
-        const currentProgress = progressRef.current || {
-          user_id: user.id,
-          stars: 0,
-          level: 1,
-          experience: 0,
-          daily_streak: 0,
-          game_tickets: 0,
-          last_activity_date: null,
-        };
-
-        const last = currentProgress.last_activity_date;
-        let newStreak = currentProgress.daily_streak || 0;
-        if (last !== today) {
-          newStreak = last === yesterdayStr() ? newStreak + 1 : 1;
-        }
-
-        const newStars = (currentProgress.stars || 0) + amount;
-        const newTickets = (currentProgress.game_tickets || 0) + ticketsToAdd;
-        const newExperience = (currentProgress.experience || 0) + amount;
-        const newLevel = Math.floor(newExperience / 100) + 1;
-
-        // Формируем полный объект payload со всеми атрибутами
-        const payload = {
-          user_id: user.id,
-          stars: newStars,
-          game_tickets: newTickets,
-          experience: newExperience,
-          level: newLevel,
-          daily_streak: newStreak,
-          last_activity_date: today,
-        };
-
-        // Оптимистичное обновление UI
-        setProgress((prev) => ({ ...(prev || currentProgress), ...payload }));
-
-        const { error } = await supabase
-          .from("user_progress")
-          .upsert(payload, { onConflict: "user_id" });
-
+        const { data, error } = await supabase.rpc("apply_learning_reward", { _amount: amount, _tickets: ticketsToAdd });
         if (error) throw error;
-
-        if (newLevel > (currentProgress.level || 1)) {
-          toast({ title: "🎉 Новый уровень!", description: `Поздравляем! Ты достиг ${newLevel} уровня!` });
-        }
-        if (newStreak > (currentProgress.daily_streak || 0) && newStreak > 1) {
-          toast({ title: `🔥 Серия ${newStreak} дней!`, description: "Ты занимаешься каждый день, молодец!" });
-        }
-        if (addTicket) {
-          toast({ title: "Получен билет на игру! 🎟️", description: "Используй его в виртуальном доме!" });
-        }
-
-        const bonus = await checkAchievements(category, newStreak);
-        if (bonus > 0) {
-          const bonusStars = newStars + bonus;
-          const bonusExp = newExperience + bonus;
-          const bonusLevel = Math.floor(bonusExp / 100) + 1;
-
-          const bonusPayload = {
-            user_id: user.id,
-            stars: bonusStars,
-            game_tickets: newTickets,
-            experience: bonusExp,
-            level: bonusLevel,
-            daily_streak: newStreak,
-            last_activity_date: today,
-          };
-
-          await supabase
-            .from("user_progress")
-            .upsert(bonusPayload, { onConflict: "user_id" });
-
-          setProgress((prev) => (prev ? { ...prev, ...bonusPayload } : null));
-        }
+        const updated = data as UserProgress;
+        setProgress(updated);
+        const previous = progressRef.current;
+        if (updated.level > (previous?.level || 1)) toast({ title: "🎉 Новый уровень!", description: `Поздравляем! Ты достиг ${updated.level} уровня!` });
+        if (updated.daily_streak > (previous?.daily_streak || 0) && updated.daily_streak > 1) toast({ title: `🔥 Серия ${updated.daily_streak} дней!`, description: "Ты занимаешься каждый день, молодец!" });
+        if (addTicket) toast({ title: "Получен билет на игру! 🎟️", description: "Используй его в виртуальном доме!" });
+        const bonus = await checkAchievements(category, updated.daily_streak);
+        if (bonus > 0) await fetchProgress();
       } catch (e: any) {
         console.error("Error adding stars:", e);
         toast({
@@ -288,33 +218,9 @@ export const useUserProgress = () => {
       }
 
       try {
-        const currentProgress = progressRef.current || {
-          user_id: user.id,
-          stars: 0,
-          level: 1,
-          experience: 0,
-          daily_streak: 0,
-          game_tickets: 0,
-          last_activity_date: null,
-        };
-
-        const newTickets = (currentProgress.game_tickets || 0) + amount;
-
-        // Передаем весь объект, а не только game_tickets
-        const payload = {
-          ...currentProgress,
-          user_id: user.id,
-          game_tickets: newTickets,
-        };
-
-        setProgress(payload);
-
-        const { error } = await supabase
-          .from("user_progress")
-          .upsert(payload, { onConflict: "user_id" });
-
+        const { data, error } = await supabase.rpc("add_game_tickets", { _amount: amount });
         if (error) throw error;
-
+        setProgress(data as UserProgress);
         toast({ title: `Начислено билетов: +${amount} 🎟️` });
       } catch (e: any) {
         console.error("Error adding tickets:", e);

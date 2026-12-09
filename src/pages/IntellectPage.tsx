@@ -226,7 +226,7 @@ const MemoryGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
         setTimeout(() => { flipCount.current = 0; setFlipped([]); }, 700);
       } else {
         onAnswer(false);
-        setTimeout(() => { flipLock.current = false; setFlipped([]); }, 1000);
+        setTimeout(() => { flipCount.current = 0; setFlipped([]); }, 1000);
       }
     }
   }, [flipped, cards, onAnswer]);

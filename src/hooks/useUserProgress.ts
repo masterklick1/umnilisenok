@@ -13,7 +13,6 @@ export interface UserProgress {
   daily_streak: number;
   game_tickets: number;
   last_activity_date: string | null;
-  last_lesson_at?: string | null;
 }
 
 type AchievementCategory = "math" | "alphabet" | "reading" | "world" | "creativity" | "streak";

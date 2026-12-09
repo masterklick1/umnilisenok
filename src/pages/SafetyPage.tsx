@@ -37,6 +37,7 @@ export default function SafetyPage() {
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [pendingAnswerRequestId, setPendingAnswerRequestId] = useState<string | null>(null);
   const [sessionLoading, setSessionLoading] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -71,6 +72,7 @@ export default function SafetyPage() {
     if (!target) return;
     setSessionLoading(true);
     setSessionId(null);
+    setPendingAnswerRequestId(null);
     try {
       const { data, error } = await (supabase as any).rpc("start_safety_question", {
         p_block_id: blockId, p_question_id: target.id,
@@ -87,11 +89,14 @@ export default function SafetyPage() {
   const answer = async (index: number) => {
     if (!lesson || !question || selected !== null || !sessionId || sessionLoading) return;
     setSessionLoading(true);
+    const requestId = pendingAnswerRequestId ?? crypto.randomUUID();
+    setPendingAnswerRequestId(requestId);
     try {
       const { data, error } = await (supabase as any).rpc("submit_safety_answer", {
-        p_session_id: sessionId, p_option_index: index,
+        p_session_id: sessionId, p_option_index: index, p_request_id: requestId,
       });
       if (error) throw error;
+      setPendingAnswerRequestId(null);
       setSelected(index);
       setIsCorrect(Boolean(data.correct));
       setAttempts(Number(data.attempts ?? attempts + 1));

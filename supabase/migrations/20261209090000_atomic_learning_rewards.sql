@@ -60,12 +60,12 @@ BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
   SELECT GREATEST(0, LEAST(1000, COALESCE(reward_stars, 0))) INTO v_reward
   FROM public.achievements WHERE id = _achievement_id;
-  IF NOT FOUND THEN RETURN 0; END IF;
+  IF NOT FOUND THEN RETURN NULL; END IF;
   INSERT INTO public.user_achievements (user_id, achievement_id)
   VALUES (auth.uid(), _achievement_id)
   ON CONFLICT (user_id, achievement_id) DO NOTHING
   RETURNING achievement_id INTO v_inserted;
-  IF v_inserted IS NULL THEN RETURN 0; END IF;
+  IF v_inserted IS NULL THEN RETURN NULL; END IF;
   UPDATE public.user_progress SET stars = COALESCE(stars, 0) + v_reward,
     experience = COALESCE(experience, 0) + v_reward,
     level = floor((COALESCE(experience, 0) + v_reward) / 100.0)::integer + 1,

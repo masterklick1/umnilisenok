@@ -125,7 +125,8 @@ export const useUserProgress = () => {
         const need = allAch.filter(
           (a) =>
             !unlockedIds.has(a.id) &&
-            ((a.category === category && a.requirement_type === "count") ||
+            // Math achievements are unlocked only by the server-side verified math-session trigger.
+            ((a.category === category && a.category !== "math" && a.requirement_type === "count") ||
               (a.category === "streak" && a.requirement_type === "streak"))
         );
         if (need.length === 0) return 0;

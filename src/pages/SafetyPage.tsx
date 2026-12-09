@@ -38,6 +38,7 @@ export default function SafetyPage() {
   const [attempts, setAttempts] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [pendingAnswerRequestId, setPendingAnswerRequestId] = useState<string | null>(null);
+  const [pendingAnswerOption, setPendingAnswerOption] = useState<number | null>(null);
   const [sessionLoading, setSessionLoading] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -73,6 +74,7 @@ export default function SafetyPage() {
     setSessionLoading(true);
     setSessionId(null);
     setPendingAnswerRequestId(null);
+    setPendingAnswerOption(null);
     try {
       const { data, error } = await (supabase as any).rpc("start_safety_question", {
         p_block_id: blockId, p_question_id: target.id,
@@ -88,15 +90,18 @@ export default function SafetyPage() {
 
   const answer = async (index: number) => {
     if (!lesson || !question || selected !== null || !sessionId || sessionLoading) return;
+    if (pendingAnswerOption !== null && pendingAnswerOption !== index) return;
     setSessionLoading(true);
     const requestId = pendingAnswerRequestId ?? crypto.randomUUID();
     setPendingAnswerRequestId(requestId);
+    setPendingAnswerOption(index);
     try {
       const { data, error } = await (supabase as any).rpc("submit_safety_answer", {
         p_session_id: sessionId, p_option_index: index, p_request_id: requestId,
       });
       if (error) throw error;
       setPendingAnswerRequestId(null);
+      setPendingAnswerOption(null);
       setSelected(index);
       setIsCorrect(Boolean(data.correct));
       setAttempts(Number(data.attempts ?? attempts + 1));
@@ -229,7 +234,7 @@ export default function SafetyPage() {
                 const displayOption = language === "en" && englishQuestion ? englishQuestion.options[index] : option;
                 const isSelected = selected === index;
                 const isAnswerCorrect = isCorrect === true && isSelected;
-                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isAnswerCorrect ? "default" : "destructive") : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null || sessionLoading || !sessionId} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isAnswerCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
+                return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isAnswerCorrect ? "default" : "destructive") : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null || sessionLoading || !sessionId || (pendingAnswerOption !== null && pendingAnswerOption !== index)} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isAnswerCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
               })}
             </div>
             {selected !== null && (

@@ -33,24 +33,10 @@ BEGIN
   RETURN v_row;
 END; $$;
 
-CREATE OR REPLACE FUNCTION public.award_achievement_stars(_amount integer)
-RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL OR _amount < 0 OR _amount > 1000 THEN RAISE EXCEPTION 'Invalid achievement reward'; END IF;
-  UPDATE public.user_progress SET stars = COALESCE(stars, 0) + _amount,
-    experience = COALESCE(experience, 0) + _amount,
-    level = floor((COALESCE(experience, 0) + _amount) / 100.0)::integer + 1, updated_at = now()
-  WHERE user_id = auth.uid();
-  IF NOT FOUND THEN RAISE EXCEPTION 'Progress row not found'; END IF;
-  RETURN _amount;
-END; $$;
-
 REVOKE ALL ON FUNCTION public.apply_learning_reward(integer, integer) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.add_game_tickets(integer) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.award_achievement_stars(integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.apply_learning_reward(integer, integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.add_game_tickets(integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.award_achievement_stars(integer) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.claim_achievement_reward(_achievement_id uuid)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$

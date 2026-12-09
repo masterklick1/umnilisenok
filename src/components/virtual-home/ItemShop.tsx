@@ -15,7 +15,7 @@ import { AchievementRewards } from "./AchievementRewards";
 export const ItemShop = () => {
   const { t, label } = useLanguage();
   const { roomItems, pets, userRoomItems, userPets, buyItem, adoptPet, claimReward, refetch } = useVirtualHome();
-  const { progress } = useUserProgress();
+  const { progress, refetch: refetchProgress } = useUserProgress();
   const rewardItems = roomItems.filter((i) => i.unlock_subject);
   const achievementItems = roomItems.filter((i) => i.unlock_achievement_id);
   const achievementPets = pets.filter((p) => p.unlock_achievement_id);
@@ -36,7 +36,8 @@ export const ItemShop = () => {
   // Покупка предмета интерьера
   const handleBuyItem = async (item: RoomItem) => {
     setIsSubmitting(true);
-    await buyItem(item);
+    const success = await buyItem(item);
+    if (success) await refetchProgress();
     setIsSubmitting(false);
   };
 
@@ -56,6 +57,7 @@ export const ItemShop = () => {
     setIsSubmitting(false);
 
     if (success) {
+      await refetchProgress();
       setIsPetModalOpen(false);
       setSelectedPet(null);
       setPetName("");

@@ -1,6 +1,8 @@
 name: Secure math integration checks
 
 on:
+  push:
+    branches: [feature/math-secure-sessions]
   pull_request:
     branches: [main]
   workflow_dispatch:

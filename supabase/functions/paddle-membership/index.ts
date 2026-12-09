@@ -32,6 +32,7 @@ Deno.serve(async request => {
         if (error) throw error;
         userIds.push(...links.map(link => link.parent_id));
       }
+      let providerCheckFailed = false;
       for (const id of userIds) {
         // Separate internal test entitlement; never represented as a payment.
         const { data: testGrant, error: testGrantError } = await database.from('test_access_grants')
@@ -39,15 +40,32 @@ Deno.serve(async request => {
         if (testGrantError) throw testGrantError;
         if (testGrant) return reply({ paid: true });
         if (await manualLifetimeAccess(database, id)) return reply({ paid: true });
-        const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
-          .select('status,access_until').eq('user_id', id);
-        if (lavaError) throw lavaError;
-        if (lavaRows?.some(row => ['ACTIVE','CANCELLED'].includes(row.status) &&
-          row.access_until && Date.parse(row.access_until) > Date.now())) return reply({ paid: true });
-        const { data: payer, error } = await database.from('paddle_customers').select('customer_id').eq('environment', 'live').eq('user_id', id).maybeSingle();
-        if (error) throw error;
-        if (payer && ((await hasFullAccess(database, paddleConfig(), payer.customer_id)) || (await membershipStatus(database, payer.customer_id)).paid)) return reply({ paid: true });
+
+        // Each payment provider is checked independently. A failure in one source
+        // must not hide a valid entitlement recorded by the other provider.
+        try {
+          const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
+            .select('status,access_until').eq('user_id', id);
+          if (lavaError) throw lavaError;
+          if (lavaRows?.some(row => ['ACTIVE','CANCELLED'].includes(row.status) &&
+            row.access_until && Date.parse(row.access_until) > Date.now())) return reply({ paid: true });
+        } catch (error) {
+          providerCheckFailed = true;
+          console.warn('Lava entitlement lookup failed during shared access check', { error: error instanceof Error ? error.name : 'unknown' });
+        }
+
+        try {
+          const { data: payer, error } = await database.from('paddle_customers')
+            .select('customer_id').eq('environment', 'live').eq('user_id', id).maybeSingle();
+          if (error) throw error;
+          if (payer && ((await hasFullAccess(database, paddleConfig(), payer.customer_id)) ||
+            (await membershipStatus(database, payer.customer_id)).paid)) return reply({ paid: true });
+        } catch (error) {
+          providerCheckFailed = true;
+          console.warn('Paddle entitlement lookup failed during shared access check', { error: error instanceof Error ? error.name : 'unknown' });
+        }
       }
+      if (providerCheckFailed) return reply({ error: 'entitlement_check_unavailable' }, 503);
       return reply({ paid: false });
     }
     if (profile?.role !== 'parent') return reply({ error: 'parent_account_required' }, 403);

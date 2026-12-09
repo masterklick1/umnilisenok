@@ -54,13 +54,8 @@ Deno.serve(async request => {
     const { data: owner, error: ownerError } = await database.from('paddle_customers').select('customer_id').eq('environment', 'live').eq('user_id', user.id).maybeSingle();
     if (ownerError) throw ownerError;
     const status = owner ? await membershipStatus(database, owner.customer_id) : { paid: false, subscriptions: [] };
-    const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
-      .select('status,access_until').eq('user_id', user.id);
-    if (lavaError) throw lavaError;
-    const lavaPaid = lavaRows?.some(row => ['ACTIVE','CANCELLED'].includes(row.status) &&
-      row.access_until && Date.parse(row.access_until) > Date.now()) ?? false;
     const legacy = await manualLifetimeAccess(database, user.id) || (owner ? await hasFullAccess(database, paddleConfig(), owner.customer_id) : false);
-    if (action === 'status') return reply({ ...status, paid: status.paid || legacy || lavaPaid, lifetime: legacy, customerId: owner?.customer_id ?? null, lavaPaid });
+    if (action === 'status') return reply({ ...status, paid: status.paid || legacy, lifetime: legacy, customerId: owner?.customer_id ?? null });
     const paddle = paddleClient('live');
     if (action === 'portal') {
       if (!owner) return reply({ error: 'no_billing_customer' }, 404);
@@ -69,7 +64,20 @@ Deno.serve(async request => {
     }
     if (action !== 'checkout') return reply({ error: 'unknown_action' }, 400);
     if (legacy) return reply({ error: 'already_purchased' }, 409);
-    if (lavaPaid) return reply({ error: 'manage_existing_subscription' }, 409);
+    // Cross-provider conflict check is advisory: Paddle checkout must remain available
+    // when Lava's subscription table is temporarily unavailable.
+    try {
+      const { data: lavaRows, error: lavaError } = await database.from('lavatop_subscriptions')
+        .select('status,access_until').eq('user_id', user.id);
+      if (lavaError) throw lavaError;
+      const lavaPaid = lavaRows?.some(row => ['ACTIVE','CANCELLED'].includes(row.status) &&
+        row.access_until && Date.parse(row.access_until) > Date.now()) ?? false;
+      if (lavaPaid) return reply({ error: 'manage_existing_subscription' }, 409);
+    } catch (error) {
+      console.warn('Paddle checkout: Lava cross-check unavailable; continuing Paddle independently', {
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+    }
     if (status.subscriptions.some(row => ['active', 'trialing', 'past_due', 'paused'].includes(row.status))) return reply({ error: 'manage_existing_subscription' }, 409);
     const body = await request.json();
     const plan = typeof body.priceId === 'string' ? membershipPlan(body.priceId, config.prices) : null;
@@ -101,7 +109,12 @@ Deno.serve(async request => {
       .eq('user_id', user.id).eq('price_id', priceId).eq('state', 'pending');
     if (lockError) throw lockError;
     return reply({ transactionId: transaction.id, priceId, customerId });
-  } catch {
+  } catch (error) {
+    const errorName = error instanceof Error ? error.name : typeof error;
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    const safeMessage = rawMessage.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '[redacted-email]')
+      .replace(/Bearer\\s+\\S+/gi, 'Bearer [redacted]').slice(0, 200);
+    console.error('Paddle membership request failed', { action: new URL(request.url).searchParams.get('action'), errorName, message: safeMessage });
     return reply({ error: 'membership_unavailable' }, 503);
   }
 });

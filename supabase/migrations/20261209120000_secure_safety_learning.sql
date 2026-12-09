@@ -163,6 +163,14 @@ BEGIN
  );
 END; $$;
 
+-- Align the displayed achievement requirement with the 12 unique first-try credits.
+UPDATE public.achievements
+SET description = 'Правильно ответь на все 12 вопросов с первой попытки',
+    requirement_type = 'count',
+    requirement_value = 12
+WHERE id = 'eeb315e1-c8c1-4eb9-973d-91201c8b5e6a'::uuid
+  AND category = 'safety';
+
 -- Restrictive RLS guard: the existing permissive self-insert policy must not
 -- allow clients to award this specific achievement without all 12 verified credits.
 CREATE OR REPLACE FUNCTION public.safety_young_inspector_eligible(p_user_id uuid)

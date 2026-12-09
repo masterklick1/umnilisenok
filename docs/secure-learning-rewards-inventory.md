@@ -181,3 +181,33 @@ Decision: use **Option A, learning retry with first-attempt-only achievement cre
 - No cooldowns, punitive star deductions, or new star/ticket rewards are introduced by this pilot.
 
 This policy supersedes the unresolved retry question in the earlier inventory. The SQL and frontend implementation must follow this behavior exactly.
+
+
+## Lovable Cloud schema confirmation — 2026-12-09
+
+The user ran read-only information_schema and pg_constraint queries in the target Lovable Cloud project and supplied the complete results.
+
+### Confirmed columns
+
+- `public.achievements`: `id uuid NOT NULL DEFAULT gen_random_uuid()` (primary key), `title text NOT NULL`, `description text NOT NULL`, `category text NOT NULL`, `icon text NOT NULL`, `reward_stars integer NOT NULL DEFAULT 0`, `requirement_type text NOT NULL`, `requirement_value integer NOT NULL`, `created_at timestamptz NULL DEFAULT now()`.
+- `public.profiles`: `id uuid NOT NULL`, `email text NULL`, `first_name text NULL`, `created_at timestamptz NULL DEFAULT now()`, `updated_at timestamptz NULL DEFAULT now()`, `role user_role NULL DEFAULT 'parent'`, `avatar_url text NULL`.
+- `public.user_achievements`: `id uuid NOT NULL DEFAULT gen_random_uuid()`, `user_id uuid NOT NULL`, `achievement_id uuid NOT NULL`, `unlocked_at timestamptz NULL DEFAULT now()`.
+
+### Confirmed constraints
+
+- `profiles.id` references `auth.users(id)` with `ON DELETE CASCADE`.
+- `user_achievements.user_id` references `profiles(id)` with `ON DELETE CASCADE`.
+- `user_achievements.achievement_id` references `achievements(id)` with `ON DELETE CASCADE`.
+- `user_achievements` has primary key `id` and unique constraint `(user_id, achievement_id)`.
+- `achievements` and `profiles` each have primary key `id`.
+
+This confirms the achievement insertion target and account relationship. It does not prove lesson completion. The unique pair can support idempotent achievement insertion only after server-side verification of all 12 question credits.
+
+### Still not confirmed by these queries
+
+- Exact live rows and semantics for the 13 achievements (the “Юный инспектор” ID/category/count/reward above remain from the earlier Lovable report, not these schema queries).
+- Current function definitions and grants in the live database.
+- Whether the intended private schema and RPC privileges are configured as expected.
+- All legitimate application writers and whether the current app version still calls the pending reward RPCs.
+
+Do not deploy or apply any migration based only on this schema inventory.

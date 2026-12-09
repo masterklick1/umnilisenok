@@ -40,6 +40,7 @@ export default function SafetyPage() {
   const [verifiedQuestion, setVerifiedQuestion] = useState<{ prompt: string; options: string[]; explanation: string } | null>(null);
   const [pendingAnswerRequestId, setPendingAnswerRequestId] = useState<string | null>(null);
   const [pendingAnswerOption, setPendingAnswerOption] = useState<number | null>(null);
+  const [answerError, setAnswerError] = useState(false);
   const [sessionLoading, setSessionLoading] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -78,6 +79,7 @@ export default function SafetyPage() {
     setVerifiedQuestion(null);
     setPendingAnswerRequestId(null);
     setPendingAnswerOption(null);
+    setAnswerError(false);
     try {
       const { data, error } = await (supabase as any).rpc("start_safety_question", {
         p_block_id: blockId, p_question_id: target.id,
@@ -99,6 +101,7 @@ export default function SafetyPage() {
     if (!lesson || !question || selected !== null || !sessionId || sessionLoading) return;
     if (pendingAnswerOption !== null && pendingAnswerOption !== index) return;
     setSessionLoading(true);
+    setAnswerError(false);
     const requestId = pendingAnswerRequestId ?? crypto.randomUUID();
     setPendingAnswerRequestId(requestId);
     setPendingAnswerOption(index);
@@ -115,6 +118,7 @@ export default function SafetyPage() {
       if (data.correct) setScore((value) => value + 1);
     } catch (error) {
       console.error("Could not verify safety answer:", error);
+      setAnswerError(true);
     } finally { setSessionLoading(false); }
   };
 
@@ -244,6 +248,7 @@ export default function SafetyPage() {
                 return <Button key={index} variant={selected === null ? "outline" : isSelected ? (isAnswerCorrect ? "default" : "destructive") : "outline"} className="h-auto min-h-20 justify-start whitespace-normal rounded-2xl border-2 px-4 py-3 text-left text-base shadow-sm transition-all active:scale-[0.99]" disabled={selected !== null || sessionLoading || !sessionId || (pendingAnswerOption !== null && pendingAnswerOption !== index)} onClick={() => void answer(index)}><span className="flex w-full items-center"><SafetyOptionArt questionId={question.id} index={index} /><span className="flex-1 font-bold leading-snug">{displayOption}</span>{selected !== null && isAnswerCorrect && <CheckCircle2 className="ml-2 h-5 w-5 shrink-0" />}</span></Button>;
               })}
             </div>
+            {answerError && selected === null && <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-3 text-center text-sm font-semibold text-amber-900">{t("Не удалось получить результат. Нажми ещё раз на тот же вариант — ответ будет проверен без повторного списания попытки.", "Could not get the result. Tap the same answer again — it will be checked without using another attempt.")}</p>}
             {selected !== null && (
               <div className={`mt-5 rounded-2xl p-4 ${isCorrect ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
                 <p className="flex items-center gap-2 font-bold">{isCorrect ? "✅ " + t("Верно!", "Correct!") : "💡 " + t("Давай запомним", "Let's remember")}</p>

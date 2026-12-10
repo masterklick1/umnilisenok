@@ -290,10 +290,12 @@ export const ColoringBook = () => {
   const [brushStrokes, setBrushStrokes] = useState<Record<string, BrushStroke[]>>({});
   const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
 
-  const { images } = LEVELS[levelIndex];
+  const activeLevel = LEVELS[levelIndex] ?? LEVELS[0];
+  const { images } = activeLevel;
+  const activeImageIndex = Math.min(Math.max(currentImageIndex, 0), images.length - 1);
   const pickerImages = images.filter((image) => !favoritesOnly || favorites.includes(image.id));
-  const isFavorite = favorites.includes(images[currentImageIndex]?.id ?? "");
-  const currentImage = images[currentImageIndex];
+  const currentImage = images[activeImageIndex] ?? COLORING_IMAGES[0];
+  const isFavorite = favorites.includes(currentImage.id);
   const coloredPaths = painted[currentImage.id];
   const currentStrokes = brushStrokes[currentImage.id] ?? [];
 
@@ -353,7 +355,7 @@ export const ColoringBook = () => {
   };
 
 
-  const move = (direction: number) => selectImage((currentImageIndex + direction + images.length) % images.length);
+  const move = (direction: number) => selectImage((activeImageIndex + direction + images.length) % images.length);
   const sampleColors = Object.fromEntries(currentImage.paths.map((_, index) => [index, numbered ? numbered.palette[(numbered.labels[index]?.number ?? 1) - 1] : ["#F6B73C", "#78C9A5", "#F28A8A", "#83B8E8", "#B69AE8", "#F5D76E"][index % 6]]));
   const paintedCount = Object.keys(coloredPaths ?? {}).length;
   const visibleColors = showSample ? sampleColors : (coloredPaths ?? {});
@@ -409,7 +411,7 @@ export const ColoringBook = () => {
         </Button>
         <div className="min-w-0 text-center" aria-live="polite">
           <h3 className="text-lg font-bold sm:text-2xl">{label(currentImage.name)}</h3>
-          <p className="text-sm text-muted-foreground">{currentImageIndex + 1} {t("из", "of")} {images.length}</p>
+          <p className="text-sm text-muted-foreground">{activeImageIndex + 1} {t("из", "of")} {images.length}</p>
         </div>
         <Button variant="outline" size="icon" aria-label={t("Следующая раскраска", "Next coloring page")} disabled={saveStatus === "saving"} onClick={() => move(1)}>
           <ChevronRight className="h-5 w-5" />
@@ -432,11 +434,11 @@ export const ColoringBook = () => {
         <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle>{t("Выбрать раскраску", "Choose a coloring page")}</DialogTitle>
-            <DialogDescription>{favoritesOnly ? t("Избранные раскраски", "Favorite coloring pages") : label(LEVELS[levelIndex].title)}</DialogDescription>
+            <DialogDescription>{favoritesOnly ? t("Избранные раскраски", "Favorite coloring pages") : label(activeLevel.title)}</DialogDescription>
           </DialogHeader>
           <div className="grid max-h-[65vh] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
             {pickerImages.length === 0 ? <p className="col-span-full py-8 text-center text-sm text-muted-foreground">{t("Пока нет избранных раскрасок.", "No favorite coloring pages yet.")}</p> : pickerImages.map((image) => (
-              <button key={image.id} type="button" aria-current={images[currentImageIndex]?.id === image.id}
+              <button key={image.id} type="button" aria-current={currentImage.id === image.id}
                 onClick={() => { const originalIndex = images.findIndex((item) => item.id === image.id); if (originalIndex >= 0) selectImage(originalIndex); }}
                 className="overflow-hidden rounded-xl border bg-card p-2 text-sm hover:border-primary focus-visible:outline focus-visible:outline-primary">
                 <svg aria-hidden="true" viewBox="0 0 300 200" className="mb-1 block w-full bg-white">

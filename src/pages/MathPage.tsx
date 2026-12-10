@@ -82,23 +82,21 @@ export default function MathPage() {
     return <MathCurriculumExplorer
       onBack={() => setShowCurriculum(false)}
       onStartPractice={(level, unitId) => {
+        // Only map a curriculum unit when its secure exercise has the same learning objective.
+        // Unmapped units intentionally open the level chooser instead of a misleading exercise.
         const topicByUnit: Partial<Record<string, MathExerciseType>> = {
           "l1-quantity": "count",
           "l1-numberwords": "count",
-          "l1-match-sort": "shapes",
           "l1-compare": "compare",
           "l1-shape": "shapes",
           "l1-size-position": "bigsmall",
           "l2-count10": "abacus",
           "l2-compose": "building",
-          "l2-add-sub": "building",
           "l2-compare": "comparenum",
           "l2-pattern": "patterns",
           "l2-2d3d": "3dshapes",
           "l3-count20": "count20",
           "l3-placevalue": "count20",
-          "l3-add20": "problems",
-          "l3-sub20": "problems",
           "l3-unknown": "missing",
           "l3-wordproblems": "problems",
           "l3-measure": "measurement",

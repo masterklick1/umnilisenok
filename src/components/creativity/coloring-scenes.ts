@@ -173,7 +173,7 @@ export const COLORING_SCENES: ColoringImage[] = [
       "M262 103 Q246 91 251 74 Q259 60 272 73 Q280 89 262 103 Z",
       "M262 103 L267 110 H257 Z",
     ],
-  },,
+  },
 
   {
     id: "butterfly-garden", name: "Бабочка в саду",

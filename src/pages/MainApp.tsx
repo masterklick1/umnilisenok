@@ -201,112 +201,105 @@ export const MainApp = () => {
           </div>
         </div>
 
-        {/* Subject Cards - Vertical List (закрываются в школьные часы) */}
+        {/* Visual learning library: only presentation changes; existing destinations stay intact. */}
         <SchoolModeGuard>
-        <div className="space-y-4">
-          <Button
-            size="lg"
-            className="h-auto w-full justify-start gap-4 rounded-3xl p-5 text-left"
-            onClick={() => navigate(hasUnfinishedReading ? "/reading?continue" : "/reading")}
-          >
-            <BookOpenText className="h-7 w-7 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 whitespace-normal">
-              <span className="block text-lg font-bold">
-                {hasUnfinishedReading ? t("Продолжить занятие", "Continue reading") : t("Начать чтение", "Start reading")}
-              </span>
-              <span className="block text-sm font-normal">
-                {hasUnfinishedReading ? getReadingLevelTitle(readingSession.level, language) : t("Буквы, слоги и первые слова", "Letters, syllables and first words")}
-              </span>
-            </span>
-          </Button>
+          <section className="mt-6 space-y-5" aria-label={t("Предметы обучения", "Learning subjects")}>
+            <div className="rounded-[1.75rem] border border-white/70 bg-gradient-to-r from-orange-100 via-amber-50 to-yellow-100 p-4 shadow-md sm:p-5">
+              <Button
+                size="lg"
+                className="h-auto min-h-20 w-full justify-start gap-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 p-4 text-left text-white shadow-md hover:from-orange-600 hover:to-amber-600"
+                onClick={() => navigate(hasUnfinishedReading ? "/reading?continue" : "/reading")}
+              >
+                <BookOpenText className="h-8 w-8 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 whitespace-normal">
+                  <span className="block text-lg font-extrabold">
+                    {hasUnfinishedReading ? t("Продолжить занятие", "Continue reading") : t("Начать чтение", "Start reading")}
+                  </span>
+                  <span className="block text-sm font-medium text-white/90">
+                    {hasUnfinishedReading ? getReadingLevelTitle(readingSession.level, language) : t("Буквы, слоги и первые слова", "Letters, syllables and first words")}
+                  </span>
+                </span>
+              </Button>
+              <p className="mt-3 px-1 text-xs font-semibold uppercase tracking-[0.12em] text-orange-900/60">
+                {t("Выбери, чему будем учиться сегодня", "Choose what to learn today")}
+              </p>
+            </div>
 
-          <Button
-            size="lg"
-            variant="outline"
-            className="h-auto w-full justify-start gap-4 rounded-3xl border-teal-200 bg-teal-50 p-5 text-left text-teal-950 hover:bg-teal-100 hover:text-teal-950"
-            onClick={() => navigate(TOYS_LESSON_PATH)}
-          >
-            <span className="text-3xl" aria-hidden="true">🧸</span>
-            <span className="min-w-0 whitespace-normal">
-              <span className="block text-lg font-bold">{t("Русский через игру", "Russian through play")}</span>
-              <span className="block text-sm font-normal">{t("Бесплатный пробный урок · Мои игрушки", "Free sample lesson · My toys")}</span>
-            </span>
-          </Button>
-
-          <SubjectCard
-            icon={<Calculator className="w-8 h-8 text-blue-600" />}
-            title={t("Математика", "Math")}
-            subtitle={t("Цифры и счёт 1-10", "Numbers and counting to 10")}
-            onClick={() => navigate("/math")}
-            bgColor="bg-gradient-to-br from-blue-100 to-cyan-100"
-            decorativeElements="1+1"
-          />
-          
-          <SubjectCard
-            icon={<BookOpen className="w-8 h-8 text-rose-600" />}
-            title={t("Азбука", "Russian alphabet")}
-            subtitle={t("Учим буквы", "Learn Russian letters")}
-            onClick={() => navigate("/alphabet")}
-            bgColor="bg-gradient-to-br from-rose-100 to-orange-100"
-            decorativeElements="АБВ"
-          />
-
-          <SubjectCard
-            icon={<BookOpenText className="w-8 h-8 text-amber-600" />}
-            title={t("Сказки", "Stories")}
-            subtitle={t("Слушаем и отвечаем", "Listen and answer")}
-            onClick={() => navigate("/tales")}
-            bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
-            decorativeElements="📖"
-          />
-
-          
-          <SubjectCard
-            icon={<Leaf className="w-8 h-8 text-green-600" />}
-            title={t("Мир вокруг", "World around us")}
-            subtitle={t("Природа и животные", "Nature and animals")}
-            onClick={() => navigate("/world")}
-            bgColor="bg-gradient-to-br from-green-100 to-emerald-100"
-            decorativeElements="🌿"
-          />
-          
-          <SubjectCard
-            icon={<Palette className="w-8 h-8 text-purple-600" />}
-            title={t("Раскраски и творчество", "Coloring and creativity")}
-            subtitle={t("Раскрашивай, рисуй и печатай", "Color, draw and print")}
-            onClick={() => navigate("/creativity?tab=coloring")}
-            bgColor="bg-gradient-to-br from-purple-100 to-pink-100"
-            decorativeElements="🎨"
-          />
-          
-          <SubjectCard
-            icon={<Brain className="w-8 h-8 text-amber-600" />}
-            title={t("Интеллект", "Brain games")}
-            subtitle={t("Пазлы и логика", "Puzzles and logic")}
-            onClick={() => navigate("/intellect")}
-            bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
-            decorativeElements="🧩"
-          />
-
-
-          <SubjectCard
-            icon={<ShieldCheck className="w-8 h-8 text-emerald-600" />}
-            title={t("Школа безопасности", "Safety school")}
-            subtitle={t("ПДД, безопасный дом и помощь", "Road rules, home safety and getting help")}
-            onClick={() => navigate("/safety")}
-            bgColor="bg-gradient-to-br from-emerald-100 to-cyan-100"
-            decorativeElements="🛡️"
-          />
-
-          <SubjectCard
-            icon={<Globe className="w-8 h-8 text-indigo-600" />}
-            title="English"
-            subtitle={t("Первые слова и алфавит", "First words and the alphabet")}
-            onClick={() => navigate("/english")}
-            bgColor="bg-gradient-to-br from-indigo-100 to-sky-100"
-            decorativeElements="ABC"
-          />
-        </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <SubjectCard
+                icon={<span className="text-3xl" aria-hidden="true">🧸</span>}
+                title={t("Русский через игру", "Russian through play")}
+                subtitle={t("Бесплатный урок · Мои игрушки", "Free lesson · My toys")}
+                onClick={() => navigate(TOYS_LESSON_PATH)}
+                bgColor="bg-gradient-to-br from-teal-100 to-cyan-50"
+                decorativeElements="🧸"
+              />
+              <SubjectCard
+                icon={<Calculator className="h-8 w-8 text-blue-600" />}
+                title={t("Математика", "Math")}
+                subtitle={t("Цифры и счёт 1–10", "Numbers and counting to 10")}
+                onClick={() => navigate("/math")}
+                bgColor="bg-gradient-to-br from-blue-100 to-cyan-100"
+                decorativeElements="1+1"
+              />
+              <SubjectCard
+                icon={<BookOpen className="h-8 w-8 text-rose-600" />}
+                title={t("Азбука", "Russian alphabet")}
+                subtitle={t("Учим буквы", "Learn Russian letters")}
+                onClick={() => navigate("/alphabet")}
+                bgColor="bg-gradient-to-br from-rose-100 to-orange-100"
+                decorativeElements="АБВ"
+              />
+              <SubjectCard
+                icon={<BookOpenText className="h-8 w-8 text-amber-600" />}
+                title={t("Сказки", "Stories")}
+                subtitle={t("Слушаем и отвечаем", "Listen and answer")}
+                onClick={() => navigate("/tales")}
+                bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
+                decorativeElements="📖"
+              />
+              <SubjectCard
+                icon={<Leaf className="h-8 w-8 text-green-600" />}
+                title={t("Мир вокруг", "World around us")}
+                subtitle={t("Природа и животные", "Nature and animals")}
+                onClick={() => navigate("/world")}
+                bgColor="bg-gradient-to-br from-green-100 to-emerald-100"
+                decorativeElements="🌿"
+              />
+              <SubjectCard
+                icon={<Palette className="h-8 w-8 text-purple-600" />}
+                title={t("Раскраски и творчество", "Coloring and creativity")}
+                subtitle={t("Раскрашивай, рисуй и печатай", "Color, draw and print")}
+                onClick={() => navigate("/creativity?tab=coloring")}
+                bgColor="bg-gradient-to-br from-purple-100 to-pink-100"
+                decorativeElements="🎨"
+              />
+              <SubjectCard
+                icon={<Brain className="h-8 w-8 text-amber-600" />}
+                title={t("Интеллект", "Brain games")}
+                subtitle={t("Пазлы и логика", "Puzzles and logic")}
+                onClick={() => navigate("/intellect")}
+                bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
+                decorativeElements="🧩"
+              />
+              <SubjectCard
+                icon={<ShieldCheck className="h-8 w-8 text-emerald-600" />}
+                title={t("Школа безопасности", "Safety school")}
+                subtitle={t("ПДД, безопасный дом и помощь", "Road rules, home safety and getting help")}
+                onClick={() => navigate("/safety")}
+                bgColor="bg-gradient-to-br from-emerald-100 to-cyan-100"
+                decorativeElements="🛡️"
+              />
+              <SubjectCard
+                icon={<Globe className="h-8 w-8 text-indigo-600" />}
+                title="English"
+                subtitle={t("Первые слова и алфавит", "First words and the alphabet")}
+                onClick={() => navigate("/english")}
+                bgColor="bg-gradient-to-br from-indigo-100 to-sky-100"
+                decorativeElements="ABC"
+              />
+            </div>
+          </section>
         </SchoolModeGuard>
       </div>
 

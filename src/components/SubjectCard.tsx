@@ -13,50 +13,52 @@ interface SubjectCardProps {
   decorativeElements?: ReactNode;
 }
 
-export const SubjectCard = ({ 
-  icon, 
-  title, 
-  subtitle, 
-  onClick, 
+export const SubjectCard = ({
+  icon,
+  title,
+  subtitle,
+  onClick,
   className,
   bgColor = "bg-primary/10",
-  decorativeElements
+  decorativeElements,
 }: SubjectCardProps) => {
   return (
     <Card
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
       className={cn(
-        "group relative overflow-hidden cursor-pointer rounded-3xl",
-        "card-glow shine-on-hover animate-pop-in",
-        "transition-all duration-300 hover:scale-[1.03] active:scale-[0.99]",
-        "border-0 p-5 flex items-center gap-4 shadow-md",
+        "group relative flex min-h-[164px] cursor-pointer flex-col justify-between overflow-hidden rounded-[1.6rem] border border-white/70 p-4 shadow-md",
+        "transition-all duration-200 hover:-translate-y-1 hover:shadow-xl active:scale-[0.98]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
         bgColor,
         className
       )}
     >
-      {/* soft gradient sheen */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
-
-      <div className="relative z-10 flex items-center gap-4 flex-1">
-        <div className="w-16 h-16 bg-card rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0 ring-2 ring-white/60 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-          {icon}
-        </div>
-        
-        <div className="flex flex-col">
-          <h3 className="text-xl font-extrabold leading-tight tracking-tight">{title}</h3>
-          <p className="text-sm opacity-80 mt-1 font-medium">{subtitle}</p>
-        </div>
-      </div>
-
-      <div className="relative z-10 w-9 h-9 rounded-full bg-card/70 flex items-center justify-center shadow-sm transition-all duration-300 group-hover:translate-x-1 group-hover:bg-card">
-        <ChevronRight className="w-5 h-5 text-foreground/70" />
-      </div>
-      
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/55 via-transparent to-black/5" />
       {decorativeElements && (
-        <div className="absolute right-10 top-0 bottom-0 opacity-10 text-7xl font-black flex items-center transition-transform duration-500 group-hover:scale-125 group-hover:opacity-20">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 -right-2 text-7xl font-black opacity-[0.12] transition-transform duration-300 group-hover:scale-110">
           {decorativeElements}
         </div>
       )}
+      <div className="relative z-10 flex items-start justify-between gap-2">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/85 shadow-sm ring-1 ring-white/80">
+          {icon}
+        </div>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/70 text-foreground/65 shadow-sm transition-transform group-hover:translate-x-0.5">
+          <ChevronRight className="h-4 w-4" />
+        </span>
+      </div>
+      <div className="relative z-10 mt-4 min-w-0">
+        <h3 className="text-base font-extrabold leading-tight tracking-tight sm:text-lg">{title}</h3>
+        <p className="mt-1 text-xs font-medium leading-snug opacity-75 sm:text-sm">{subtitle}</p>
+      </div>
     </Card>
   );
 };

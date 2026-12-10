@@ -29,6 +29,7 @@ import ParentDashboard from "./pages/ParentDashboard";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
 import AuthPage from "./pages/AuthPage";
+import FreeTrialPage from "./pages/FreeTrialPage";
 import JoinPage from "./pages/JoinPage";
 import SettingsPage from "./pages/SettingsPage";
 import DeleteAccountPage from "./pages/DeleteAccountPage";
@@ -213,6 +214,7 @@ const AppContent = () => (
           <Routes>
             {/* Публичные роуты */}
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/free-trial" element={<FreeTrialPage />} />
             <Route path="/checkout" element={<Suspense fallback={<LoadingScreen />}>{import.meta.env.VITE_PADDLE_MEMBERSHIP_ENABLED === 'true' ? <MembershipPage /> : <CheckoutPage />}</Suspense>} />
             <Route path="/membership" element={<Suspense fallback={<LoadingScreen />}><MembershipPage /></Suspense>} />
             <Route path="/welcome" element={<Suspense fallback={<LoadingScreen />}><BillingWelcomePage /></Suspense>} />

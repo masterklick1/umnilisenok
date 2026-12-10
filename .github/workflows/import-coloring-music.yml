@@ -5,7 +5,6 @@ on:
       - feature/coloring-offline-music
     paths:
       - ".github/workflows/import-coloring-music.yml"
-      - "src/components/creativity/ColoringMusicPlayer.tsx"
 permissions:
   contents: write
 jobs:
@@ -16,41 +15,20 @@ jobs:
         with:
           ref: feature/coloring-offline-music
           token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Download shared audio folder
+      - name: Download the three licensed tracks
         run: |
-          python -m pip install --disable-pip-version-check gdown
-          mkdir -p /tmp/coloring-music public/audio/coloring
-          gdown --folder "https://drive.google.com/drive/folders/14jNFEvRDNTHv_CiXpydCfdZKrReNBjEa" -O /tmp/coloring-music --remaining-ok
-      - name: Validate and stage tracks
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import shutil, sys
-          root = Path("/tmp/coloring-music")
-          files = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".mp3"]
-          mapping = {
-              "sunny-steps.mp3": ("sunny-steps.mp3",),
-              "snack-time.mp3": ("snack-time.mp3",),
-              "wildflower-road.mp3": ("wildflower-road.mp3",),
-          }
-          for target, aliases in mapping.items():
-              matches = [p for p in files if p.name.lower() in aliases]
-              if len(matches) != 1:
-                  print(f"Expected exactly one {target}, found {[p.name for p in matches]}")
-                  sys.exit(1)
-              shutil.copy2(matches[0], Path("public/audio/coloring") / target)
-          for p in Path("public/audio/coloring").glob("*.mp3"):
-              if p.stat().st_size < 100_000:
-                  raise SystemExit(f"Audio file unexpectedly small: {p}")
-          PY
+          mkdir -p public/audio/coloring
+          curl -fL --retry 3 "https://sheetsound.com/media/music/sunny-steps.mp3?v=5a3202f915e7" -o public/audio/coloring/sunny-steps.mp3
+          curl -fL --retry 3 "https://sheetsound.com/media/music/snack-time.mp3" -o public/audio/coloring/snack-time.mp3
+          curl -fL --retry 3 "https://sheetsound.com/media/music/wildflower-road.mp3" -o public/audio/coloring/wildflower-road.mp3
+          test "$(stat -c%s public/audio/coloring/sunny-steps.mp3)" -gt 100000
+          test "$(stat -c%s public/audio/coloring/snack-time.mp3)" -gt 100000
+          test "$(stat -c%s public/audio/coloring/wildflower-road.mp3)" -gt 100000
       - name: Remove one-time importer and commit offline assets
         run: |
           rm .github/workflows/import-coloring-music.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/audio/coloring .github/workflows/import-coloring-music.yml
-          git commit -m "Add offline coloring background music"
+          git commit -m "Bundle licensed offline coloring music"
           git push origin HEAD:feature/coloring-offline-music

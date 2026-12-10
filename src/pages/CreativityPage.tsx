@@ -14,7 +14,7 @@ const CreativityPage = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   useActivityTracker();
-  const [activeTab, setActiveTab] = useState("draw");
+  const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") === "coloring" ? "coloring" : "draw");
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-background pb-8">

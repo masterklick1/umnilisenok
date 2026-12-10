@@ -9,6 +9,8 @@ import { saveDrawing, useGalleryOwner, type Drawing } from "@/lib/drawing-galler
 import { NUMBERED_COLORINGS, type NumberedColoring } from "./numbered-coloring";
 import { FreehandDrawingLayer, type BrushStroke } from "./FreehandDrawingLayer";
 import { COLORING_SCENES, type ColoringImage } from "./coloring-scenes";
+import { EXTRA_COLORING_SCENES } from "./coloring-world-extra";
+import { COLORING_WORLD_CATEGORIES } from "./coloring-world-categories";
 import { ColoringMusicPlayer } from "./ColoringMusicPlayer";
 
 const COLORING_IMAGES: ColoringImage[] = [
@@ -236,8 +238,9 @@ const COLORING_IMAGES: ColoringImage[] = [
 
 const LEVELS: { title: string; images: (ColoringImage | NumberedColoring)[] }[] = [
   { title: "Лёгкие", images: COLORING_IMAGES },
-  { title: "С деталями", images: COLORING_SCENES },
+  { title: "С деталями", images: [...COLORING_SCENES, ...EXTRA_COLORING_SCENES] },
   { title: "По номерам", images: NUMBERED_COLORINGS },
+  { title: "Мир раскрасок", images: [...COLORING_IMAGES, ...COLORING_SCENES, ...EXTRA_COLORING_SCENES] },
 ];
 
 async function renderColoring(image: ColoringImage, colors: Record<number, string>, strokeWidth: number, brushStrokes: BrushStroke[] = []) {
@@ -280,6 +283,7 @@ export const ColoringBook = () => {
   const [hint, setHint] = useState<number | null>(null);
   const [selectedColor, setSelectedColor] = useState("#FF0000");
   const [levelIndex, setLevelIndex] = useState(0);
+  const [worldCategory, setWorldCategory] = useState<string>(COLORING_WORLD_CATEGORIES[0].id);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [painted, setPainted] = useState<Record<string, Record<number, string>>>({});
   const [history, setHistory] = useState<Record<string, Record<number, string>[]>>({});
@@ -291,7 +295,9 @@ export const ColoringBook = () => {
   const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
 
   const activeLevel = LEVELS[levelIndex] ?? LEVELS[0];
-  const { images } = activeLevel;
+  const images = levelIndex === 3
+    ? activeLevel.images.filter((image) => COLORING_WORLD_CATEGORIES.find((category) => category.id === worldCategory)?.imageIds.includes(image.id))
+    : activeLevel.images;
   const activeImageIndex = Math.min(Math.max(currentImageIndex, 0), images.length - 1);
   const pickerImages = images.filter((image) => !favoritesOnly || favorites.includes(image.id));
   const currentImage = images[activeImageIndex] ?? COLORING_IMAGES[0];
@@ -404,6 +410,17 @@ export const ColoringBook = () => {
           </Button>
         ))}
       </div>
+
+      {levelIndex === 3 && (
+        <div className="flex w-full flex-wrap justify-center gap-2" aria-label={t("Категории раскрасок", "Coloring categories")}>
+          {COLORING_WORLD_CATEGORIES.map((category) => (
+            <Button key={category.id} size="sm" variant={worldCategory === category.id ? "default" : "outline"}
+              aria-pressed={worldCategory === category.id} onClick={() => { setWorldCategory(category.id); setCurrentImageIndex(0); setFavoritesOnly(false); }}>
+              {label(category.title)} · {category.imageIds.length}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <div className="flex w-full max-w-xl items-center justify-between gap-2">
         <Button variant="outline" size="icon" aria-label={t("Предыдущая раскраска", "Previous coloring page")} disabled={saveStatus === "saving"} onClick={() => move(-1)}>

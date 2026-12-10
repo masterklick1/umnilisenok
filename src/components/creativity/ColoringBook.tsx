@@ -278,11 +278,11 @@ export const ColoringBook = () => {
   const [brushWidth, setBrushWidth] = useState(4);
   const [brushStrokes, setBrushStrokes] = useState<Record<string, BrushStroke[]>>({});
   const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
-  const currentStrokes = brushStrokes[currentImage.id] ?? [];
 
   const { images } = LEVELS[levelIndex];
   const currentImage = images[currentImageIndex];
   const coloredPaths = painted[currentImage.id];
+  const currentStrokes = brushStrokes[currentImage.id] ?? [];
 
   const numbered = "labels" in currentImage ? currentImage : null;
   const strokeWidth = levelIndex === 0 ? 2 : 1.35;
@@ -346,7 +346,9 @@ export const ColoringBook = () => {
   const visibleColors = showSample ? sampleColors : (coloredPaths ?? {});
   const undo = () => {
     if (toolMode === "brush" && currentStrokes.length) {
-      setBrushStrokes((items) => ({ ...items, [currentImage.id]: currentStrokes.slice(0, -1) }));
+      const previous = brushHistory[currentImage.id] ?? [];
+      setBrushHistory((items) => ({ ...items, [currentImage.id]: previous.slice(0, -1) }));
+      setBrushStrokes((items) => ({ ...items, [currentImage.id]: previous.length ? previous[previous.length - 1] : currentStrokes.slice(0, -1) }));
       delete drafts.current[saveKey];
       setSaved((items) => ({ ...items, [saveKey]: false }));
       setSaveStatus("idle");

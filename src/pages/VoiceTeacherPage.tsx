@@ -45,7 +45,7 @@ const LESSONS: Lesson[] = [
     round("🧸", "мишка", "teddy bear", "Что это? Скажи: мишка.", "What is it? Say: teddy bear.", "Это мишка!", "It’s a teddy bear!", ["мишка","медведь","медвежонок"], ["teddy bear","bear"], choice("🧸","мишка","teddy bear"), choice("⚽","мяч","ball")),
   ]},
   { id: "actions", title: { ru: "Что делает мишка?", en: "What is the teddy doing?" }, rounds: [
-    round("😴", "спит", "sleeping", "Что делает мишка?", "What is the teddy doing?", "Мишка спит.", "The teddy is sleeping.", ["спит","мишka спит"], ["sleeping","he is sleeping","the teddy is sleeping"], choice("😴","спит","sleeping"), choice("🍎","ест","eating")),
+    round("😴", "спит", "sleeping", "Что делает мишка?", "What is the teddy doing?", "Мишка спит.", "The teddy is sleeping.", ["спит","мишка спит"], ["sleeping","he is sleeping","the teddy is sleeping"], choice("😴","спит","sleeping"), choice("🍎","ест","eating")),
     round("🍎", "ест", "eating", "Что делает мишка?", "What is the teddy doing?", "Мишка ест.", "The teddy is eating.", ["ест","мишка ест"], ["eating","he is eating","the teddy is eating"], choice("🍎","ест","eating"), choice("⚽","играет","playing")),
     round("⚽", "играет", "playing", "Что делает мишка?", "What is the teddy doing?", "Мишка играет.", "The teddy is playing.", ["играет","мишка играет"], ["playing","he is playing","the teddy is playing"], choice("⚽","играет","playing"), choice("😴","спит","sleeping")),
   ]},

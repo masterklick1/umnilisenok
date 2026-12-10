@@ -17,7 +17,7 @@ const TITLES: Record<number, [string,string]> = {1:["Малыш-математи
 const COLOR: Record<string,string> = {red:"красный",blue:"синий",yellow:"жёлтый",green:"зелёный",orange:"оранжевый",purple:"фиолетовый"};
 const SHAPE: Record<string,string> = {circle:"🔵",square:"🟦",triangle:"🔺",star:"⭐",cube:"🎲",sphere:"⚽",pyramid:"🔺",cylinder:"🥫"};
 
-export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>void }) {
+export function SecureMathLevel({ level, onBack, initialExerciseType }: { level: 1|2|3|4; onBack:()=>void; initialExerciseType?: MathExerciseType }) {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   const { session, busy, error, startSession, submitAnswer, clearSession } = useSecureMathSession();
@@ -26,7 +26,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   const [selected,setSelected] = useState<number[]>([]);
   const [feedback,setFeedback] = useState<string|null>(null);
   const [done,setDone] = useState(false);
-  const [activeLesson,setActiveLesson] = useState<MathExerciseType | null>(null);
+  const [activeLesson,setActiveLesson] = useState<MathExerciseType | null>(initialExerciseType ?? null);
   const [practicePassed,setPracticePassed] = useState(false);
   const [practiceFeedback,setPracticeFeedback] = useState<string | null>(null);
   const items = LEVEL_TYPES[level].map((item) => ({ ...item, title: t(item.title, ({ "Кормление животных": "Feed the animals", "Найди пару": "Find a match", "Сортировка": "Sorting", "Больше-меньше": "More or less", "Цвета": "Colors", "Большой-маленький": "Big and small", "Счёты-абак": "Abacus", "Строим домики": "Number houses", "Объёмные фигуры": "3D shapes", "Узоры": "Patterns", "Соседи числа": "Number neighbors", "Сравни числа": "Compare numbers", "Счёт до 20": "Counting to 20", "Решаем задачи": "Word problems", "Измеряем": "Measurement", "Графики": "Charts", "Удвоение": "Doubles", "Найди пропуск": "Find the missing number", "Чётные и нечётные": "Even and odd", "Умножение": "Multiplication", "Головоломки": "Puzzles", "Пространство": "Spatial reasoning", "Деление": "Division", "Сложение до 100": "Addition to 100" } as Record<string,string>)[item.title] ?? item.title) }));

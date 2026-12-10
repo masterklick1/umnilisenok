@@ -1,2 +1,3 @@
 import { SecureMathLevel } from "./SecureMathLevel";
-export const Level3Exercises = ({ onBack }: { onBack: () => void }) => <SecureMathLevel level={3} onBack={onBack} />;
+import type { MathExerciseType } from "@/hooks/useSecureMathSession";
+export const Level3Exercises = ({ onBack, initialExerciseType }: { onBack: () => void; initialExerciseType?: MathExerciseType }) => <SecureMathLevel initialExerciseType={initialExerciseType} level={3} onBack={onBack} />;

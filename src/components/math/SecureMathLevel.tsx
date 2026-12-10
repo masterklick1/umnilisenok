@@ -70,13 +70,16 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     if (!session || busy || done) return;
     try {
       const result = await submitAnswer(value);
-      setTotal(v=>v+1);
       if (result.correct) {
-        setScore(v=>v+1); setDone(true); setFeedback(t("Правильно! Молодец! +1 ⭐","+1 ⭐ Correct! Well done!"));
+        setTotal(v=>v+1);
+        setScore(v=>v+1); setDone(true); setSelected([]); setFeedback(t("Правильно! Молодец! +1 ⭐","+1 ⭐ Correct! Well done!"));
         toast({title:t("Правильно!","Correct!"),description:t("+1 звезда и 10 опыта","+1 star and 10 XP")});
       } else if (result.session_status === "failed") {
-        setDone(true); setFeedback(t("Попытки закончились. Попробуем новое задание!","No attempts left. Let's try a new exercise!"));
+        setTotal(v=>v+1);
+        setDone(true); setSelected([]); setFeedback(t("Попытки закончились. Попробуем новое задание!","No attempts left. Let's try a new exercise!"));
       } else {
+        // A wrong ordered sequence must be fully retryable: unlock every item.
+        setSelected([]);
         setFeedback(t(`Неверно. Осталось попыток: ${result.remaining_attempts}`,`Not quite. Attempts left: ${result.remaining_attempts}`));
       }
     } catch(e) {

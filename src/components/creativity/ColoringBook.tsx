@@ -3,7 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColorPalette } from "./ColorPalette";
-import { ChevronLeft, ChevronRight, Images, RotateCcw, Save } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, RotateCcw, Save, Eraser, Printer, Eye, Undo2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { saveDrawing, useGalleryOwner, type Drawing } from "@/lib/drawing-gallery";
 import { NUMBERED_COLORINGS, type NumberedColoring } from "./numbered-coloring";
@@ -269,6 +269,9 @@ export const ColoringBook = () => {
   const [levelIndex, setLevelIndex] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [painted, setPainted] = useState<Record<string, Record<number, string>>>({});
+  const [history, setHistory] = useState<Record<string, Record<number, string>[]>>({});
+  const [eraser, setEraser] = useState(false);
+  const [showSample, setShowSample] = useState(false);
 
   const { images } = LEVELS[levelIndex];
   const currentImage = images[currentImageIndex];
@@ -280,6 +283,7 @@ export const ColoringBook = () => {
   const hasPaint = !!coloredPaths && Object.keys(coloredPaths).length > 0;
 
   const changePaint = (colors: Record<number, string>) => {
+    setHistory((prev) => ({ ...prev, [currentImage.id]: [...(prev[currentImage.id] ?? []).slice(-29), { ...(painted[currentImage.id] ?? {}) }] }));
     delete drafts.current[saveKey];
     setSaved((prev) => ({ ...prev, [saveKey]: false }));
     setSaveStatus("idle");
@@ -293,7 +297,7 @@ export const ColoringBook = () => {
       if (!coloredPaths?.[index]) setHint(required);
       return;
     }
-    const color = numbered ? numbered.palette[selectedNumber - 1] : selectedColor;
+    const color = eraser ? "#ffffff" : numbered ? numbered.palette[selectedNumber - 1] : selectedColor;
     setHint(null);
     if (coloredPaths?.[index] !== color) changePaint({ ...coloredPaths, [index]: color });
   };
@@ -328,7 +332,29 @@ export const ColoringBook = () => {
     }
   };
 
+
   const move = (direction: number) => selectImage((currentImageIndex + direction + images.length) % images.length);
+  const sampleColors = Object.fromEntries(currentImage.paths.map((_, index) => [index, ["#F6B73C", "#78C9A5", "#F28A8A", "#83B8E8", "#B69AE8", "#F5D76E"][index % 6]]));
+  const visibleColors = showSample ? sampleColors : (coloredPaths ?? {});
+  const undo = () => {
+    const previous = history[currentImage.id];
+    if (!previous?.length) return;
+    setHistory((items) => ({ ...items, [currentImage.id]: previous.slice(0, -1) }));
+    delete drafts.current[saveKey];
+    setSaved((items) => ({ ...items, [saveKey]: false }));
+    setPainted((items) => ({ ...items, [currentImage.id]: previous[previous.length - 1] }));
+    setSaveStatus("idle");
+  };
+  const printPages = () => {
+    const popup = window.open("", "_blank");
+    if (!popup) return;
+    const svg = (colors: Record<number, string>) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">' + currentImage.paths.map((path, i) => '<path d="' + path + '" fill="' + (colors[i] ?? "#fff") + '" stroke="#202234" stroke-width="' + strokeWidth + '"/>').join("") + '</svg>';
+    const title = label(currentImage.name).replace(/[<>&"]/g, "");
+    popup.document.write('<html><head><title>' + title + '</title><style>@page{size:A4;margin:15mm}body{font-family:Arial}.page{height:265mm;display:flex;flex-direction:column;justify-content:center;align-items:center;page-break-after:always}.page:last-child{page-break-after:auto}svg{width:100%}h1{font-size:22px}</style></head><body><section class="page"><h1>' + title + ' — ' + t("Цветной образец", "Color example") + '</h1>' + svg(sampleColors) + '</section><section class="page"><h1>' + title + ' — ' + t("Раскрась сам!", "Color it yourself!") + '</h1>' + svg({}) + '</section></body></html>');
+    popup.document.close();
+    popup.focus();
+    popup.onload = () => popup.print();
+  };
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -383,9 +409,11 @@ export const ColoringBook = () => {
         </DialogContent>
       </Dialog>
 
-      <p className="text-center text-sm text-muted-foreground">
-        {numbered ? t("Выбери краску с таким же номером, как на рисунке.", "Pick the paint with the same number as the section in the picture.") : t("Выбери цвет и нажми на деталь рисунка.", "Choose a color and tap part of the picture.")}
-      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button variant={showSample ? "default" : "outline"} onClick={() => setShowSample((v) => !v)}><Eye className="mr-2 h-4 w-4" />{showSample ? t("Вернуться к раскрашиванию", "Back to coloring") : t("Показать цветной образец", "Show color example")}</Button>
+        <Button variant="outline" onClick={printPages}><Printer className="mr-2 h-4 w-4" />{t("Печать / PDF (2 страницы)", "Print / PDF (2 pages)")}</Button>
+      </div>
+      <p className="text-center text-sm text-muted-foreground">{showSample ? t("Цветной пример этой картинки.", "A colored example of this picture.") : numbered ? t("Выбери краску с таким же номером, как на рисунке.", "Pick the paint with the same number as the section in the picture.") : t("Выбери цвет и нажми на деталь рисунка.", "Choose a color and tap part of the picture.")}</p>
       {numbered ? (
         <div className="flex flex-wrap justify-center gap-2">
           {numbered.palette.map((color, index) => (
@@ -398,7 +426,8 @@ export const ColoringBook = () => {
             </Button>
           ))}
         </div>
-      ) : <ColorPalette selectedColor={selectedColor} onColorSelect={setSelectedColor} />}
+      ) : <ColorPalette selectedColor={selectedColor} onColorSelect={(color) => { setSelectedColor(color); setEraser(false); }} />}
+      {!numbered && !showSample && <Button variant={eraser ? "default" : "outline"} onClick={() => setEraser((v) => !v)}><Eraser className="mr-2 h-4 w-4" />{eraser ? t("Ластик включён", "Eraser on") : t("Ластик", "Eraser")}</Button>}
       {hint !== null && <p role="status">{t("Для этой детали нужен цвет №", "This section uses color number")} {hint}.</p>}
 
       <div className="w-full max-w-xl overflow-hidden rounded-2xl border-4 border-primary/20 bg-white shadow-sm">
@@ -407,12 +436,12 @@ export const ColoringBook = () => {
             <path
               key={index}
               d={path}
-              fill={coloredPaths?.[index] || "#ffffff"}
+              fill={visibleColors[index] || "#ffffff"}
               stroke="#202234"
               strokeWidth={strokeWidth}
               strokeLinejoin="round"
-              onClick={() => handlePathClick(index)}
-              className="cursor-pointer"
+              onClick={() => { if (!showSample) handlePathClick(index); }}
+              className={showSample ? "" : "cursor-pointer"}
             />
           ))}
           {numbered?.labels.map(({ x, y, number }, index) => !coloredPaths?.[index] && (
@@ -426,7 +455,8 @@ export const ColoringBook = () => {
         <p role="status" className="font-semibold">{t("Готово! Все детали раскрашены.", "Done! You colored the whole picture.")}</p>
       )}
       <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="outline" disabled={!hasPaint || saveStatus === "saving"} onClick={() => { changePaint({}); setHint(null); }}>
+        <Button variant="outline" disabled={!history[currentImage.id]?.length || saveStatus === "saving" || showSample} onClick={undo}><Undo2 className="mr-2 h-4 w-4" />{t("Отменить", "Undo")}</Button>
+        <Button variant="outline" disabled={!hasPaint || saveStatus === "saving" || showSample} onClick={() => { changePaint({}); setHint(null); }}>
           <RotateCcw className="mr-2 h-4 w-4" /> {t("Очистить", "Clear")}
         </Button>
         <Button disabled={!owner || !hasPaint || saveStatus === "saving" || !!saved[saveKey]} onClick={() => void save()}>

@@ -15,7 +15,7 @@ const levelColors: Record<number, string> = {
 };
 
 export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: () => void; onStartPractice: (level: 1 | 2 | 3 | 4) => void }) {
-  const { t, language } = useLanguage();
+  const { t, language, label } = useLanguage();
   const [levelNumber, setLevelNumber] = useState<1 | 2 | 3 | 4>(1);
   const [unitId, setUnitId] = useState<string | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
@@ -72,7 +72,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
           {MATH_CURRICULUM.map((item) => (
             <button key={item.level} type="button" onClick={() => selectLevel(item.level)} className={`rounded-2xl border-2 p-4 text-left transition-all ${levelNumber === item.level ? "border-primary shadow-md ring-2 ring-primary/20" : "border-border bg-card hover:border-primary/50"}`}>
               <div className="text-3xl">{["🐣", "🏗️", "🧮", "🎓"][item.level - 1]}</div>
-              <div className="mt-2 text-xs text-muted-foreground">{item.age}</div>
+              <div className="mt-2 text-xs text-muted-foreground">{label(item.age)}</div>
               <div className="font-bold">{t(item.title, ["First Steps", "Young Builder", "Smart Mathematician", "Number Master"][item.level - 1])}</div>
             </button>
           ))}
@@ -81,7 +81,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
         {!unit ? (
           <>
             <Card className={`mb-5 border-2 p-5 ${levelColors[levelNumber]}`}>
-              <h2 className="text-xl font-bold">{t(level.title, ["Первые шаги", "Юный строитель", "Умный математик", "Мастер чисел"][levelNumber - 1])}</h2>
+              <h2 className="text-xl font-bold">{t(level.title, ["First Steps", "Young Builder", "Smart Mathematician", "Number Master"][levelNumber - 1])}</h2>
               <p className="mt-1 text-muted-foreground">{t(level.description, [
                 "Early mathematical discoveries through play, language, movement and real objects.",
                 "Confident counting to 10, number relationships, addition models and spatial exploration.",
@@ -91,7 +91,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
               <h3 className="mt-4 font-semibold">{t("Чему научится ребёнок", "Learning outcomes")}</h3>
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                 {level.units.flatMap((item) => item.outcomes.slice(0, 1)).slice(0, 6).map((outcome, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{outcome}</li>
+                  <li key={index} className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{label(outcome)}</li>
                 ))}
               </ul>
             </Card>
@@ -101,8 +101,8 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
                   <div className="flex items-start gap-3">
                     <div className="text-3xl">{item.emoji}</div>
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold">{item.title}</div>
-                      <div className="mt-1 text-xs text-muted-foreground">{item.strand} · {item.lessons.length} {t("урока", "lessons")}</div>
+                      <div className="font-bold">{label(item.title)}</div>
+                      <div className="mt-1 text-xs text-muted-foreground">{label(item.strand)} · {item.lessons.length} {t("урока", "lessons")}</div>
                     </div>
                     <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
                   </div>
@@ -114,17 +114,17 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
         ) : (
           <>
             <Card className="mb-5 p-5">
-              <div className="flex items-center gap-3"><span className="text-4xl">{unit.emoji}</span><div><h2 className="text-xl font-bold">{unit.title}</h2><p className="text-sm text-muted-foreground">{unit.strand}</p></div></div>
+              <div className="flex items-center gap-3"><span className="text-4xl">{unit.emoji}</span><div><h2 className="text-xl font-bold">{label(unit.title)}</h2><p className="text-sm text-muted-foreground">{label(unit.strand)}</p></div></div>
               <h3 className="mt-4 font-semibold">{t("Результаты обучения", "Learning outcomes")}</h3>
-              <ul className="mt-2 grid gap-2 sm:grid-cols-2">{unit.outcomes.map((outcome) => <li key={outcome} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{outcome}</li>)}</ul>
+              <ul className="mt-2 grid gap-2 sm:grid-cols-2">{unit.outcomes.map((outcome) => <li key={outcome} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{label(outcome)}</li>)}</ul>
             </Card>
             <div className="mb-5 grid gap-2 sm:grid-cols-3">
-              {unit.lessons.map((item, index) => <button key={item.title} type="button" onClick={() => selectLesson(index)} aria-pressed={lessonIndex === index} className={`rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${lessonIndex === index ? "border-primary bg-primary/10" : "border-border bg-card"}`}><div className="text-xs text-muted-foreground">{t("Урок", "Lesson")} {index + 1}</div><div className="font-semibold">{item.title}</div></button>)}
+              {unit.lessons.map((item, index) => <button key={item.title} type="button" onClick={() => selectLesson(index)} aria-pressed={lessonIndex === index} className={`rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${lessonIndex === index ? "border-primary bg-primary/10" : "border-border bg-card"}`}><div className="text-xs text-muted-foreground">{t("Урок", "Lesson")} {index + 1}</div><div className="font-semibold">{label(item.title)}</div></button>)}
             </div>
             {lesson && <Card className="p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><Badge variant="outline">{t("Урок", "Lesson")} {lessonIndex + 1} / {unit.lessons.length}</Badge><h3 className="mt-2 text-2xl font-bold">{lesson.title}</h3></div><Button size="sm" variant="outline" onClick={() => void speak(lesson.explanation, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="mr-2 h-4 w-4" />{t("Послушать", "Listen")}</Button></div>
-              <div className="mt-4 rounded-xl bg-primary/5 p-4"><div className="text-sm font-semibold text-primary">{t("Цель урока", "Lesson objective")}</div><p className="mt-1">{lesson.objective}</p></div>
-              <p className="mt-4 leading-relaxed">{lesson.explanation}</p>
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><Badge variant="outline">{t("Урок", "Lesson")} {lessonIndex + 1} / {unit.lessons.length}</Badge><h3 className="mt-2 text-2xl font-bold">{label(lesson.title)}</h3></div><Button size="sm" variant="outline" onClick={() => void speak(lesson.explanation, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="mr-2 h-4 w-4" />{t("Послушать", "Listen")}</Button></div>
+              <div className="mt-4 rounded-xl bg-primary/5 p-4"><div className="text-sm font-semibold text-primary">{t("Цель урока", "Lesson objective")}</div><p className="mt-1">{label(lesson.objective)}</p></div>
+              <p className="mt-4 leading-relaxed">{label(lesson.explanation)}</p>
               <div className="mt-4 rounded-xl border bg-muted/30 p-3" role="status" aria-live="polite">
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-semibold">{t("Практика урока", "Lesson practice")}</span>
@@ -137,7 +137,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
               </div>
               <h4 className="mt-5 font-bold">{t("Попробуй выполнить", "Try these activities")}</h4>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {lesson.activities.map((activity, index) => <div key={activity.title} className="rounded-xl border bg-card p-4"><div className="text-xs font-semibold text-primary">{t("Практика", "Practice")} {index + 1}</div><div className="mt-1 font-bold">{activity.title}</div><p className="mt-2 text-sm text-muted-foreground">{activity.prompt}</p><div className="mt-3 text-xs">{t("Развиваемый навык", "Skill")}: <span className="font-medium">{activity.skill}</span></div><Button type="button" size="sm" variant={triedActivities.includes(activity.title) ? "secondary" : "outline"} className="mt-4 w-full" aria-pressed={triedActivities.includes(activity.title)} onClick={() => toggleActivity(activity.title)}>{triedActivities.includes(activity.title) ? t("Попробовал", "Tried") + " ✓" : t("Отметить выполненным", "Mark as tried")}</Button></div>)}
+                {lesson.activities.map((activity, index) => <div key={activity.title} className="rounded-xl border bg-card p-4"><div className="text-xs font-semibold text-primary">{t("Практика", "Practice")} {index + 1}</div><div className="mt-1 font-bold">{label(activity.title)}</div><p className="mt-2 text-sm text-muted-foreground">{label(activity.prompt)}</p><div className="mt-3 text-xs">{t("Развиваемый навык", "Skill")}: <span className="font-medium">{label(activity.skill)}</span></div><Button type="button" size="sm" variant={triedActivities.includes(activity.title) ? "secondary" : "outline"} className="mt-4 w-full" aria-pressed={triedActivities.includes(activity.title)} onClick={() => toggleActivity(activity.title)}>{triedActivities.includes(activity.title) ? t("Попробовал", "Tried") + " ✓" : t("Отметить выполненным", "Mark as tried")}</Button></div>)}
               </div>
               <div className="mt-5 flex flex-col gap-3">
                 <Button type="button" onClick={() => onStartPractice(levelNumber)} className="w-full">

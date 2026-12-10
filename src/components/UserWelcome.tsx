@@ -6,7 +6,7 @@ interface UserWelcomeProps {
 export const UserWelcome = ({ name }: UserWelcomeProps) => {
   const { t } = useLanguage();
   return (
-    <div className="relative flex items-center justify-center gap-3 p-4 rounded-3xl shadow-lg bg-gradient-to-r from-primary/15 via-card to-secondary/15 ring-1 ring-white/50 overflow-hidden">
+    <div className="relative flex items-center justify-center gap-3 overflow-hidden rounded-3xl border border-white/60 bg-white/25 p-4 shadow-[0_12px_36px_rgba(38,55,120,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl">
       <span className="text-3xl hover-wiggle">👋</span>
       <div className="text-center">
         <div className="font-extrabold text-xl">

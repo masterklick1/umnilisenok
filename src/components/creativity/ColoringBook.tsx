@@ -9,6 +9,7 @@ import { saveDrawing, useGalleryOwner, type Drawing } from "@/lib/drawing-galler
 import { NUMBERED_COLORINGS, type NumberedColoring } from "./numbered-coloring";
 import { FreehandDrawingLayer, type BrushStroke } from "./FreehandDrawingLayer";
 import { COLORING_SCENES, type ColoringImage } from "./coloring-scenes";
+import { ColoringMusicPlayer } from "./ColoringMusicPlayer";
 
 const COLORING_IMAGES: ColoringImage[] = [
   {
@@ -375,6 +376,7 @@ export const ColoringBook = () => {
 
   return (
     <div className="flex flex-col items-center gap-4">
+      <ColoringMusicPlayer />
       <div className="flex flex-wrap justify-center gap-2">
         {LEVELS.map((level, index) => (
           <Button key={label(level.title)} variant={index === levelIndex ? "default" : "outline"}

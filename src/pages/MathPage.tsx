@@ -9,6 +9,7 @@ import { Level1Exercises } from "@/components/math/Level1Exercises";
 import { Level2Exercises } from "@/components/math/Level2Exercises";
 import { Level3Exercises } from "@/components/math/Level3Exercises";
 import { Level4Exercises } from "@/components/math/Level4Exercises";
+import { MathCurriculumExplorer } from "@/components/math/MathCurriculumExplorer";
 
 const levels = [
   {
@@ -54,6 +55,7 @@ export default function MathPage() {
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+  const [showCurriculum, setShowCurriculum] = useState(false);
 
   const renderLevelContent = () => {
     switch (selectedLevel) {
@@ -72,6 +74,16 @@ export default function MathPage() {
 
   if (selectedLevel) {
     return renderLevelContent();
+  }
+
+  if (showCurriculum) {
+    return <MathCurriculumExplorer
+      onBack={() => setShowCurriculum(false)}
+      onStartPractice={(level) => {
+        setShowCurriculum(false);
+        setSelectedLevel(level);
+      }}
+    />;
   }
 
   return (
@@ -94,6 +106,12 @@ export default function MathPage() {
           <p className="text-lg text-muted-foreground">
             {t("Выбери свой уровень и начни приключение!", "Choose a level to start your adventure!")}
           </p>
+        </div>
+
+        <div className="mb-6 flex justify-center">
+          <Button variant="outline" size="lg" onClick={() => setShowCurriculum(true)} className="rounded-2xl">
+            📚 {t("Полная программа обучения", "Full learning curriculum")}
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

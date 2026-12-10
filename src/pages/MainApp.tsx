@@ -272,9 +272,9 @@ export const MainApp = () => {
           
           <SubjectCard
             icon={<Palette className="w-8 h-8 text-purple-600" />}
-            title={t("Творчество", "Arts and crafts")}
-            subtitle={t("Рисуем и красим", "Draw and color")}
-            onClick={() => navigate("/creativity")}
+            title={t("Раскраски и творчество", "Coloring and creativity")}
+            subtitle={t("Раскрашивай, рисуй и печатай", "Color, draw and print")}
+            onClick={() => navigate("/creativity?tab=coloring")}
             bgColor="bg-gradient-to-br from-purple-100 to-pink-100"
             decorativeElements="🎨"
           />

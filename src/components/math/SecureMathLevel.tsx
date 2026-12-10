@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Volume2 } from "lucide-react";
+import { speak } from "@/lib/sound";
 import { useToast } from "@/hooks/use-toast";
 import { useSecureMathSession, type MathExerciseType } from "@/hooks/useSecureMathSession";
 
@@ -17,7 +18,7 @@ const COLOR: Record<string,string> = {red:"красный",blue:"синий",yel
 const SHAPE: Record<string,string> = {circle:"🔵",square:"🟦",triangle:"🔺",star:"⭐",cube:"🎲",sphere:"⚽",pyramid:"🔺",cylinder:"🥫"};
 
 export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>void }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const { session, busy, error, startSession, submitAnswer, clearSession } = useSecureMathSession();
   const [score,setScore] = useState(0);
@@ -28,6 +29,18 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   const items = LEVEL_TYPES[level];
   const p = session?.presentation ?? {};
   const type = session?.exercise_type;
+  const speechPrompt = (() => {
+    if (level !== 1 || !type) return null;
+    const prompts: Partial<Record<MathExerciseType, [string, string]>> = {
+      count: ["Посчитай предметы и выбери правильное число.", "Count the objects and choose the correct number."],
+      shapes: ["Посмотри на фигуру и найди такую же.", "Look at the shape and find the matching one."],
+      sort: ["Нажимай на кружки от самого маленького к самому большому.", "Tap the circles from the smallest to the biggest."],
+      compare: ["Посмотри на два количества. Выбери, где больше.", "Look at the two amounts. Choose the bigger one."],
+      colors: ["Послушай название цвета и найди его.", "Listen to the color and find it."],
+      bigsmall: ["Посмотри внимательно и выбери предмет нужного размера.", "Look carefully and choose the object with the requested size."],
+    };
+    return prompts[type] ?? null;
+  })();
 
   const begin = async (exercise: MathExerciseType) => {
     setSelected([]); setFeedback(null); setDone(false);
@@ -67,10 +80,10 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     switch(type) {
       case "count": case "abacus": return <><h2 className="text-2xl font-bold mb-5">{t("Сколько предметов?","How many items?")}</h2><div className="text-5xl mb-6">{field("emoji","🟠").repeat(Math.min(20,Number(p.count)||1))}</div></>;
       case "shapes": case "3dshapes": return <><h2 className="text-2xl font-bold mb-5">{t("Найди такую же фигуру:","Find the matching shape:")}</h2><div className="text-8xl mb-6">{SHAPE[field("target")]??field("target")}</div></>;
-      case "sort": return <><h2 className="text-2xl font-bold mb-5">{t("Нажимай от маленького к большому","Tap from smallest to biggest")}</h2><div className="flex justify-center gap-4 mb-5">{arr("items").map((x:any)=><Button key={x.id} disabled={selected.includes(Number(x.id))||busy||done} onClick={()=>{const n=[...selected,Number(x.id)];setSelected(n);if(n.length===3)void answer(JSON.stringify(n));}} className={x.size===1?"text-2xl":x.size===2?"text-4xl":"text-6xl"}>{x.label}</Button>)}</div><p>{selected.length}/3</p></>;
+      case "sort": return <><h2 className="text-2xl font-bold mb-5">{t("Нажимай от маленького к большому","Tap from smallest to biggest")}</h2><div className="flex justify-center gap-4 mb-5">{arr("items").map((x:any)=><Button key={x.id} disabled={selected.includes(Number(x.id))||busy||done} onClick={()=>{const n=[...selected,Number(x.id)];setSelected(n);if(n.length===3)void answer(JSON.stringify(n));}} className="min-h-24 min-w-24 bg-white/90 text-foreground hover:bg-white" style={{fontSize:`${1.1 + Number(x.size || 1) * 0.8}rem`}}>{x.label}</Button>)}</div><p>{selected.length}/3</p></>;
       case "compare": case "comparenum": return <><h2 className="text-2xl font-bold mb-5">{t("Какое число больше?","Which number is bigger?")}</h2><div className="grid grid-cols-2 gap-4 text-5xl">{["a","b"].map(k=><Button key={k} disabled={busy||done} className="h-28 text-5xl" onClick={()=>void answer(k)}>{field(k)}</Button>)}</div></>;
       case "colors": return <><h2 className="text-2xl font-bold mb-5">{t("Найди цвет:","Find the color:")} {t(COLOR[field("target")]??field("target"),field("target"))}</h2></>;
-      case "bigsmall": return <><h2 className="text-2xl font-bold mb-5">{t("Нажми нужный размер:","Choose the requested size:")} {t(field("target")==="big"?"БОЛЬШОЙ":"МАЛЕНЬКИЙ",field("target").toUpperCase())}</h2><div className="grid grid-cols-2 gap-4">{(["left","right"] as const).map(k=><Button key={k} disabled={busy||done} className="h-28 text-6xl" onClick={()=>void answer(k)}>{field("emoji","⭐")}<span className="text-xs">{field(k+"_size")}</span></Button>)}</div></>;
+      case "bigsmall": return <><h2 className="text-2xl font-bold mb-5">{t("Нажми нужный размер:","Choose the requested size:")} {t(field("target")==="big"?"БОЛЬШОЙ":"МАЛЕНЬКИЙ",field("target").toUpperCase())}</h2><div className="grid grid-cols-2 gap-4">{(["left","right"] as const).map(k=><Button key={k} disabled={busy||done} className="h-28 text-6xl" onClick={()=>void answer(k)}><span aria-hidden="true" style={{fontSize:field(k+"_size")==="big"?"5.5rem":"2.5rem",lineHeight:1.1,transition:"font-size 250ms ease"}}>{field("emoji","⭐")}</span><span className="text-sm font-semibold">{field(k+"_size")==="big"?t("Большой","Big"):t("Маленький","Small")}</span></Button>)}</div></>;
       case "building": return <h2 className="text-5xl font-bold mb-6">{field("expression")} = ?</h2>;
       case "patterns": return <><h2 className="text-2xl font-bold mb-5">{t("Продолжи узор","Continue the pattern")}</h2><div className="text-5xl mb-5">{arr("sequence").map(String).join(" ")} ?</div></>;
       case "neighbors": return <h2 className="text-3xl font-bold mb-6">{t("Какое число идёт после","What comes after")} {field("number")}?</h2>;
@@ -94,7 +107,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   return <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-background p-4"><div className="container mx-auto max-w-4xl">
     <div className="flex justify-between items-center mb-6"><Button variant="ghost" onClick={()=>{clearSession();onBack();}}><ArrowLeft className="mr-2 h-4 w-4"/>{t("Назад","Back")}</Button><div className="font-semibold">{t("Счёт:","Score:")} {score} / {total}</div></div>
     {!session ? <><div className="text-center mb-8"><div className="text-6xl mb-4">{level===1?"🐣":level===2?"🎯":level===3?"🔢":"🎓"}</div><h1 className="text-3xl font-bold">{t(menuTitle[0],menuTitle[0])}</h1><p>{menuTitle[1]}</p></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{items.map(x=><Card key={x.type} className="p-6 cursor-pointer hover:shadow-lg" onClick={()=>void begin(x.type)}><div className="text-5xl mb-3">{x.emoji}</div><h3 className="text-xl font-bold">{t(x.title,x.title)}</h3></Card>)}</div></> :
-    <Card className="p-8 text-center">{question()} {!["sort","compare","comparenum","bigsmall","measurement"].includes(type??"") && <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">{answerOptions.map(optionButton)}</div>}
+    <Card className="p-8 text-center">{question()} {speechPrompt && <div className="mb-4 flex justify-center"><Button type="button" variant="outline" size="sm" onClick={()=>void speak(speechPrompt[language==="en"?1:0],language==="en"?"en-US":"ru-RU")}><Volume2 className="mr-2 h-4 w-4"/>{t("Послушать задание","Listen to the task")}</Button></div>} {!["sort","compare","comparenum","bigsmall","measurement"].includes(type??"") && <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">{answerOptions.map(optionButton)}</div>}
       {feedback && <p className="mt-5 text-lg font-semibold">{feedback}</p>}
       {done && <Button className="mt-5" onClick={next} disabled={busy}>{t("Следующее задание","Next exercise")}</Button>}
       <p className="mt-4 text-sm text-muted-foreground">{t("Попытка","Attempt")} {session.attempts}/3</p>

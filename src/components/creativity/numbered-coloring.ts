@@ -31,7 +31,7 @@ export const NUMBERED_COLORINGS = [
     { path: "M147 119 Q159 140 177 130 L178 116 Z", x: 166, y: 125, number: 5 },
     { path: "M212 46 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z", x: 222, y: 46, number: 1 },
     { path: "M242 33 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z", x: 254, y: 33, number: 1 },
-  ]),,
+  ]),
 
   picture("numbered-butterfly", "Бабочка", ["#F58A32", "#F5CF78", "#80C66A", "#8F9FE8", "#E78AB8"], [
     { path: "M12 12 H288 V190 H12 Z", x: 25, y: 28, number: 3 },

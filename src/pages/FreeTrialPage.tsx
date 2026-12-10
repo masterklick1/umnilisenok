@@ -8,41 +8,38 @@ import { speak, speakEnglish } from "@/lib/sound";
 
 const tasks = [
   {
-    subjectRu: "Азбука",
-    subjectEn: "Alphabet",
-    promptRu: "Найди букву А",
-    promptEn: "Find the letter А",
-    options: ["О", "А", "У"],
-    answer: "А",
-    voice: "Буква А",
+    subject: { ru: "Азбука", en: "Alphabet" },
+    prompt: { ru: "Найди букву А", en: "Listen and find the letter A" },
+    options: { ru: ["О", "А", "У"], en: ["B", "A", "C"] },
+    answer: { ru: "А", en: "A" },
+    voice: { ru: "Буква А", en: "A, B, C, D" },
   },
   {
-    subjectRu: "Чтение",
-    subjectEn: "Reading",
-    promptRu: "Какое слово подходит к картинке? 🐱",
-    promptEn: "Which word matches the picture? 🐱",
-    options: ["ДОМ", "КОТ", "МИР"],
-    answer: "КОТ",
-    voice: "Кот",
+    subject: { ru: "Чтение", en: "Reading" },
+    prompt: { ru: "Какое слово подходит к картинке? 🐱", en: "Which word matches the picture? 🐱" },
+    options: { ru: ["ДОМ", "КОТ", "МИР"], en: ["HOME", "CAT", "WORLD"] },
+    answer: { ru: "КОТ", en: "CAT" },
+    voice: { ru: "Кот", en: "Cat" },
   },
   {
-    subjectRu: "Английский",
-    subjectEn: "English",
-    promptRu: "Как по-английски «кот»?",
-    promptEn: "How do you say «кот» in English?",
-    options: ["DOG", "CAT", "SUN"],
-    answer: "CAT",
-    voice: "CAT",
+    subject: { ru: "Английский", en: "English" },
+    prompt: { ru: "Как по-английски «кот»?", en: "How do you say «кот» in English?" },
+    options: { ru: ["DOG", "CAT", "SUN"], en: ["DOG", "CAT", "SUN"] },
+    answer: { ru: "CAT", en: "CAT" },
+    voice: { ru: "Cat", en: "Cat" },
   },
 ];
 
 export default function FreeTrialPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [complete, setComplete] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const task = tasks[step];
+  const isEnglish = language === "en";
+  const options = isEnglish ? task.options.en : task.options.ru;
+  const answer = isEnglish ? task.answer.en : task.answer.ru;
 
   const choose = (option: string) => {
     if (selected) return;
@@ -59,8 +56,8 @@ export default function FreeTrialPage() {
   };
 
   const say = () => {
-    if (step === 2) void speakEnglish(task.voice);
-    else void speak(task.voice, "ru-RU");
+    if (isEnglish) void speakEnglish(task.voice.en);
+    else void speak(task.voice.ru, "ru-RU");
   };
 
   return (
@@ -82,20 +79,20 @@ export default function FreeTrialPage() {
           {!complete ? (
             <>
               <div className="mb-5 flex items-center justify-between text-sm font-semibold">
-                <span>{t(task.subjectRu, task.subjectEn)}</span>
+                <span>{isEnglish ? task.subject.en : task.subject.ru}</span>
                 <span className="text-muted-foreground">{step + 1} / {tasks.length}</span>
               </div>
               <div className="mb-6 h-2 overflow-hidden rounded-full bg-muted">
                 <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((step + 1) / tasks.length) * 100}%` }} />
               </div>
-              <h2 className="mb-5 text-center text-xl font-bold">{t(task.promptRu, task.promptEn)}</h2>
+              <h2 className="mb-5 text-center text-xl font-bold">{isEnglish ? task.prompt.en : task.prompt.ru}</h2>
               <Button variant="outline" className="mx-auto mb-5 flex gap-2" onClick={say}>
                 <Volume2 className="h-4 w-4" /> {t("Послушать", "Listen")}
               </Button>
               <div className="grid grid-cols-3 gap-3">
-                {task.options.map((option) => {
+                {options.map((option) => {
                   const isChosen = selected === option;
-                  const isCorrect = selected !== null && option === task.answer;
+                  const isCorrect = selected !== null && option === answer;
                   return (
                     <Button
                       key={option}
@@ -112,9 +109,9 @@ export default function FreeTrialPage() {
               {selected && (
                 <div className="mt-5 space-y-3 text-center">
                   <p className="font-semibold">
-                    {selected === task.answer
+                    {selected === answer
                       ? t("Правильно! Молодец! 🌟", "Correct! Well done! 🌟")
-                      : t(`Правильный ответ: ${task.answer}`, `Correct answer: ${task.answer}`)}
+                      : t(`Правильный ответ: ${answer}`, `Correct answer: ${answer}`)}
                   </p>
                   <Button className="w-full gap-2" onClick={next}>
                     {step === tasks.length - 1 ? t("Завершить пробу", "Finish preview") : t("Дальше", "Next")}

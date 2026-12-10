@@ -31,5 +31,38 @@ export const NUMBERED_COLORINGS = [
     { path: "M147 119 Q159 140 177 130 L178 116 Z", x: 166, y: 125, number: 5 },
     { path: "M212 46 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z", x: 222, y: 46, number: 1 },
     { path: "M242 33 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z", x: 254, y: 33, number: 1 },
+  ]),,
+
+  picture("numbered-butterfly", "Бабочка", ["#F58A32", "#F5CF78", "#80C66A", "#8F9FE8", "#E78AB8"], [
+    { path: "M12 12 H288 V190 H12 Z", x: 25, y: 28, number: 3 },
+    { path: "M145 80 Q105 35 67 62 Q43 93 111 119 L150 99 Z", x: 91, y: 84, number: 1 },
+    { path: "M155 80 Q195 35 233 62 Q257 93 189 119 L150 99 Z", x: 209, y: 84, number: 2 },
+    { path: "M148 99 Q105 111 112 158 Q137 164 150 124 Z", x: 130, y: 137, number: 4 },
+    { path: "M152 99 Q195 111 188 158 Q163 164 150 124 Z", x: 170, y: 137, number: 5 },
+    { path: "M145 78 L140 55 M155 78 L160 55", x: 150, y: 67, number: 3 },
+  ]),
+  picture("numbered-dinosaur", "Динозавр", ["#80C66A", "#F5CF78", "#F58A32", "#8F9FE8"], [
+    { path: "M15 15 H285 V190 H15 Z", x: 27, y: 28, number: 4 },
+    { path: "M47 139 Q38 100 75 82 L111 87 L137 62 L158 84 L190 78 Q222 90 222 128 L245 140 L235 155 L205 145 Q196 172 163 174 H89 Q58 170 59 145 Z", x: 137, y: 125, number: 1 },
+    { path: "M137 64 L131 42 L151 59 Z", x: 140, y: 55, number: 2 },
+    { path: "M164 81 L173 54 L190 82 Z", x: 177, y: 73, number: 3 },
+    { path: "M83 145 L76 183 H98 L110 151 Z", x: 89, y: 168, number: 2 },
+    { path: "M169 164 L170 184 H193 L196 158 Z", x: 182, y: 174, number: 2 },
+  ]),
+  picture("numbered-sailboat", "Парусник", ["#83B8E8", "#F5CF78", "#F58A32", "#80C66A"], [
+    { path: "M12 12 H288 V190 H12 Z", x: 27, y: 29, number: 1 },
+    { path: "M145 48 V148 H153 V48 Z", x: 149, y: 98, number: 3 },
+    { path: "M139 58 L78 137 H139 Z", x: 111, y: 105, number: 2 },
+    { path: "M155 68 L216 137 H155 Z", x: 184, y: 108, number: 4 },
+    { path: "M69 140 H226 L204 165 H91 Z", x: 150, y: 151, number: 3 },
+    { path: "M18 170 Q70 160 118 170 Q177 159 282 170 V190 H18 Z", x: 145, y: 181, number: 1 },
+  ]),
+  picture("numbered-rocket", "Ракета", ["#F58A32", "#83B8E8", "#F5CF78", "#80C66A"], [
+    { path: "M12 12 H288 V190 H12 Z", x: 25, y: 29, number: 2 },
+    { path: "M112 112 Q111 57 150 25 Q189 57 188 112 L170 145 H130 Z", x: 150, y: 93, number: 1 },
+    { path: "M130 77 Q150 55 170 77 Q169 99 150 105 Q131 99 130 77 Z", x: 150, y: 82, number: 2 },
+    { path: "M132 119 H168 V137 H132 Z", x: 150, y: 129, number: 3 },
+    { path: "M130 143 L111 174 L139 164 Z", x: 126, y: 158, number: 4 },
+    { path: "M170 143 L189 174 L161 164 Z", x: 174, y: 158, number: 4 },
   ]),
 ];

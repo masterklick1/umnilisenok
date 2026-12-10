@@ -334,7 +334,8 @@ export const ColoringBook = () => {
 
 
   const move = (direction: number) => selectImage((currentImageIndex + direction + images.length) % images.length);
-  const sampleColors = Object.fromEntries(currentImage.paths.map((_, index) => [index, ["#F6B73C", "#78C9A5", "#F28A8A", "#83B8E8", "#B69AE8", "#F5D76E"][index % 6]]));
+  const sampleColors = Object.fromEntries(currentImage.paths.map((_, index) => [index, numbered ? numbered.palette[(numbered.labels[index]?.number ?? 1) - 1] : ["#F6B73C", "#78C9A5", "#F28A8A", "#83B8E8", "#B69AE8", "#F5D76E"][index % 6]]));
+  const paintedCount = Object.keys(coloredPaths ?? {}).length;
   const visibleColors = showSample ? sampleColors : (coloredPaths ?? {});
   const undo = () => {
     const previous = history[currentImage.id];
@@ -429,6 +430,10 @@ export const ColoringBook = () => {
       ) : <ColorPalette selectedColor={selectedColor} onColorSelect={(color) => { setSelectedColor(color); setEraser(false); }} />}
       {!numbered && !showSample && <Button variant={eraser ? "default" : "outline"} onClick={() => setEraser((v) => !v)}><Eraser className="mr-2 h-4 w-4" />{eraser ? t("Ластик включён", "Eraser on") : t("Ластик", "Eraser")}</Button>}
       {hint !== null && <p role="status">{t("Для этой детали нужен цвет №", "This section uses color number")} {hint}.</p>}
+      <div className="w-full max-w-xl space-y-1" aria-live="polite">
+        <div className="flex justify-between text-xs text-muted-foreground"><span>{t("Раскрашено", "Colored")}</span><span>{paintedCount} / {currentImage.paths.length}</span></div>
+        <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (paintedCount / currentImage.paths.length) * 100)}%` }} /></div>
+      </div>
 
       <div className="w-full max-w-xl overflow-hidden rounded-2xl border-4 border-primary/20 bg-white shadow-sm">
         <svg viewBox="0 0 300 200" aria-label={label(currentImage.name)} className="block h-auto w-full">

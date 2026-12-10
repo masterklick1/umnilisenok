@@ -1628,6 +1628,7 @@ export type Database = {
           streak: number
         }[]
       }
+      claim_young_inspector: { Args: Record<PropertyKey, never>; Returns: Json }
       clear_parent_pin: { Args: Record<PropertyKey, never>; Returns: undefined }
       consume_game_ticket: {
         Args: Record<PropertyKey, never>
@@ -1665,6 +1666,11 @@ export type Database = {
           parent_id: string
         }[]
       }
+      get_math_session_progress: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_safety_progress: { Args: Record<PropertyKey, never>; Returns: Json }
       has_parent_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
       learned_count: { Args: { _subject: string }; Returns: number }
       link_parent_child: {
@@ -1725,6 +1731,10 @@ export type Database = {
         Args: { p_child_id: string; p_code: string }
         Returns: undefined
       }
+      safety_young_inspector_eligible: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       send_parent_gift: {
         Args: {
           _child_id: string
@@ -1735,6 +1745,26 @@ export type Database = {
         Returns: boolean
       }
       set_parent_pin: { Args: { p_hash: string }; Returns: undefined }
+      start_math_session: {
+        Args: { p_exercise_type: string; p_level: number }
+        Returns: Json
+      }
+      start_safety_question: {
+        Args: { p_block_id: string; p_question_id: string }
+        Returns: Json
+      }
+      submit_math_answer: {
+        Args: { p_answer: string; p_request_id: string; p_session_id: string }
+        Returns: Json
+      }
+      submit_safety_answer: {
+        Args: {
+          p_option_index: number
+          p_request_id: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
       verify_parent_pin: { Args: { p_hash: string }; Returns: boolean }
     }
     Enums: {

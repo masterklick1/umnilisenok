@@ -16,7 +16,7 @@ export type MathCurriculumActivity = {
   title: string;
   prompt: string;
   skill: string;
-  mode: "count" | "compare" | "sort" | "build" | "drag" | "story" | "pattern" | "measure" | "spatial" | "explain" | "puzzle" | "draw";
+  mode: "count" | "compare" | "sort" | "build" | "drag" | "story" | "pattern" | "measure" | "spatial" | "explain" | "puzzle" | "draw" | "match";
 };
 export type MathCurriculumLesson = {
   title: string;

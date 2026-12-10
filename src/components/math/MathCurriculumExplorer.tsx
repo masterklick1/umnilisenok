@@ -14,7 +14,7 @@ const levelColors: Record<number, string> = {
   4: "border-purple-400/40 bg-purple-400/5",
 };
 
-export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: () => void; onStartPractice: (level: 1 | 2 | 3 | 4) => void }) {
+export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: () => void; onStartPractice: (level: 1 | 2 | 3 | 4, unitId: string) => void }) {
   const { t, language, label } = useLanguage();
   const [levelNumber, setLevelNumber] = useState<1 | 2 | 3 | 4>(1);
   const [unitId, setUnitId] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
                 {lesson.activities.map((activity, index) => <div key={activity.title} className="rounded-xl border bg-card p-4"><div className="text-xs font-semibold text-primary">{t("Практика", "Practice")} {index + 1}</div><div className="mt-1 font-bold">{label(activity.title)}</div><p className="mt-2 text-sm text-muted-foreground">{label(activity.prompt)}</p><div className="mt-3 text-xs">{t("Развиваемый навык", "Skill")}: <span className="font-medium">{label(activity.skill)}</span></div><Button type="button" size="sm" variant={triedActivities.includes(activity.title) ? "secondary" : "outline"} className="mt-4 w-full" aria-pressed={triedActivities.includes(activity.title)} onClick={() => toggleActivity(activity.title)}>{triedActivities.includes(activity.title) ? t("Попробовал", "Tried") + " ✓" : t("Отметить выполненным", "Mark as tried")}</Button></div>)}
               </div>
               <div className="mt-5 flex flex-col gap-3">
-                <Button type="button" onClick={() => onStartPractice(levelNumber)} className="w-full">
+                <Button type="button" onClick={() => onStartPractice(levelNumber, unit.id)} className="w-full">
                   <PlayCircle className="mr-2 h-4 w-4" />
                   {t("Перейти к интерактивным заданиям уровня", "Open interactive exercises for this level")}
                 </Button>

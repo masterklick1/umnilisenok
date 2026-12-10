@@ -22,80 +22,37 @@ export const BottomNavigation = () => {
       });
       return;
     }
-
     navigate("/home");
   };
 
   const isActive = (path: string) => location.pathname === path;
+  const itemClass = "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/35 bg-white/10 px-1 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl transition-all hover:bg-white/25 sm:h-[68px] sm:rounded-3xl";
+  const activeClass = "border-white/75 bg-white/30 shadow-[0_0_22px_rgba(255,255,255,0.28),inset_0_1px_0_rgba(255,255,255,0.8)]";
 
   return (
-    <div className="fixed bottom-3 left-0 right-0 z-50 flex items-center justify-center gap-2 px-3 sm:bottom-5 sm:gap-4 sm:px-4">
-      <Button
-        size="icon"
-        variant="outline"
-        aria-label={t("Главная", "Home")}
-        onClick={() => navigate("/")}
-        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
-          isActive("/") 
-            ? "border-primary bg-primary/10" 
-            : "border-primary/20 hover:border-primary/40"
-        }`}
-      >
-        <Home className="w-5 h-5 text-primary" />
+    <nav aria-label={t("Нижняя навигация", "Bottom navigation")} className="fixed bottom-2 left-1/2 z-50 flex w-[calc(100%-1rem)] max-w-2xl -translate-x-1/2 items-center gap-1 rounded-[1.8rem] border border-white/65 bg-white/20 p-2 shadow-[0_14px_38px_rgba(25,30,90,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl sm:bottom-4 sm:gap-2 sm:p-2.5">
+      <Button variant="ghost" aria-label={t("Главная", "Home")} onClick={() => navigate("/")} className={`${itemClass} ${isActive("/") ? activeClass : ""}`}>
+        <Home className="h-5 w-5 sm:h-6 sm:w-6" />
+        <span className="max-w-full truncate text-[9px] font-bold sm:text-xs">{t("Главная", "Home")}</span>
       </Button>
-
-      <Button
-        size="icon"
-        variant="outline"
-        aria-label={t("Комната", "My room")}
-        onClick={handleVirtualHome}
-        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
-          isActive("/home") 
-            ? "border-secondary bg-secondary/10" 
-            : "border-secondary/20 hover:border-secondary/40"
-        }`}
-      >
-        <House className="w-5 h-5 text-secondary" />
+      <Button variant="ghost" aria-label={t("Комната", "My room")} onClick={handleVirtualHome} className={`${itemClass} ${isActive("/home") ? activeClass : ""}`}>
+        <House className="h-5 w-5 sm:h-6 sm:w-6" />
+        <span className="max-w-full truncate text-[9px] font-bold sm:text-xs">{t("Комната", "My room")}</span>
       </Button>
-      
-      <Button
-        size="icon"
-        aria-label={t("Голосовой урок с Лисёнком", "Voice lesson with Little Fox")}
-        onClick={() => navigate("/voice-lesson")}
-        className="h-14 w-14 rounded-full border border-white/70 bg-gradient-to-br from-violet-400 via-fuchsia-500 to-indigo-500 shadow-[0_0_28px_rgba(190,130,255,0.65),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(190,130,255,0.85)] sm:h-16 sm:w-16"
-      >
-        <Mic className="w-7 h-7 text-primary-foreground" />
+      <Button aria-label={t("Голосовой урок с Лисёнком", "Voice lesson with Little Fox")} onClick={() => navigate("/voice-lesson")} className="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/75 bg-gradient-to-br from-violet-400 via-fuchsia-500 to-indigo-500 px-1 text-white shadow-[0_0_24px_rgba(190,130,255,0.58),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all hover:scale-[1.03] sm:h-[68px] sm:rounded-3xl">
+        <Mic className="h-5 w-5 sm:h-6 sm:w-6" />
+        <span className="max-w-full truncate text-[9px] font-bold sm:text-xs">{t("Учитель", "Teacher")}</span>
       </Button>
-      
       {isParent && (
-        <Button
-          size="icon"
-          variant="outline"
-          aria-label={t("Родительский кабинет", "Parent dashboard")}
-          onClick={() => navigate("/parent")}
-          className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
-            isActive("/parent") 
-              ? "border-accent bg-accent/10" 
-              : "border-accent/20 hover:border-accent/40"
-          }`}
-        >
-          <Users className="w-5 h-5 text-accent" />
+        <Button variant="ghost" aria-label={t("Родительский кабинет", "Parent dashboard")} onClick={() => navigate("/parent")} className={`${itemClass} ${isActive("/parent") ? activeClass : ""}`}>
+          <Users className="h-5 w-5 sm:h-6 sm:w-6" />
+          <span className="max-w-full truncate text-[9px] font-bold sm:text-xs">{t("Родители", "Parents")}</span>
         </Button>
       )}
-
-      <Button
-        size="icon"
-        variant="outline"
-        aria-label={t("Настройки", "Settings")}
-        onClick={() => navigate("/settings")}
-        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
-          isActive("/settings")
-            ? "border-muted-foreground bg-muted"
-            : "border-muted-foreground/20 hover:border-muted-foreground/40"
-        }`}
-      >
-        <Settings className="w-5 h-5 text-muted-foreground" />
+      <Button variant="ghost" aria-label={t("Настройки", "Settings")} onClick={() => navigate("/settings")} className={`${itemClass} ${isActive("/settings") ? activeClass : ""}`}>
+        <Settings className="h-5 w-5 sm:h-6 sm:w-6" />
+        <span className="max-w-full truncate text-[9px] font-bold sm:text-xs">{t("Настройки", "Settings")}</span>
       </Button>
-    </div>
+    </nav>
   );
 };

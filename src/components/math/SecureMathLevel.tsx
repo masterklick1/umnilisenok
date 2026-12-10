@@ -26,6 +26,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   const [selected,setSelected] = useState<number[]>([]);
   const [feedback,setFeedback] = useState<string|null>(null);
   const [done,setDone] = useState(false);
+  const [activeLesson,setActiveLesson] = useState<MathExerciseType | null>(null);
   const items = LEVEL_TYPES[level];
   const p = session?.presentation ?? {};
   const type = session?.exercise_type;
@@ -42,6 +43,14 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     return prompts[type] ?? null;
   })();
 
+  const lessonGuides: Partial<Record<MathExerciseType, { ru: string; en: string; example: string; goal: string }>> = {
+    count: { ru: "Давай посчитаем вместе. Касайся каждого предмета и называй числа по порядку: один, два, три… Последнее число подскажет, сколько всего предметов.", en: "Let's count together. Touch each object and say the numbers in order: one, two, three… The last number tells us how many objects there are.", example: "🍎  🍎  🍎  →  1, 2, 3", goal: "Научимся считать предметы до пяти." },
+    shapes: { ru: "У каждой фигуры своя форма. Круг круглый, квадрат имеет четыре стороны, а у треугольника три угла. Найди такую же фигуру.", en: "Every shape has its own form. A circle is round, a square has four sides, and a triangle has three corners. Find the matching shape.", example: "🔵   🟦   🔺   ⭐", goal: "Научимся узнавать и сравнивать формы." },
+    sort: { ru: "Предметы бывают маленькими, средними и большими. Сначала найди самый маленький, затем средний, а потом самый большой.", en: "Objects can be small, medium, and big. Find the smallest first, then the medium one, and finally the biggest.", example: "🟢  →  🟢  →  🟢", goal: "Научимся сравнивать размеры и располагать предметы по порядку." },
+    compare: { ru: "Посмотри на две группы. В какой группе предметов больше? Можно считать по одному и сравнить числа.", en: "Look at the two groups. Which group has more objects? Count them one by one and compare the numbers.", example: "🍊 🍊   больше, чем   🍊", goal: "Научимся понимать, где больше и где меньше." },
+    colors: { ru: "Посмотри на цветной образец и запомни его. Затем найди такой же цвет среди вариантов.", en: "Look at the color sample and remember it. Then find the same color among the choices.", example: "🔴  🔵  🟡  🟢", goal: "Научимся узнавать и называть основные цвета." },
+    bigsmall: { ru: "Один и тот же предмет может быть большим или маленьким. Сравни картинки и выбери тот размер, о котором попросит лисёнок.", en: "The same object can be big or small. Compare the pictures and choose the size the little fox asks for.", example: "🐘  большой     🐘  маленький", goal: "Научимся различать большой и маленький." },
+  };
   const begin = async (exercise: MathExerciseType) => {
     setSelected([]); setFeedback(null); setDone(false);
     try { await startSession(level, exercise); }
@@ -106,7 +115,26 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   const menuTitle = TITLES[level];
   return <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-background p-4"><div className="container mx-auto max-w-4xl">
     <div className="flex justify-between items-center mb-6"><Button variant="ghost" onClick={()=>{clearSession();onBack();}}><ArrowLeft className="mr-2 h-4 w-4"/>{t("Назад","Back")}</Button><div className="font-semibold">{t("Счёт:","Score:")} {score} / {total}</div></div>
-    {!session ? <><div className="text-center mb-8"><div className="text-6xl mb-4">{level===1?"🐣":level===2?"🎯":level===3?"🔢":"🎓"}</div><h1 className="text-3xl font-bold">{t(menuTitle[0],menuTitle[0])}</h1><p>{menuTitle[1]}</p></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{items.map(x=><Card key={x.type} className="p-6 cursor-pointer hover:shadow-lg" onClick={()=>void begin(x.type)}><div className="text-5xl mb-3">{x.emoji}</div><h3 className="text-xl font-bold">{t(x.title,x.title)}</h3></Card>)}</div></> :
+    {!session ? (activeLesson ? (() => {
+      const lesson = items.find((item) => item.type === activeLesson);
+      const guide = lessonGuides[activeLesson];
+      if (!lesson || !guide) return null;
+      return <Card className="mx-auto max-w-2xl p-6 sm:p-8 text-center">
+        <Button variant="ghost" className="mb-4" onClick={() => setActiveLesson(null)}><ArrowLeft className="mr-2 h-4 w-4"/>{t("К темам","Back to topics")}</Button>
+        <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-amber-100 text-6xl animate-bounce-gentle">🦊</div>
+        <p className="mb-2 text-sm font-bold uppercase tracking-wide text-primary">{t("Урок с лисёнком","A lesson with the little fox")}</p>
+        <h2 className="mb-3 text-2xl font-extrabold">{t(lesson.title,lesson.title)}</h2>
+        <p className="mb-5 text-muted-foreground">{t(guide.goal,guide.goal)}</p>
+        <div className="mb-5 rounded-2xl bg-muted/60 p-5 text-left">
+          <p className="mb-3 leading-relaxed">{language === "en" ? guide.en : guide.ru}</p>
+          <div className="rounded-xl bg-background p-4 text-center text-3xl font-bold tracking-widest">{guide.example}</div>
+        </div>
+        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <Button variant="outline" onClick={() => void speak(language === "en" ? guide.en : guide.ru,language==="en"?"en-US":"ru-RU")}><Volume2 className="mr-2 h-4 w-4"/>{t("Послушать объяснение","Listen to the explanation")}</Button>
+          <Button onClick={() => void begin(activeLesson)} disabled={busy}>{t("Начать задания","Start exercises")} <span className="ml-2">⭐</span></Button>
+        </div>
+      </Card>;
+    })() : <><div className="text-center mb-8"><div className="text-6xl mb-4">{level===1?"🐣":level===2?"🎯":level===3?"🔢":"🎓"}</div><h1 className="text-3xl font-bold">{t(menuTitle[0],menuTitle[0])}</h1><p>{menuTitle[1]}</p></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{items.map(x=><Card key={x.type} className="p-6 cursor-pointer hover:shadow-lg" onClick={()=>setActiveLesson(x.type)}><div className="text-5xl mb-3">{x.emoji}</div><h3 className="text-xl font-bold">{t(x.title,x.title)}</h3></Card>)}</div></>) :
     <Card className="p-8 text-center">{question()} {speechPrompt && <div className="mb-4 flex justify-center"><Button type="button" variant="outline" size="sm" onClick={()=>void speak(speechPrompt[language==="en"?1:0],language==="en"?"en-US":"ru-RU")}><Volume2 className="mr-2 h-4 w-4"/>{t("Послушать задание","Listen to the task")}</Button></div>} {!["sort","compare","comparenum","bigsmall","measurement"].includes(type??"") && <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">{answerOptions.map(optionButton)}</div>}
       {feedback && <p className="mt-5 text-lg font-semibold">{feedback}</p>}
       {done && <Button className="mt-5" onClick={next} disabled={busy}>{t("Следующее задание","Next exercise")}</Button>}

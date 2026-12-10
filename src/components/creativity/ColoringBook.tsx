@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Images, RotateCcw, Save, Eraser, Printer, Ey
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { saveDrawing, useGalleryOwner, type Drawing } from "@/lib/drawing-gallery";
 import { NUMBERED_COLORINGS, type NumberedColoring } from "./numbered-coloring";
+import { FreehandDrawingLayer, type BrushStroke } from "./FreehandDrawingLayer";
 import { COLORING_SCENES, type ColoringImage } from "./coloring-scenes";
 
 const COLORING_IMAGES: ColoringImage[] = [
@@ -238,11 +239,12 @@ const LEVELS: { title: string; images: (ColoringImage | NumberedColoring)[] }[] 
   { title: "По номерам", images: NUMBERED_COLORINGS },
 ];
 
-async function renderColoring(image: ColoringImage, colors: Record<number, string>, strokeWidth: number) {
+async function renderColoring(image: ColoringImage, colors: Record<number, string>, strokeWidth: number, brushStrokes: BrushStroke[] = []) {
   const paths = image.paths.map((path, index) =>
     `<path d="${path}" fill="${colors[index] ?? "#ffffff"}" stroke="#202234" stroke-width="${strokeWidth}" stroke-linejoin="round"/>`
   ).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 300 200"><rect width="300" height="200" fill="white"/>${paths}</svg>`;
+  const strokes = brushStrokes.map((stroke) => `<path d="${stroke.d}" fill="none" stroke="${stroke.color}" stroke-width="${stroke.width}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 300 200"><rect width="300" height="200" fill="white"/>${paths}${strokes}</svg>`;
   const picture = new Image();
   picture.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   await picture.decode();
@@ -272,6 +274,11 @@ export const ColoringBook = () => {
   const [history, setHistory] = useState<Record<string, Record<number, string>[]>>({});
   const [eraser, setEraser] = useState(false);
   const [showSample, setShowSample] = useState(false);
+  const [toolMode, setToolMode] = useState<"fill" | "brush">("fill");
+  const [brushWidth, setBrushWidth] = useState(4);
+  const [brushStrokes, setBrushStrokes] = useState<Record<string, BrushStroke[]>>({});
+  const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
+  const currentStrokes = brushStrokes[currentImage.id] ?? [];
 
   const { images } = LEVELS[levelIndex];
   const currentImage = images[currentImageIndex];
@@ -280,7 +287,7 @@ export const ColoringBook = () => {
   const numbered = "labels" in currentImage ? currentImage : null;
   const strokeWidth = levelIndex === 0 ? 2 : 1.35;
   const saveKey = owner ? `${owner.id}:${currentImage.id}` : currentImage.id;
-  const hasPaint = !!coloredPaths && Object.keys(coloredPaths).length > 0;
+  const hasPaint = (!!coloredPaths && Object.keys(coloredPaths).length > 0) || currentStrokes.length > 0;
 
   const changePaint = (colors: Record<number, string>) => {
     setHistory((prev) => ({ ...prev, [currentImage.id]: [...(prev[currentImage.id] ?? []).slice(-29), { ...(painted[currentImage.id] ?? {}) }] }));
@@ -318,7 +325,7 @@ export const ColoringBook = () => {
       const drawing = drafts.current[saveKey] ?? {
         id: safeUUID(),
         title: t(`Раскраска · ${label(currentImage.name)}`, `Coloring page · ${label(currentImage.name)}`),
-        image_data: await renderColoring(currentImage, coloredPaths, strokeWidth),
+        image_data: await renderColoring(currentImage, coloredPaths ?? {}, strokeWidth, currentStrokes),
         created_at: new Date().toISOString(),
       };
       drafts.current[saveKey] = drawing;
@@ -338,6 +345,13 @@ export const ColoringBook = () => {
   const paintedCount = Object.keys(coloredPaths ?? {}).length;
   const visibleColors = showSample ? sampleColors : (coloredPaths ?? {});
   const undo = () => {
+    if (toolMode === "brush" && currentStrokes.length) {
+      setBrushStrokes((items) => ({ ...items, [currentImage.id]: currentStrokes.slice(0, -1) }));
+      delete drafts.current[saveKey];
+      setSaved((items) => ({ ...items, [saveKey]: false }));
+      setSaveStatus("idle");
+      return;
+    }
     const previous = history[currentImage.id];
     if (!previous?.length) return;
     setHistory((items) => ({ ...items, [currentImage.id]: previous.slice(0, -1) }));
@@ -411,6 +425,8 @@ export const ColoringBook = () => {
       </Dialog>
 
       <div className="flex flex-wrap justify-center gap-2">
+        <Button variant={toolMode === "fill" ? "default" : "outline"} onClick={() => setToolMode("fill")}>{t("Заливка", "Fill")}</Button>
+        <Button variant={toolMode === "brush" ? "default" : "outline"} onClick={() => setToolMode("brush")}>{t("Кисть", "Brush")}</Button>
         <Button variant={showSample ? "default" : "outline"} onClick={() => setShowSample((v) => !v)}><Eye className="mr-2 h-4 w-4" />{showSample ? t("Вернуться к раскрашиванию", "Back to coloring") : t("Показать цветной образец", "Show color example")}</Button>
         <Button variant="outline" onClick={printPages}><Printer className="mr-2 h-4 w-4" />{t("Печать / PDF (2 страницы)", "Print / PDF (2 pages)")}</Button>
       </div>
@@ -428,14 +444,15 @@ export const ColoringBook = () => {
           ))}
         </div>
       ) : <ColorPalette selectedColor={selectedColor} onColorSelect={(color) => { setSelectedColor(color); setEraser(false); }} />}
-      {!numbered && !showSample && <Button variant={eraser ? "default" : "outline"} onClick={() => setEraser((v) => !v)}><Eraser className="mr-2 h-4 w-4" />{eraser ? t("Ластик включён", "Eraser on") : t("Ластик", "Eraser")}</Button>}
+      {toolMode === "brush" && !showSample && <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl border bg-card p-3"><label className="text-sm">{t("Толщина кисти", "Brush size")} <input aria-label={t("Толщина кисти", "Brush size")} type="range" min="2" max="14" value={brushWidth} onChange={(event) => setBrushWidth(Number(event.target.value))} /></label><span className="text-sm">{brushWidth}</span><Button variant={eraser ? "default" : "outline"} onClick={() => setEraser((value) => !value)}><Eraser className="mr-2 h-4 w-4" />{eraser ? t("Ластик включён", "Eraser on") : t("Ластик", "Eraser")}</Button></div>}
+      {toolMode === "fill" && !numbered && !showSample && <Button variant={eraser ? "default" : "outline"} onClick={() => setEraser((v) => !v)}><Eraser className="mr-2 h-4 w-4" />{eraser ? t("Ластик включён", "Eraser on") : t("Ластик", "Eraser")}</Button>}
       {hint !== null && <p role="status">{t("Для этой детали нужен цвет №", "This section uses color number")} {hint}.</p>}
       <div className="w-full max-w-xl space-y-1" aria-live="polite">
         <div className="flex justify-between text-xs text-muted-foreground"><span>{t("Раскрашено", "Colored")}</span><span>{paintedCount} / {currentImage.paths.length}</span></div>
         <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (paintedCount / currentImage.paths.length) * 100)}%` }} /></div>
       </div>
 
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border-4 border-primary/20 bg-white shadow-sm">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border-4 border-primary/20 bg-white shadow-sm">
         <svg viewBox="0 0 300 200" aria-label={label(currentImage.name)} className="block h-auto w-full">
           {currentImage.paths.map((path, index) => (
             <path
@@ -445,7 +462,7 @@ export const ColoringBook = () => {
               stroke="#202234"
               strokeWidth={strokeWidth}
               strokeLinejoin="round"
-              onClick={() => { if (!showSample) handlePathClick(index); }}
+              onClick={() => { if (!showSample && toolMode === "fill") handlePathClick(index); }}
               className={showSample ? "" : "cursor-pointer"}
             />
           ))}
@@ -454,6 +471,7 @@ export const ColoringBook = () => {
               fontSize="8" fontWeight="700" fill="#202234" pointerEvents="none" aria-hidden="true">{number}</text>
           ))}
         </svg>
+        {toolMode === "brush" && !showSample && <FreehandDrawingLayer strokes={currentStrokes} color={selectedColor} width={brushWidth} eraser={eraser} onChange={(next) => { setBrushHistory((items) => ({ ...items, [currentImage.id]: [...(items[currentImage.id] ?? []), currentStrokes] })); setBrushStrokes((items) => ({ ...items, [currentImage.id]: next })); delete drafts.current[saveKey]; setSaved((items) => ({ ...items, [saveKey]: false })); setSaveStatus("idle"); }} outlinePaths={currentImage.paths} />}
       </div>
 
       {numbered && Object.keys(coloredPaths ?? {}).length === numbered.paths.length && (
@@ -461,7 +479,7 @@ export const ColoringBook = () => {
       )}
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="outline" disabled={!history[currentImage.id]?.length || saveStatus === "saving" || showSample} onClick={undo}><Undo2 className="mr-2 h-4 w-4" />{t("Отменить", "Undo")}</Button>
-        <Button variant="outline" disabled={!hasPaint || saveStatus === "saving" || showSample} onClick={() => { changePaint({}); setHint(null); }}>
+        <Button variant="outline" disabled={!hasPaint || saveStatus === "saving" || showSample} onClick={() => { changePaint({}); setBrushStrokes((items) => ({ ...items, [currentImage.id]: [] })); setBrushHistory((items) => ({ ...items, [currentImage.id]: [] })); setHint(null); }}>
           <RotateCcw className="mr-2 h-4 w-4" /> {t("Очистить", "Clear")}
         </Button>
         <Button disabled={!owner || !hasPaint || saveStatus === "saving" || !!saved[saveKey]} onClick={() => void save()}>

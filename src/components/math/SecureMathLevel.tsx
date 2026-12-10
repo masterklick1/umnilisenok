@@ -62,7 +62,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     bigsmall: { question: ["Покажи большого слона.","Choose the big elephant."], visual: "🐘       🐘", choices: [{label:["Маленький","Small"],value:"small"},{label:["Большой","Big"],value:"big"}], correct:"big" },
   };
   const begin = async (exercise: MathExerciseType) => {
-    setSelected([]); setFeedback(null); setDone(false);
+    setSelected([]); setFeedback(null); setDone(false); clearSession();
     try { await startSession(level, exercise); }
     catch (e) { toast({title:t("Не удалось загрузить задание","Could not load exercise"),description:e instanceof Error?e.message:String(e),variant:"destructive"}); }
   };
@@ -83,6 +83,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
         setFeedback(t(`Неверно. Осталось попыток: ${result.remaining_attempts}`,`Not quite. Attempts left: ${result.remaining_attempts}`));
       }
     } catch(e) {
+      setSelected([]);
       toast({title:t("Ошибка проверки","Answer check failed"),description:e instanceof Error?e.message:String(e),variant:"destructive"});
     }
   };

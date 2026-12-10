@@ -97,7 +97,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
             </Card>
             <div className="grid gap-3 sm:grid-cols-2">
               {level.units.map((item) => (
-                <Card key={item.id} role="button" tabIndex={0} aria-label={`${item.title}, ${item.lessons.length} ${t("урока", "lessons")}`} onClick={() => selectUnit(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectUnit(item); } }} className="cursor-pointer p-4 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Card key={item.id} role="button" tabIndex={0} aria-label={`${label(item.title)}, ${item.lessons.length} ${t("урока", "lessons")}`} onClick={() => selectUnit(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectUnit(item); } }} className="cursor-pointer p-4 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <div className="flex items-start gap-3">
                     <div className="text-3xl">{item.emoji}</div>
                     <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
                     </div>
                     <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
                   </div>
-                  <p className="mt-3 text-sm text-muted-foreground">{item.outcomes.slice(0, 2).join(" · ")}</p>
+                  <p className="mt-3 text-sm text-muted-foreground">{item.outcomes.slice(0, 2).map(label).join(" · ")}</p>
                 </Card>
               ))}
             </div>
@@ -122,7 +122,7 @@ export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: ()
               {unit.lessons.map((item, index) => <button key={item.title} type="button" onClick={() => selectLesson(index)} aria-pressed={lessonIndex === index} className={`rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${lessonIndex === index ? "border-primary bg-primary/10" : "border-border bg-card"}`}><div className="text-xs text-muted-foreground">{t("Урок", "Lesson")} {index + 1}</div><div className="font-semibold">{label(item.title)}</div></button>)}
             </div>
             {lesson && <Card className="p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><Badge variant="outline">{t("Урок", "Lesson")} {lessonIndex + 1} / {unit.lessons.length}</Badge><h3 className="mt-2 text-2xl font-bold">{label(lesson.title)}</h3></div><Button size="sm" variant="outline" onClick={() => void speak(lesson.explanation, language === "en" ? "en-US" : "ru-RU")}><Volume2 className="mr-2 h-4 w-4" />{t("Послушать", "Listen")}</Button></div>
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><Badge variant="outline">{t("Урок", "Lesson")} {lessonIndex + 1} / {unit.lessons.length}</Badge><h3 className="mt-2 text-2xl font-bold">{label(lesson.title)}</h3></div><Button size="sm" variant="outline" onClick={() => void speak(label(lesson.explanation), language === "en" ? "en-US" : "ru-RU")}><Volume2 className="mr-2 h-4 w-4" />{t("Послушать", "Listen")}</Button></div>
               <div className="mt-4 rounded-xl bg-primary/5 p-4"><div className="text-sm font-semibold text-primary">{t("Цель урока", "Lesson objective")}</div><p className="mt-1">{label(lesson.objective)}</p></div>
               <p className="mt-4 leading-relaxed">{label(lesson.explanation)}</p>
               <div className="mt-4 rounded-xl border bg-muted/30 p-3" role="status" aria-live="polite">

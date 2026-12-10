@@ -8,56 +8,89 @@ import { SchoolModeGuard } from "@/components/child/SchoolModeGuard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { speak, stopSpeech } from "@/lib/sound";
-import { TOYS, TOYS_ROUNDS, type Toy } from "@/lib/toys-lesson";
+
+type LocaleText = { ru: string; en: string };
+type Choice = { visual: string; label: LocaleText };
+type Round = {
+  visual: string;
+  label: LocaleText;
+  question: LocaleText;
+  phrase: LocaleText;
+  answers: { ru: string[]; en: string[] };
+  choices: [Choice, Choice];
+};
+
+type Lesson = { id: string; title: LocaleText; rounds: Round[] };
 
 const lessonSpeech = registerPlugin<{
   checkAvailability(): Promise<{ available: boolean }>;
-  listen(): Promise<{ alternatives: string[] }>;
+  listen(options: { language: string }): Promise<{ alternatives: string[] }>;
   cancel(): Promise<void>;
 }>("LessonSpeech");
 
-const ANSWERS: Record<Toy, string[]> = {
-  ball: ["мяч", "мячик"],
-  doll: ["кукла", "куколка", "куклу", "куколку"],
-  bear: ["мишка", "мишку", "медведь", "медведя", "медвежонок", "медвежонка", "плюшевый мишка", "плюшевого мишку"],
+const choice = (visual: string, ru: string, en: string): Choice => ({ visual, label: { ru, en } });
+const round = (
+  visual: string, labelRu: string, labelEn: string, questionRu: string, questionEn: string,
+  phraseRu: string, phraseEn: string, answersRu: string[], answersEn: string[],
+  a: Choice, b: Choice,
+): Round => ({
+  visual, label: { ru: labelRu, en: labelEn }, question: { ru: questionRu, en: questionEn },
+  phrase: { ru: phraseRu, en: phraseEn }, answers: { ru: answersRu, en: answersEn }, choices: [a, b],
+});
+
+const LESSONS: Lesson[] = [
+  { id: "toys", title: { ru: "Мои игрушки", en: "My toys" }, rounds: [
+    round("⚽", "мяч", "ball", "Что это? Скажи: мяч.", "What is it? Say: ball.", "Это мяч!", "It’s a ball!", ["мяч", "мячик"], ["ball", "a ball"], choice("⚽","мяч","ball"), choice("🧸","мишка","teddy bear")),
+    round("🪆", "кукла", "doll", "Что это? Скажи: кукла.", "What is it? Say: doll.", "Это кукла!", "It’s a doll!", ["кукла","куколка"], ["doll","a doll"], choice("🪆","кукла","doll"), choice("🚗","машинка","toy car")),
+    round("🧸", "мишка", "teddy bear", "Что это? Скажи: мишка.", "What is it? Say: teddy bear.", "Это мишка!", "It’s a teddy bear!", ["мишка","медведь","медвежонок"], ["teddy bear","bear"], choice("🧸","мишка","teddy bear"), choice("⚽","мяч","ball")),
+  ]},
+  { id: "actions", title: { ru: "Что делает мишка?", en: "What is the teddy doing?" }, rounds: [
+    round("😴", "спит", "sleeping", "Что делает мишка?", "What is the teddy doing?", "Мишка спит.", "The teddy is sleeping.", ["спит","мишka спит"], ["sleeping","he is sleeping","the teddy is sleeping"], choice("😴","спит","sleeping"), choice("🍎","ест","eating")),
+    round("🍎", "ест", "eating", "Что делает мишка?", "What is the teddy doing?", "Мишка ест.", "The teddy is eating.", ["ест","мишка ест"], ["eating","he is eating","the teddy is eating"], choice("🍎","ест","eating"), choice("⚽","играет","playing")),
+    round("⚽", "играет", "playing", "Что делает мишка?", "What is the teddy doing?", "Мишка играет.", "The teddy is playing.", ["играет","мишка играет"], ["playing","he is playing","the teddy is playing"], choice("⚽","играет","playing"), choice("😴","спит","sleeping")),
+  ]},
+  { id: "colors", title: { ru: "Цвета", en: "Colors" }, rounds: [
+    round("❤️", "красный", "red", "Какого цвета сердце?", "What color is the heart?", "Красный!", "Red!", ["красный","красное","красная"], ["red"], choice("❤️","красный","red"), choice("💙","синий","blue")),
+    round("💛", "жёлтый", "yellow", "Какого цвета солнце?", "What color is the sun?", "Жёлтый!", "Yellow!", ["желтый","жёлтый","желтое"], ["yellow"], choice("💛","жёлтый","yellow"), choice("💚","зелёный","green")),
+    round("💙", "синий", "blue", "Какого цвета капля?", "What color is the drop?", "Синий!", "Blue!", ["синий","синяя","синее"], ["blue"], choice("💙","синий","blue"), choice("❤️","красный","red")),
+  ]},
+  { id: "animals", title: { ru: "Животные", en: "Animals" }, rounds: [
+    round("🐱", "кошка", "cat", "Кто это? Назови животное.", "What is it? Name the animal.", "Это кошка.", "It’s a cat.", ["кошка","кот"], ["cat","a cat"], choice("🐱","кошка","cat"), choice("🐶","собака","dog")),
+    round("🐶", "собака", "dog", "Кто это? Назови животное.", "What is it? Name the animal.", "Это собака.", "It’s a dog.", ["собака","пёс","пес"], ["dog","a dog"], choice("🐶","собака","dog"), choice("🐰","заяц","rabbit")),
+    round("🐰", "заяц", "rabbit", "Кто это? Назови животное.", "What is it? Name the animal.", "Это зайчик.", "It’s a rabbit.", ["заяц","зайчик","кролик"], ["rabbit","a rabbit","bunny"], choice("🐰","заяц","rabbit"), choice("🐱","кошка","cat")),
+  ]},
+  { id: "food", title: { ru: "Фрукты и еда", en: "Fruit and food" }, rounds: [
+    round("🍎", "яблоко", "apple", "Что это за фрукт?", "What fruit is this?", "Это яблоко.", "It’s an apple.", ["яблоко"], ["apple","an apple"], choice("🍎","яблоко","apple"), choice("🍌","банан","banana")),
+    round("🍌", "банан", "banana", "Что это за фрукт?", "What fruit is this?", "Это банан.", "It’s a banana.", ["банан"], ["banana","a banana"], choice("🍌","банан","banana"), choice("🍓","клубника","strawberry")),
+    round("🍓", "клубника", "strawberry", "Что это за ягода?", "What berry is this?", "Это клубника.", "It’s a strawberry.", ["клубника","клубнику"], ["strawberry","a strawberry"], choice("🍓","клубника","strawberry"), choice("🍎","яблоко","apple")),
+  ]},
+  { id: "transport", title: { ru: "Транспорт", en: "Transport" }, rounds: [
+    round("🚗", "машина", "car", "На чём мы едем?", "What do we travel in?", "Это машина.", "It’s a car.", ["машина","автомобиль"], ["car","a car"], choice("🚗","машина","car"), choice("🚌","автобус","bus")),
+    round("🚌", "автобус", "bus", "Что это за транспорт?", "What vehicle is this?", "Это автобус.", "It’s a bus.", ["автобус"], ["bus","a bus"], choice("🚌","автобус","bus"), choice("🚲","велосипед","bicycle")),
+    round("🚲", "велосипед", "bicycle", "На чём можно кататься?", "What can you ride?", "Это велосипед.", "It’s a bicycle.", ["велосипед"], ["bicycle","bike","a bicycle"], choice("🚲","велосипед","bicycle"), choice("🚗","машина","car")),
+  ]},
+  { id: "family", title: { ru: "Моя семья", en: "My family" }, rounds: [
+    round("👩", "мама", "mom", "Кто это?", "Who is this?", "Это мама.", "This is mom.", ["мама"], ["mom","mum","mother"], choice("👩","мама","mom"), choice("👨","папа","dad")),
+    round("👨", "папа", "dad", "Кто это?", "Who is this?", "Это папа.", "This is dad.", ["папа"], ["dad","father"], choice("👨","папа","dad"), choice("👵","бабушка","grandma")),
+    round("👵", "бабушка", "grandma", "Кто это?", "Who is this?", "Это бабушка.", "This is grandma.", ["бабушка"], ["grandma","granny"], choice("👵","бабушка","grandma"), choice("👴","дедушка","grandpa")),
+  ]},
+  { id: "numbers", title: { ru: "Считаем до трёх", en: "Count to three" }, rounds: [
+    round("1️⃣", "один", "one", "Скажи число: один.", "Say the number: one.", "Один!", "One!", ["один"], ["one"], choice("1️⃣","один","one"), choice("2️⃣","два","two")),
+    round("2️⃣", "два", "two", "Скажи число: два.", "Say the number: two.", "Два!", "Two!", ["два"], ["two"], choice("2️⃣","два","two"), choice("3️⃣","три","three")),
+    round("3️⃣", "три", "three", "Скажи число: три.", "Say the number: three.", "Три!", "Three!", ["три"], ["three"], choice("3️⃣","три","three"), choice("1️⃣","один","one")),
+  ]},
+];
+
+const normalize = (value: string) => value.toLocaleLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\s]/gu, " ").trim().replace(/\s+/g, " ");
+const matchesAnswer = (phrase: string, answers: readonly string[]) => {
+  const normalized = normalize(phrase).replace(/^(это|я вижу)\s+/, "");
+  return answers.some((answer) => normalize(answer) === normalized);
 };
-
-const TOY_QUESTIONS = TOYS_ROUNDS.map(({ target, choices }) => ({
-  picture: `/lessons/toys/${target}.webp`,
-  label: TOYS[target].word,
-  phrase: TOYS[target].phrase,
-  answers: ANSWERS[target],
-  choices: choices.map((toy) => ({ picture: `/lessons/toys/${toy}.webp`, label: TOYS[toy].word })),
-}));
-
-const ACTIONS = {
-  sleep: { word: "спит", ask: "Где мишка спит?", choices: ["eat", "sleep"] },
-  eat: { word: "ест", ask: "Где мишка ест?", choices: ["eat", "play"] },
-  play: { word: "играет", ask: "Где мишка играет?", choices: ["sleep", "play"] },
-} as const;
-
-const actionPicture = (action: keyof typeof ACTIONS) => `/lessons/bear-actions/${action}.webp`;
-const actionPhrase = (action: keyof typeof ACTIONS) => `Мишка ${ACTIONS[action].word}`;
-
-const ACTION_QUESTIONS = (["sleep", "eat", "play"] as const).map((action) => ({
-  picture: actionPicture(action),
-  label: actionPhrase(action),
-  phrase: actionPhrase(action),
-  answers: [ACTIONS[action].word, actionPhrase(action), `Он ${ACTIONS[action].word}`.toLowerCase()],
-  choices: ACTIONS[action].choices.map((choice) => ({ picture: actionPicture(choice), label: actionPhrase(choice) })),
-  ask: ACTIONS[action].ask,
-}));
-
-function matchesAnswer(phrase: string, answers: readonly string[]) {
-  const word = phrase.toLowerCase().replace(/ё/g, "е")
-    .replace(/[^а-я\s]/g, " ").trim().replace(/\s+/g, " ")
-    .replace(/^(?:это|я вижу) /, "");
-  return answers.some((answer) => answer.toLowerCase() === word);
-}
 
 export default function VoiceTeacherPage() {
   const { t } = useLanguage();
-  const [lesson, setLesson] = useState<"toys" | "actions">("toys");
+  const [lessonId, setLessonId] = useState(LESSONS[0].id);
+  const lesson = LESSONS.find((item) => item.id === lessonId) ?? LESSONS[0];
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-amber-50 via-background to-teal-50 px-3 py-3 sm:px-6 sm:py-6">
@@ -66,43 +99,40 @@ export default function VoiceTeacherPage() {
           <Link to="/"><ArrowLeft className="h-5 w-5" /> {t("Назад", "Back")}</Link>
         </Button>
         <SchoolModeGuard>
-          <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label={t("Выбрать голосовой урок", "Choose a voice lesson")}>
-            <Button className="h-auto min-h-12 whitespace-normal px-2 py-2 text-base" aria-pressed={lesson === "toys"}
-              variant={lesson === "toys" ? "default" : "outline"} onClick={() => setLesson("toys")}>{t("Мои игрушки", "My toys")}</Button>
-            <Button className="h-auto min-h-12 whitespace-normal px-2 py-2 text-base" aria-pressed={lesson === "actions"}
-              variant={lesson === "actions" ? "default" : "outline"} onClick={() => setLesson("actions")}>{t("Что делает мишка?", "What’s the teddy doing?")}</Button>
+          <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t("Выбрать урок", "Choose a lesson")}>
+            {LESSONS.map((item) => (
+              <Button key={item.id} className="h-auto min-h-12 whitespace-normal px-2 py-2 text-sm"
+                variant={lessonId === item.id ? "default" : "outline"} aria-pressed={lessonId === item.id}
+                onClick={() => setLessonId(item.id)}>{item.title[t("ru", "en")]}</Button>
+            ))}
           </div>
-          <VoiceLesson key={lesson} actions={lesson === "actions"} />
+          <VoiceLesson key={lesson.id} lesson={lesson} />
         </SchoolModeGuard>
       </div>
     </main>
   );
 }
 
-function VoiceLesson({ actions }: { actions: boolean }) {
+function VoiceLesson({ lesson }: { lesson: Lesson }) {
   const { t, language } = useLanguage();
-  const voiceLocale = language === "en" ? "en-US" : "ru-RU";
-  const rounds = actions ? ACTION_QUESTIONS : TOY_QUESTIONS;
+  const english = language === "en";
+  const locale = english ? "en-US" : "ru-RU";
+  const rounds = lesson.rounds;
   const [index, setIndex] = useState(-1);
   const [canListen, setCanListen] = useState(false);
   const [listening, setListening] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [answered, setAnswered] = useState(false);
-  const [pictureMatched, setPictureMatched] = useState(false);
+  const [selected, setSelected] = useState(false);
   const attempt = useRef(0);
-  const round = rounds[index];
+  const current = rounds[index];
   const finished = index === rounds.length;
-  const toyQuestion = canListen ? t("Что это за игрушка? Скажи или выбери картинку.", "What’s the toy? Say it in Russian or choose a picture.") : t("Что это за игрушка? Выбери картинку.", "What’s the toy? Choose a picture.");
-  const question = actions
-    ? pictureMatched ? t("Что делает мишка?", "What’s the teddy doing?") : ACTION_QUESTIONS[index]?.ask ?? ""
-    : toyQuestion;
+  const text = (value: LocaleText) => value[english ? "en" : "ru"];
 
   useEffect(() => {
     let active = true;
     if (Capacitor.getPlatform() === "android") {
-      void lessonSpeech.checkAvailability().then(({ available }) => {
-        if (active) setCanListen(available);
-      }).catch(() => {});
+      void lessonSpeech.checkAvailability().then(({ available }) => { if (active) setCanListen(available); }).catch(() => {});
     }
     return () => {
       active = false;
@@ -113,115 +143,100 @@ function VoiceLesson({ actions }: { actions: boolean }) {
   }, []);
 
   const goTo = (next: number) => {
-    setIndex(next);
-    setAnswered(false);
-    setPictureMatched(false);
-    setFeedback("");
-    if (next === rounds.length) {
-      void speak(t("Молодец! Спасибо за игру!", "Well done! Thanks for playing!"), voiceLocale);
-    } else if (actions) {
-      void speak(ACTION_QUESTIONS[next].ask, "ru-RU");
-    } else {
-      void speak(toyQuestion, voiceLocale);
-    }
+    setIndex(next); setAnswered(false); setSelected(false); setFeedback("");
+    const message = next === rounds.length
+      ? t("Молодец! Спасибо за урок!", "Great job! Thanks for learning with me!")
+      : text(rounds[next].question);
+    void speak(message, locale);
   };
 
-  const respond = (correct: boolean, phrase: string) => {
+  const respond = (correct: boolean) => {
     if (correct) {
       setAnswered(true);
-      const reply = `Правильно! ${phrase}.`;
+      const reply = text(current.phrase);
       setFeedback(reply);
-      void speak(reply + " Нажми зелёную стрелку.");
+      void speak(english ? `Great job! ${reply}` : `Молодец! ${reply}`, locale);
     } else {
-      const reply = actions && pictureMatched
-        ? t("Попробуй ещё раз или нажми зелёную стрелку.", "Try again or tap the green arrow.")
-        : t("Попробуй ещё раз. Можно выбрать картинку.", "Try again. You can choose a picture.");
-      setFeedback(reply);
-      void speak(reply, voiceLocale);
+      const reply = t("Попробуй ещё раз. Ты справишься!", "Try again. You can do it!");
+      setFeedback(reply); void speak(reply, locale);
     }
   };
 
   const listen = async () => {
-    if (!round || listening || answered) return;
-    const current = ++attempt.current;
-    setListening(true);
-    setFeedback("");
+    if (!current || listening || answered) return;
+    const attemptId = ++attempt.current;
+    setListening(true); setFeedback("");
     try {
       await stopSpeech();
-      if (attempt.current !== current) return;
-      const { alternatives } = await lessonSpeech.listen();
-      if (attempt.current !== current) return;
-      // Prefer the recognizer's first result so a low-ranked guess does not count.
-      respond(matchesAnswer(alternatives[0] ?? "", round.answers), round.phrase);
+      if (attempt.current !== attemptId) return;
+      const { alternatives } = await lessonSpeech.listen({ language: locale });
+      if (attempt.current !== attemptId) return;
+      respond(matchesAnswer(alternatives[0] ?? "", current.answers[english ? "en" : "ru"]));
     } catch (error) {
-      if (attempt.current !== current) return;
+      if (attempt.current !== attemptId) return;
       const code = (error as { code?: string } | null)?.code;
       const unavailable = code === "PERMISSION_DENIED" || code === "LANGUAGE_UNAVAILABLE" || code === "UNAVAILABLE";
-      const fallback = actions ? t("Нажми зелёную стрелку.", "Tap the green arrow.") : t("Выбери картинку.", "Choose a picture.");
-      const reply = (unavailable ? t("Микрофон недоступен. ", "The microphone is unavailable. ") : t("Я не расслышал. ", "I didn’t catch that. ")) + fallback;
-      setFeedback(reply);
-      if (code !== "CANCELLED") void speak(reply, voiceLocale);
+      const reply = unavailable
+        ? t("Распознавание речи недоступно. Выбери картинку.", "Speech recognition is unavailable. Choose a picture.")
+        : t("Я не расслышал. Попробуй ещё раз или выбери картинку.", "I didn’t catch that. Try again or choose a picture.");
+      setFeedback(reply); if (code !== "CANCELLED") void speak(reply, locale);
     } finally {
-      if (attempt.current === current) setListening(false);
+      if (attempt.current === attemptId) setListening(false);
     }
   };
 
-  const choosePicture = (picture: string) => {
-    if (!round) return;
-    if (!actions || picture !== round.picture) {
-      respond(picture === round.picture, round.phrase);
-      return;
-    }
-    setPictureMatched(true);
-    setFeedback(`Правильно! ${round.phrase}.`);
-    void speak(canListen
-      ? `Да, ${round.phrase.toLowerCase()}. А теперь скажи: что делает мишка?`
-      : `Да, ${round.phrase.toLowerCase()}. Повтори вслух и нажми зелёную стрелку.`);
+  const choose = (visual: string) => {
+    if (!current) return;
+    const correct = visual === current.visual;
+    setSelected(true);
+    respond(correct);
   };
 
   return (
     <Card className="space-y-4 rounded-3xl p-3 text-center sm:space-y-5 sm:p-7">
       <header>
-        <p className="text-base font-semibold text-teal-800 sm:text-lg">{t("Голосовой урок", "Voice lesson")}</p>
-        <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{actions ? t("Что делает мишка?", "What’s the teddy doing?") : t("Мои игрушки", "My toys")}</h1>
+        <p className="text-base font-semibold text-teal-800 sm:text-lg">{t("Голосовой учитель", "Voice teacher")}</p>
+        <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{text(lesson.title)}</h1>
       </header>
-      {!round && (
+      {!current && (
         <>
-          <AnimatedFox size={242} />
-          <p className="text-xl font-semibold sm:text-2xl">{finished ? actions ? t("Молодец! Ты узнал, что делает мишка.", "Well done! You found out what the teddy was doing.") : t("Молодец! Ты узнал все игрушки.", "Well done! You found all the toys.") : t("Лисёнок задаст три вопроса.", "Little Fox will ask three questions in Russian.")}</p>
-          <Button size="lg" className="h-auto min-h-14 w-full max-w-md whitespace-normal py-3 text-xl" onClick={() => goTo(0)}>{finished ? t("Сыграть ещё раз", "Play again") : t("Начать урок", "Start lesson")}</Button>
+          <AnimatedFox size={220} />
+          <p className="text-xl font-semibold sm:text-2xl">{finished
+            ? t("Молодец! Урок завершён.", "Well done! Lesson completed.")
+            : t("Лисёнок задаст три вопроса. Отвечай голосом или выбирай картинку.", "Little Fox will ask three questions. Answer by voice or choose a picture.")}</p>
+          <Button size="lg" className="h-auto min-h-14 w-full max-w-md whitespace-normal py-3 text-xl" onClick={() => goTo(0)}>
+            {finished ? t("Повторить урок", "Repeat lesson") : t("Начать урок", "Start lesson")}
+          </Button>
         </>
       )}
-      {round && (
+      {current && (
         <>
           <p className="text-base font-semibold text-muted-foreground">{index + 1} {t("из", "of")} {rounds.length}</p>
-          {(!actions || pictureMatched) && (
-            <img src={round.picture} alt={round.label}
-              className="mx-auto aspect-square w-[clamp(12rem,36dvh,20rem)] max-w-full rounded-3xl object-cover" />
-          )}
-          <div className="mx-auto grid w-full max-w-md gap-2 min-[420px]:grid-flow-col min-[420px]:auto-cols-fr">
-            <Button variant="outline" className="h-auto min-h-14 whitespace-normal px-2 py-2 text-lg" disabled={listening} onClick={() => void speak(answered ? feedback : question, answered || (actions && !pictureMatched) ? "ru-RU" : voiceLocale)}>
+          <div className="mx-auto flex aspect-square w-48 items-center justify-center rounded-3xl bg-amber-50 text-8xl sm:w-56">{current.visual}</div>
+          <p className="text-xl font-semibold sm:text-2xl">{text(current.question)}</p>
+          <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
+            {current.choices.map((item) => (
+              <button key={item.visual} type="button" disabled={answered || listening} onClick={() => choose(item.visual)}
+                className="min-w-0 rounded-3xl border-2 border-teal-200 bg-background p-3 text-center enabled:hover:border-teal-600">
+                <span className="block text-5xl">{item.visual}</span>
+                <span className="mt-2 block text-lg font-semibold">{text(item.label)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2">
+            <Button variant="outline" className="h-auto min-h-14 whitespace-normal px-2 py-2 text-lg" onClick={() => void speak(answered ? feedback : text(current.question), locale)}>
               <Volume2 className="mr-2 h-6 w-6 shrink-0" /> {t("Послушать", "Listen")}
             </Button>
-            {canListen && !answered && (!actions || pictureMatched) && (
+            {canListen && !answered && (
               <Button className="h-auto min-h-14 whitespace-normal px-2 py-2 text-lg" onClick={() => void listen()} disabled={listening}>
-                <Mic className="mr-2 h-6 w-6 shrink-0" /> {listening ? t("Слушаю…", "Listening…") : t("Ответить голосом", "Say the answer")}
+                <Mic className="mr-2 h-6 w-6 shrink-0" /> {listening ? t("Слушаю…", "Listening…") : t("Ответить голосом", "Answer by voice")}
               </Button>
             )}
           </div>
-          {!answered && !pictureMatched && (
-            <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
-              {round.choices.map(({ picture, label }) => (
-                <button key={picture} type="button" disabled={listening} onClick={() => choosePicture(picture)}
-                  className="min-w-0 overflow-hidden rounded-3xl border-2 border-teal-200 enabled:hover:border-teal-600 focus-visible:outline focus-visible:outline-primary">
-                  <img src={picture} alt={label} className="aspect-square w-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
           {feedback && <p className="text-xl font-semibold sm:text-2xl" role="status">{feedback}</p>}
-          {(answered || pictureMatched) && <Button disabled={listening} className="h-auto min-h-14 w-full max-w-md bg-emerald-700 py-3 text-xl text-white hover:bg-emerald-800" size="lg"
+          {answered && <Button className="h-auto min-h-14 w-full max-w-md bg-emerald-700 py-3 text-xl text-white hover:bg-emerald-800" size="lg"
             onClick={() => goTo(index + 1)}>{t("Дальше", "Next")} <span aria-hidden="true" className="ml-2">→</span></Button>}
+          {selected && !answered && <p className="text-sm text-muted-foreground">{t("Нажми на другой вариант или попробуй ответить голосом.", "Choose the other option or try answering by voice.")}</p>}
         </>
       )}
     </Card>

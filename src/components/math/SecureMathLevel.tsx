@@ -129,6 +129,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
       const lesson = items.find((item) => item.type === activeLesson);
       const guide = lessonGuides[activeLesson];
       if (!lesson || !guide) return null;
+      const practice = practiceCards[activeLesson];
       return <Card className="mx-auto max-w-2xl p-6 sm:p-8 text-center">
         <Button variant="ghost" className="mb-4" onClick={() => setActiveLesson(null)}><ArrowLeft className="mr-2 h-4 w-4"/>{t("К темам","Back to topics")}</Button>
         <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-amber-100 text-6xl animate-bounce-gentle">🦊</div>
@@ -139,6 +140,19 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
           <p className="mb-3 leading-relaxed">{language === "en" ? guide.en : guide.ru}</p>
           <div className="rounded-xl bg-background p-4 text-center text-3xl font-bold tracking-widest">{guide.example}</div>
         </div>
+        {practice && <div className="mb-5 rounded-2xl border border-primary/20 bg-primary/5 p-5">
+          <p className="mb-3 font-bold">{t("Покажи, как ты понял:","Let’s see what you learned:")}</p>
+          <p className="mb-3">{practice.question[language === "en" ? 1 : 0]}</p>
+          <div className="mb-4 text-4xl tracking-widest">{practice.visual}</div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {practice.choices.map((choice) => <Button key={choice.value} type="button" variant="outline" disabled={practicePassed} onClick={() => {
+              if (choice.value === practice.correct) { setPracticePassed(true); setPracticeFeedback(null); }
+              else setPracticeFeedback(t("Попробуй ещё раз — у тебя получится!","Try once more — you can do it!"));
+            }}>{choice.label[language === "en" ? 1 : 0]}</Button>)}
+          </div>
+          {practicePassed && <p className="mt-3 font-semibold text-green-700">{t("Отлично! Ты готов к заданию. ⭐","Great! You are ready for the exercise. ⭐")}</p>}
+          {practiceFeedback && <p className="mt-3 font-medium text-amber-700" role="status">{practiceFeedback}</p>}
+        </div>}
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Button variant="outline" onClick={() => void speak(language === "en" ? guide.en : guide.ru,language==="en"?"en-US":"ru-RU")}><Volume2 className="mr-2 h-4 w-4"/>{t("Послушать объяснение","Listen to the explanation")}</Button>
           <Button onClick={() => void begin(activeLesson)} disabled={busy || !practicePassed}>{t("Начать задания","Start exercises")} <span className="ml-2">⭐</span></Button>

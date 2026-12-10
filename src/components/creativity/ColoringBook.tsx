@@ -9,6 +9,7 @@ import { saveDrawing, useGalleryOwner, type Drawing } from "@/lib/drawing-galler
 import { NUMBERED_COLORINGS, type NumberedColoring } from "./numbered-coloring";
 import { FreehandDrawingLayer, type BrushStroke } from "./FreehandDrawingLayer";
 import { COLORING_SCENES, type ColoringImage } from "./coloring-scenes";
+import { EXTRA_COLORING_SCENES } from "./coloring-world-extra";
 import { ColoringMusicPlayer } from "./ColoringMusicPlayer";
 
 const COLORING_IMAGES: ColoringImage[] = [
@@ -236,7 +237,7 @@ const COLORING_IMAGES: ColoringImage[] = [
 
 const LEVELS: { title: string; images: (ColoringImage | NumberedColoring)[] }[] = [
   { title: "Лёгкие", images: COLORING_IMAGES },
-  { title: "С деталями", images: COLORING_SCENES },
+  { title: "С деталями", images: [...COLORING_SCENES, ...EXTRA_COLORING_SCENES] },
   { title: "По номерам", images: NUMBERED_COLORINGS },
 ];
 

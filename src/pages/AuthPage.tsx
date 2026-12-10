@@ -13,7 +13,6 @@ import { z } from "zod";
 import { Users, Baby, Sparkles } from "lucide-react";
 import { getAuthError } from "@/lib/auth-errors";
 import AnimatedFox from "@/components/AnimatedFox";
-import { TOYS_LESSON_PATH } from "@/lib/toys-lesson";
 
 type Screen = "choose" | "parent" | "reset";
 
@@ -261,15 +260,6 @@ export default function AuthPage() {
               </span>
             </Button>
 
-            <div className="rounded-2xl bg-teal-50 p-4 text-center text-teal-950">
-              <p className="font-semibold">{t("Русский через игру · Мои игрушки", "Russian through play · My toys")}</p>
-              <p lang={language === "ru" ? "tg" : "en"} className="mt-1 text-sm">
-                {t("Барои кӯдаконе, ки нав ба омӯзиши забони русӣ шурӯъ мекунанд.", "For children who are just starting to learn Russian.")}
-              </p>
-              <Button asChild variant="link" className="mt-1 text-teal-800">
-                <Link to={TOYS_LESSON_PATH}>{t("Попробовать урок", "Try the lesson")}</Link>
-              </Button>
-            </div>
 
             <div className="pt-2 text-center">
               <a

@@ -7,16 +7,11 @@ interface ColorPaletteProps {
 }
 
 const COLORS = [
-  "#000000", // Black
-  "#FF0000", // Red
-  "#00FF00", // Green
-  "#0000FF", // Blue
-  "#FFFF00", // Yellow
-  "#FF6B35", // Orange
-  "#9B59B6", // Purple
-  "#FF69B4", // Pink
-  "#8B4513", // Brown
-  "#FFFFFF", // White
+  "#111827", "#6B7280", "#FFFFFF", "#8B4513", "#D97706",
+  "#F97316", "#FACC15", "#84CC16", "#22C55E", "#14B8A6",
+  "#06B6D4", "#3B82F6", "#6366F1", "#8B5CF6", "#A855F7",
+  "#D946EF", "#EC4899", "#F43F5E", "#FCA5A5", "#A3E635",
+  "#BAE6FD", "#C4B5FD", "#FDE68A", "#FED7AA",
 ];
 
 export const ColorPalette = ({ selectedColor, onColorSelect }: ColorPaletteProps) => {

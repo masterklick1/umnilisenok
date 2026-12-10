@@ -29,7 +29,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
   const [activeLesson,setActiveLesson] = useState<MathExerciseType | null>(null);
   const [practicePassed,setPracticePassed] = useState(false);
   const [practiceFeedback,setPracticeFeedback] = useState<string | null>(null);
-  const items = LEVEL_TYPES[level];
+  const items = LEVEL_TYPES[level].map((item) => ({ ...item, title: t(item.title, ({ "Кормление животных": "Feed the animals", "Найди пару": "Find a match", "Сортировка": "Sorting", "Больше-меньше": "More or less", "Цвета": "Colors", "Большой-маленький": "Big and small", "Счёты-абак": "Abacus", "Строим домики": "Number houses", "Объёмные фигуры": "3D shapes", "Узоры": "Patterns", "Соседи числа": "Number neighbors", "Сравни числа": "Compare numbers", "Счёт до 20": "Counting to 20", "Решаем задачи": "Word problems", "Измеряем": "Measurement", "Графики": "Charts", "Удвоение": "Doubles", "Найди пропуск": "Find the missing number", "Чётные и нечётные": "Even and odd", "Умножение": "Multiplication", "Головоломки": "Puzzles", "Пространство": "Spatial reasoning", "Деление": "Division", "Сложение до 100": "Addition to 100" } as Record<string,string>)[item.title] ?? item.title) }));
   const p = session?.presentation ?? {};
   const type = session?.exercise_type;
   const speechPrompt = (() => {

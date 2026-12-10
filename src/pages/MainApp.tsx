@@ -1,7 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import AnimatedFox from "@/components/AnimatedFox";
 import { UserWelcome } from "@/components/UserWelcome";
 import { SubjectCard } from "@/components/SubjectCard";
+import { BookCoverArt } from "@/components/BookCoverArt";
 import { ScoreDisplay } from "@/components/ScoreDisplay";
 import { UserAvatar } from "@/components/UserAvatar";
 import { BottomNavigation } from "@/components/BottomNavigation";
@@ -153,7 +153,8 @@ export const MainApp = () => {
 
       <div className="relative z-10 container mx-auto max-w-6xl px-4 py-5 sm:px-6">
         {/* Header with Score, Level, Avatar and Parent Button */}
-        <div className="mb-5 flex items-center justify-between rounded-3xl border border-white/40 bg-white/20 px-4 py-3 shadow-[0_12px_32px_rgba(15,25,80,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-3xl border border-white/50 bg-white/20 px-3 py-3 shadow-[0_12px_32px_rgba(15,25,80,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl sm:px-4">
+          <div className="flex min-w-0 items-center gap-2 text-white sm:gap-3"><span className="text-3xl drop-shadow sm:text-4xl">🦊</span><span className="text-sm font-black leading-tight drop-shadow sm:text-lg">{t("Умный Лисёнок", "Smart Little Fox")}</span></div>
           <div className="flex items-center gap-3">
             <ScoreDisplay score={progress?.stars || 0} />
             <div className="rounded-full border border-white/60 bg-white/25 px-4 py-2 shadow-lg backdrop-blur-xl">
@@ -194,13 +195,6 @@ export const MainApp = () => {
           </div>
         )}
 
-        <div className="relative mx-auto my-4 flex w-full max-w-60 justify-center rounded-[2rem] border border-white/35 bg-white/10 py-2 shadow-[0_10px_40px_rgba(30,45,110,0.16),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl">
-          <div aria-hidden="true" className="absolute inset-x-4 bottom-5 top-6 rounded-[45%] bg-[radial-gradient(ellipse_at_center,#ffe9c7,transparent_73%)]" />
-          <div className="relative">
-            <AnimatedFox size={240} />
-          </div>
-        </div>
-
         {/* Visual learning library: only presentation changes; existing destinations stay intact. */}
         <SchoolModeGuard>
           <section className="mt-6 space-y-5" aria-label={t("Предметы обучения", "Learning subjects")}>
@@ -231,15 +225,17 @@ export const MainApp = () => {
               </p>
             </div>
 
-            <div className="relative grid grid-cols-2 gap-x-4 gap-y-8 rounded-[2rem] border border-white/45 bg-white/15 px-3 pb-7 pt-5 shadow-[0_18px_48px_rgba(20,30,90,0.22),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl sm:grid-cols-3 sm:gap-x-5 sm:px-5 lg:grid-cols-4">
+            <div className="relative rounded-[2rem] border border-white/55 bg-gradient-to-b from-white/25 via-white/12 to-white/20 px-3 pb-7 pt-5 shadow-[0_18px_48px_rgba(20,30,90,0.22),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl sm:px-5">
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-2 h-3 rounded-full border border-white/60 bg-gradient-to-r from-white/70 via-white/30 to-white/70 shadow-[0_4px_18px_rgba(255,255,255,0.35)] backdrop-blur-xl" />
+              <div className="grid grid-cols-2 items-end gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
               <SubjectCard
-                icon={<span className="text-3xl" aria-hidden="true">🧸</span>}
+                icon={<span className="text-5xl" aria-hidden="true">🧸</span>}
                 title={t("Русский через игру", "Russian through play")}
                 subtitle={t("Бесплатный урок · Мои игрушки", "Free lesson · My toys")}
                 onClick={() => navigate(TOYS_LESSON_PATH)}
                 bgColor="bg-gradient-to-br from-teal-100 to-cyan-50"
                 decorativeElements="🧸"
+                artwork={<BookCoverArt kind="fox" title={t("Русский через игру", "Russian through play")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🔢</span>}
@@ -248,6 +244,7 @@ export const MainApp = () => {
                 onClick={() => navigate("/math")}
                 bgColor="bg-gradient-to-br from-blue-100 to-cyan-100"
                 decorativeElements="1+1"
+                artwork={<BookCoverArt kind="math" title={t("Математика", "Math")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🔤</span>}
@@ -256,6 +253,7 @@ export const MainApp = () => {
                 onClick={() => navigate("/alphabet")}
                 bgColor="bg-gradient-to-br from-rose-100 to-orange-100"
                 decorativeElements="АБВ"
+                artwork={<BookCoverArt kind="alphabet" title={t("Азбука", "Russian alphabet")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">📖</span>}
@@ -264,7 +262,11 @@ export const MainApp = () => {
                 onClick={() => navigate("/tales")}
                 bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
                 decorativeElements="📖"
+                artwork={<BookCoverArt kind="stories" title={t("Сказки", "Stories")} />}
               />
+              </div>
+              <div aria-hidden="true" className="my-7 h-3 rounded-full border border-white/70 bg-gradient-to-r from-white/90 via-white/45 to-white/90 shadow-[0_5px_16px_rgba(255,255,255,0.42)]" />
+              <div className="grid grid-cols-2 items-end gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🌳</span>}
                 title={t("Мир вокруг", "World around us")}
@@ -272,6 +274,7 @@ export const MainApp = () => {
                 onClick={() => navigate("/world")}
                 bgColor="bg-gradient-to-br from-green-100 to-emerald-100"
                 decorativeElements="🌿"
+                artwork={<BookCoverArt kind="world" title={t("Мир вокруг", "World around us")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🎨</span>}
@@ -280,6 +283,7 @@ export const MainApp = () => {
                 onClick={() => navigate("/creativity?tab=coloring")}
                 bgColor="bg-gradient-to-br from-purple-100 to-pink-100"
                 decorativeElements="🎨"
+                artwork={<BookCoverArt kind="art" title={t("Раскраски и творчество", "Coloring and creativity")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🧩</span>}
@@ -288,6 +292,7 @@ export const MainApp = () => {
                 onClick={() => navigate("/intellect")}
                 bgColor="bg-gradient-to-br from-amber-100 to-yellow-100"
                 decorativeElements="🧩"
+                artwork={<BookCoverArt kind="brain" title={t("Интеллект", "Brain games")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🛡️</span>}
@@ -296,15 +301,19 @@ export const MainApp = () => {
                 onClick={() => navigate("/safety")}
                 bgColor="bg-gradient-to-br from-emerald-100 to-cyan-100"
                 decorativeElements="🛡️"
+                artwork={<BookCoverArt kind="safety" title={t("Школа безопасности", "Safety school")} />}
               />
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🌍</span>}
-                title="English"
+                title={ "English"}
                 subtitle={t("Первые слова и алфавит", "First words and the alphabet")}
                 onClick={() => navigate("/english")}
                 bgColor="bg-gradient-to-br from-indigo-100 to-sky-100"
                 decorativeElements="ABC"
+                artwork={<BookCoverArt kind="english" title={ "English"} />}
               />
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 bottom-2 h-3 rounded-full border border-white/75 bg-gradient-to-r from-white/85 via-white/45 to-white/85 shadow-[0_5px_16px_rgba(255,255,255,0.45)]" />
             </div>
           </section>
         </SchoolModeGuard>

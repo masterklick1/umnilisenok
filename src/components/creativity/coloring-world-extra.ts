@@ -1,6 +1,6 @@
 import type { ColoringImage } from "./coloring-scenes";
 
-// Twenty additional original vector scenes. The same paths power both the
+// Twenty-eight additional original vector scenes. The same paths power both the
 // uncolored page and its colored sample, so outlines and composition always match.
 export const EXTRA_COLORING_SCENES: ColoringImage[] = [
   { id: "lion-cub", name: "Львёнок", paths: [
@@ -149,5 +149,12 @@ export const EXTRA_COLORING_SCENES: ColoringImage[] = [
     "M48 65 Q70 35 93 65 V175 H48 Z","M120 75 Q128 35 169 43 Q208 50 185 91 L123 170 H190",
     "M218 55 Q247 34 265 58 Q278 78 248 100 Q280 112 267 149 Q253 184 211 161",
     "M35 185 H280"
-  ]}
+  ]},
+
+  { id: "banana", name: "Банан", paths: ["M91 48 Q135 23 207 48 Q217 53 210 65 Q177 115 104 157 Q79 170 66 148 Q55 129 69 111 Q81 91 91 48 Z", "M91 48 Q105 41 119 44", "M66 148 L53 157 M207 48 L220 39", "M100 83 Q139 75 174 57", "M88 117 Q128 105 158 83"] },
+  { id: "grapes", name: "Виноград", paths: ["M145 55 Q155 29 184 32 Q190 50 168 59", "M150 63 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "M124 91 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "M176 91 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "M150 119 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "M124 147 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "M176 147 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "M150 175 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0"] },
+  { id: "magic-castle", name: "Волшебный замок", paths: ["M55 90 L55 52 L82 70 L82 90 Z", "M218 90 V52 L245 70 V90 Z", "M82 90 L82 55 L110 75 L110 90 Z", "M190 90 V55 L218 75 V90 Z", "M55 90 H245 V178 H55 Z", "M110 178 V125 Q150 92 190 125 V178 Z", "M125 105 V78 H175 V105 Z", "M145 78 V38 H155 V78", "M150 26 L158 42 H142 Z"] },
+  { id: "dragon", name: "Добрый дракончик", paths: ["M90 115 Q74 75 112 55 Q151 35 183 66 Q207 91 184 131 Q160 164 118 145 Z", "M112 65 Q92 33 72 45 Q78 76 112 85 Z", "M169 68 Q194 34 215 48 Q205 80 177 88 Z", "M128 100 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0", "M158 100 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0", "M135 122 Q150 133 166 121", "M120 145 L110 180 H132 L143 151", "M164 145 L177 180 H198 L184 135"] },
+  { id: "kite", name: "Воздушный змей", paths: ["M150 30 L220 100 L150 170 L80 100 Z", "M150 30 L150 170", "M80 100 H220", "M150 170 Q130 190 150 195 Q170 200 150 215", "M137 184 L125 173 L139 168", "M162 199 L176 188 L163 183"] },
+
 ];

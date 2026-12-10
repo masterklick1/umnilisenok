@@ -1,4 +1,5 @@
 import type { AppLanguage } from "@/contexts/LanguageContext";
+import { MATH_CURRICULUM_ENGLISH } from "@/data/mathCurriculumEnglish";
 
 // Labels for static app content. The source values also appear in saved progress.
 const englishLabels: Readonly<Record<string, string>> = {
@@ -559,6 +560,6 @@ const englishLabels: Readonly<Record<string, string>> = {
 
 export function contentLabel(text: string, language: AppLanguage): string {
   if (language !== "en") return text;
-  const translated = englishLabels[text];
+  const translated = MATH_CURRICULUM_ENGLISH[text] ?? englishLabels[text];
   return typeof translated === "string" ? translated : text;
 }

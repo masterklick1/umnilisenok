@@ -229,7 +229,7 @@ export const MainApp = () => {
             <span className="text-3xl" aria-hidden="true">🧸</span>
             <span className="min-w-0 whitespace-normal">
               <span className="block text-lg font-bold">{t("Русский через игру", "Russian through play")}</span>
-              <span className="block text-sm font-normal">{t("Мои игрушки · послушай и покажи", "My toys · listen and point")}</span>
+              <span className="block text-sm font-normal">{t("Бесплатный пробный урок · Мои игрушки", "Free sample lesson · My toys")}</span>
             </span>
           </Button>
 

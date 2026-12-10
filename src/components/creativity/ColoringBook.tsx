@@ -436,7 +436,7 @@ export const ColoringBook = () => {
           </DialogHeader>
           <div className="grid max-h-[65vh] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
             {pickerImages.length === 0 ? <p className="col-span-full py-8 text-center text-sm text-muted-foreground">{t("Пока нет избранных раскрасок.", "No favorite coloring pages yet.")}</p> : pickerImages.map((image) => (
-              <button key={image.id} type="button" aria-current={currentImageIndex === index}
+              <button key={image.id} type="button" aria-current={images[currentImageIndex]?.id === image.id}
                 onClick={() => { const originalIndex = images.findIndex((item) => item.id === image.id); if (originalIndex >= 0) selectImage(originalIndex); }}
                 className="overflow-hidden rounded-xl border bg-card p-2 text-sm hover:border-primary focus-visible:outline focus-visible:outline-primary">
                 <svg aria-hidden="true" viewBox="0 0 300 200" className="mb-1 block w-full bg-white">

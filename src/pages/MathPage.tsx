@@ -83,16 +83,29 @@ export default function MathPage() {
       onBack={() => setShowCurriculum(false)}
       onStartPractice={(level, unitId) => {
         const topicByUnit: Partial<Record<string, MathExerciseType>> = {
-          "l1-quantity": "count", "l1-numberwords": "count", "l1-match-sort": "shapes",
-          "l1-compare": "compare", "l1-shape": "shapes", "l1-size-position": "bigsmall",
-          "l1-pattern": "sort", "l2-count10": "abacus", "l2-compose": "building",
-          "l2-add-sub": "building", "l2-compare": "comparenum", "l2-even-groups": "patterns",
-          "l2-pattern": "patterns", "l2-2d3d": "3dshapes", "l3-count20": "count20",
-          "l3-placevalue": "count20", "l3-add20": "problems", "l3-sub20": "problems",
-          "l3-unknown": "missing", "l3-wordproblems": "problems", "l3-measure": "measurement",
-          "l3-data": "charts", "l4-100": "count100", "l4-placevalue": "count100",
-          "l4-add100": "addbig", "l4-sub100": "addbig", "l4-multiplication": "multiplication",
-          "l4-division": "division", "l4-geometry": "spatial", "l4-logic": "puzzles"
+          "l1-quantity": "count",
+          "l1-numberwords": "count",
+          "l1-match-sort": "shapes",
+          "l1-compare": "compare",
+          "l1-shape": "shapes",
+          "l1-size-position": "bigsmall",
+          "l2-count10": "abacus",
+          "l2-compose": "building",
+          "l2-add-sub": "building",
+          "l2-compare": "comparenum",
+          "l2-pattern": "patterns",
+          "l2-2d3d": "3dshapes",
+          "l3-count20": "count20",
+          "l3-placevalue": "count20",
+          "l3-add20": "problems",
+          "l3-sub20": "problems",
+          "l3-unknown": "missing",
+          "l3-wordproblems": "problems",
+          "l3-measure": "measurement",
+          "l3-data": "charts",
+          "l4-multiplication": "multiplication",
+          "l4-division": "division",
+          "l4-add100": "addbig"
         };
         setInitialPracticeType(topicByUnit[unitId]);
         setShowCurriculum(false);

@@ -43,13 +43,13 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
     return prompts[type] ?? null;
   })();
 
-  const lessonGuides: Partial<Record<MathExerciseType, { ru: string; en: string; example: string; goal: string }>> = {
-    count: { ru: "Давай посчитаем вместе. Касайся каждого предмета и называй числа по порядку: один, два, три… Последнее число подскажет, сколько всего предметов.", en: "Let's count together. Touch each object and say the numbers in order: one, two, three… The last number tells us how many objects there are.", example: "🍎  🍎  🍎  →  1, 2, 3", goal: "Научимся считать предметы до пяти." },
-    shapes: { ru: "У каждой фигуры своя форма. Круг круглый, квадрат имеет четыре стороны, а у треугольника три угла. Найди такую же фигуру.", en: "Every shape has its own form. A circle is round, a square has four sides, and a triangle has three corners. Find the matching shape.", example: "🔵   🟦   🔺   ⭐", goal: "Научимся узнавать и сравнивать формы." },
-    sort: { ru: "Предметы бывают маленькими, средними и большими. Сначала найди самый маленький, затем средний, а потом самый большой.", en: "Objects can be small, medium, and big. Find the smallest first, then the medium one, and finally the biggest.", example: "🟢  →  🟢  →  🟢", goal: "Научимся сравнивать размеры и располагать предметы по порядку." },
-    compare: { ru: "Посмотри на две группы. В какой группе предметов больше? Можно считать по одному и сравнить числа.", en: "Look at the two groups. Which group has more objects? Count them one by one and compare the numbers.", example: "🍊 🍊   больше, чем   🍊", goal: "Научимся понимать, где больше и где меньше." },
-    colors: { ru: "Посмотри на цветной образец и запомни его. Затем найди такой же цвет среди вариантов.", en: "Look at the color sample and remember it. Then find the same color among the choices.", example: "🔴  🔵  🟡  🟢", goal: "Научимся узнавать и называть основные цвета." },
-    bigsmall: { ru: "Один и тот же предмет может быть большим или маленьким. Сравни картинки и выбери тот размер, о котором попросит лисёнок.", en: "The same object can be big or small. Compare the pictures and choose the size the little fox asks for.", example: "🐘  большой     🐘  маленький", goal: "Научимся различать большой и маленький." },
+  const lessonGuides: Partial<Record<MathExerciseType, { ru: string; en: string; example: string; goal: string; goalEn: string }>> = {
+    count: { ru: "Давай посчитаем вместе. Касайся каждого предмета и называй числа по порядку: один, два, три… Последнее число подскажет, сколько всего предметов.", en: "Let's count together. Touch each object and say the numbers in order: one, two, three… The last number tells us how many objects there are.", example: "🍎  🍎  🍎  →  1, 2, 3", goal: "Научимся считать предметы до пяти.", goalEn: "Learn to count objects up to five." },
+    shapes: { ru: "У каждой фигуры своя форма. Круг круглый, квадрат имеет четыре стороны, а у треугольника три угла. Найди такую же фигуру.", en: "Every shape has its own form. A circle is round, a square has four sides, and a triangle has three corners. Find the matching shape.", example: "🔵   🟦   🔺   ⭐", goal: "Научимся узнавать и сравнивать формы.", goalEn: "Learn to recognize and compare shapes." },
+    sort: { ru: "Предметы бывают маленькими, средними и большими. Сначала найди самый маленький, затем средний, а потом самый большой.", en: "Objects can be small, medium, and big. Find the smallest first, then the medium one, and finally the biggest.", example: "🟢  →  🟢  →  🟢", goal: "Научимся сравнивать размеры и располагать предметы по порядку.", goalEn: "Learn to compare sizes and put objects in order." },
+    compare: { ru: "Посмотри на две группы. В какой группе предметов больше? Можно считать по одному и сравнить числа.", en: "Look at the two groups. Which group has more objects? Count them one by one and compare the numbers.", example: "🍊 🍊   больше, чем   🍊", goal: "Научимся понимать, где больше и где меньше.", goalEn: "Learn to tell which group has more or fewer objects." },
+    colors: { ru: "Посмотри на цветной образец и запомни его. Затем найди такой же цвет среди вариантов.", en: "Look at the color sample and remember it. Then find the same color among the choices.", example: "🔴  🔵  🟡  🟢", goal: "Научимся узнавать и называть основные цвета.", goalEn: "Learn to recognize and name basic colors." },
+    bigsmall: { ru: "Один и тот же предмет может быть большим или маленьким. Сравни картинки и выбери тот размер, о котором попросит лисёнок.", en: "The same object can be big or small. Compare the pictures and choose the size the little fox asks for.", example: "🐘  большой     🐘  маленький", goal: "Научимся различать большой и маленький.", goalEn: "Learn to tell big and small apart." },
   };
   const begin = async (exercise: MathExerciseType) => {
     setSelected([]); setFeedback(null); setDone(false);
@@ -124,7 +124,7 @@ export function SecureMathLevel({ level, onBack }: { level: 1|2|3|4; onBack:()=>
         <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-amber-100 text-6xl animate-bounce-gentle">🦊</div>
         <p className="mb-2 text-sm font-bold uppercase tracking-wide text-primary">{t("Урок с лисёнком","A lesson with the little fox")}</p>
         <h2 className="mb-3 text-2xl font-extrabold">{t(lesson.title,lesson.title)}</h2>
-        <p className="mb-5 text-muted-foreground">{t(guide.goal,guide.goal)}</p>
+        <p className="mb-5 text-muted-foreground">{language === "en" ? guide.goalEn : guide.goal}</p>
         <div className="mb-5 rounded-2xl bg-muted/60 p-5 text-left">
           <p className="mb-3 leading-relaxed">{language === "en" ? guide.en : guide.ru}</p>
           <div className="rounded-xl bg-background p-4 text-center text-3xl font-bold tracking-widest">{guide.example}</div>

@@ -30,7 +30,7 @@ export default function AuthPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const { signUp, signIn, startDemo, isDemo, user } = useAuth();
+  const { signUp, signIn, isDemo, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => setErrors({}), [language]);
@@ -57,9 +57,8 @@ export default function AuthPage() {
       });
   }, [user, isDemo, navigate, parentDestination]);
 
-  const handleDemo = () => {
-    startDemo();
-    navigate("/", { replace: true });
+  const handleFreeTrial = () => {
+    navigate("/free-trial");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -251,7 +250,7 @@ export default function AuthPage() {
               size="lg"
               variant="secondary"
               className="w-full h-20 text-lg flex-col gap-1 border-2 border-primary/20"
-              onClick={handleDemo}
+              onClick={handleFreeTrial}
             >
               <Sparkles className="w-8 h-8" />
               {t("Попробовать бесплатно", "Try for free")}

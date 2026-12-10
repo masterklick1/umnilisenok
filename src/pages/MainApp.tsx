@@ -6,7 +6,7 @@ import { ScoreDisplay } from "@/components/ScoreDisplay";
 import { UserAvatar } from "@/components/UserAvatar";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { Button } from "@/components/ui/button";
-import { Calculator, BookOpen, BookOpenText, Leaf, Palette, Brain, ArrowLeft, Globe, ShieldCheck } from "lucide-react";
+import { BookOpenText, ArrowLeft } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
 import { ChildAccountBanner } from "@/components/child/ChildAccountBanner";
 import { useToast } from "@/hooks/use-toast";

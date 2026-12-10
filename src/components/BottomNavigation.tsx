@@ -49,7 +49,7 @@ export const BottomNavigation = () => {
         variant="outline"
         aria-label={t("Комната", "My room")}
         onClick={handleVirtualHome}
-        className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
           isActive("/home") 
             ? "border-secondary bg-secondary/10" 
             : "border-secondary/20 hover:border-secondary/40"
@@ -73,7 +73,7 @@ export const BottomNavigation = () => {
           variant="outline"
           aria-label={t("Родительский кабинет", "Parent dashboard")}
           onClick={() => navigate("/parent")}
-          className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+          className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
             isActive("/parent") 
               ? "border-accent bg-accent/10" 
               : "border-accent/20 hover:border-accent/40"
@@ -88,7 +88,7 @@ export const BottomNavigation = () => {
         variant="outline"
         aria-label={t("Настройки", "Settings")}
         onClick={() => navigate("/settings")}
-        className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
           isActive("/settings")
             ? "border-muted-foreground bg-muted"
             : "border-muted-foreground/20 hover:border-muted-foreground/40"

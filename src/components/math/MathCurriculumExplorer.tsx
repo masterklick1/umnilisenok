@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, GraduationCap, Volume2 } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, GraduationCap, PlayCircle, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ const levelColors: Record<number, string> = {
   4: "border-purple-400/40 bg-purple-400/5",
 };
 
-export function MathCurriculumExplorer({ onBack }: { onBack: () => void }) {
+export function MathCurriculumExplorer({ onBack, onStartPractice }: { onBack: () => void; onStartPractice: (level: 1 | 2 | 3 | 4) => void }) {
   const { t, language } = useLanguage();
   const [levelNumber, setLevelNumber] = useState<1 | 2 | 3 | 4>(1);
   const [unitId, setUnitId] = useState<string | null>(null);
@@ -139,7 +139,17 @@ export function MathCurriculumExplorer({ onBack }: { onBack: () => void }) {
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {lesson.activities.map((activity, index) => <div key={activity.title} className="rounded-xl border bg-card p-4"><div className="text-xs font-semibold text-primary">{t("Практика", "Practice")} {index + 1}</div><div className="mt-1 font-bold">{activity.title}</div><p className="mt-2 text-sm text-muted-foreground">{activity.prompt}</p><div className="mt-3 text-xs">{t("Развиваемый навык", "Skill")}: <span className="font-medium">{activity.skill}</span></div><Button type="button" size="sm" variant={triedActivities.includes(activity.title) ? "secondary" : "outline"} className="mt-4 w-full" aria-pressed={triedActivities.includes(activity.title)} onClick={() => toggleActivity(activity.title)}>{triedActivities.includes(activity.title) ? t("Попробовал", "Tried") + " ✓" : t("Отметить выполненным", "Mark as tried")}</Button></div>)}
               </div>
-              <div className="mt-5 flex justify-between gap-2"><Button variant="outline" disabled={lessonIndex === 0} onClick={() => selectLesson(lessonIndex - 1)}>{t("Предыдущий урок", "Previous")}</Button><Button disabled={lessonIndex === unit.lessons.length - 1} onClick={() => selectLesson(lessonIndex + 1)}>{t("Следующий урок", "Next lesson")}<ChevronRight className="ml-1 h-4 w-4" /></Button></div>
+              <div className="mt-5 flex flex-col gap-3">
+                <Button type="button" onClick={() => onStartPractice(levelNumber)} className="w-full">
+                  <PlayCircle className="mr-2 h-4 w-4" />
+                  {t("Перейти к интерактивным заданиям уровня", "Open interactive exercises for this level")}
+                </Button>
+                <p className="text-xs text-muted-foreground">{t("Откроются задания уровня с проверкой ответов на сервере. Выбери подходящую тему в следующем меню.", "This opens the level's exercises with server-side answer checking. Choose a matching topic on the next screen.")}</p>
+                <div className="flex justify-between gap-2">
+                  <Button variant="outline" disabled={lessonIndex === 0} onClick={() => selectLesson(lessonIndex - 1)}>{t("Предыдущий урок", "Previous")}</Button>
+                  <Button disabled={lessonIndex === unit.lessons.length - 1} onClick={() => selectLesson(lessonIndex + 1)}>{t("Следующий урок", "Next lesson")}<ChevronRight className="ml-1 h-4 w-4" /></Button>
+                </div>
+              </div>
             </Card>}
           </>
         )}

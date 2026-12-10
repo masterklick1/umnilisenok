@@ -77,7 +77,13 @@ export default function MathPage() {
   }
 
   if (showCurriculum) {
-    return <MathCurriculumExplorer onBack={() => setShowCurriculum(false)} />;
+    return <MathCurriculumExplorer
+      onBack={() => setShowCurriculum(false)}
+      onStartPractice={(level) => {
+        setShowCurriculum(false);
+        setSelectedLevel(level);
+      }}
+    />;
   }
 
   return (

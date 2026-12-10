@@ -76,6 +76,10 @@ export default function MathPage() {
     return renderLevelContent();
   }
 
+  if (showCurriculum) {
+    return <MathCurriculumExplorer onBack={() => setShowCurriculum(false)} />;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 p-4">
       <div className="container mx-auto max-w-4xl">
@@ -98,7 +102,13 @@ export default function MathPage() {
           </p>
         </div>
 
-        <div className="mb-6 flex justify-center">\n          <Button variant="outline" size="lg" onClick={() => setShowCurriculum(true)} className="rounded-2xl">\n            📚 {t("Полная программа обучения", "Full learning curriculum")}\n          </Button>\n        </div>\n\n        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="mb-6 flex justify-center">
+          <Button variant="outline" size="lg" onClick={() => setShowCurriculum(true)} className="rounded-2xl">
+            📚 {t("Полная программа обучения", "Full learning curriculum")}
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {levels.map((level, i) => (
             <Card
               key={level.level}

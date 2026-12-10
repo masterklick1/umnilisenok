@@ -21,6 +21,7 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 @CapacitorPlugin(name = "LessonSpeech", permissions = {
     @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO })
@@ -55,7 +56,7 @@ public class LessonSpeechPlugin extends Plugin {
             }
             pending = call;
             if (getPermissionState("microphone") == PermissionState.GRANTED) {
-                startRecognition();
+                startRecognition(call.getString("language", "ru-RU"));
             } else {
                 requestPermissionForAlias("microphone", call, "microphoneResult");
             }
@@ -67,14 +68,14 @@ public class LessonSpeechPlugin extends Plugin {
         main.post(() -> {
             if (pending != call) return;
             if (getPermissionState("microphone") == PermissionState.GRANTED) {
-                startRecognition();
+                startRecognition(call.getString("language", "ru-RU"));
             } else {
                 finish(null, "PERMISSION_DENIED");
             }
         });
     }
 
-    private void startRecognition() {
+    private void startRecognition(String language) {
         try {
             final PluginCall current = pending;
             recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
@@ -113,9 +114,11 @@ public class LessonSpeechPlugin extends Plugin {
                 }
             });
 
+            String locale = (language == null || language.isEmpty()) ? "ru-RU" : language;
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale)
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             recognizer.startListening(intent);
             main.postDelayed(timeout, 6000);

@@ -151,7 +151,7 @@ export const MainApp = () => {
       <div className="blob bg-secondary/40 w-80 h-80 top-1/3 -right-24" />
       <div className="blob bg-accent/40 w-64 h-64 bottom-10 left-1/4" />
 
-      <div className="relative z-10 container mx-auto px-4 py-6 max-w-2xl">
+      <div className="relative z-10 container mx-auto px-4 py-6 max-w-5xl">
         {/* Header with Score, Level, Avatar and Parent Button */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -204,6 +204,11 @@ export const MainApp = () => {
         {/* Visual learning library: only presentation changes; existing destinations stay intact. */}
         <SchoolModeGuard>
           <section className="mt-6 space-y-5" aria-label={t("Предметы обучения", "Learning subjects")}>
+            <div className="flex items-center justify-center gap-2 text-center">
+              <span className="text-2xl" aria-hidden="true">✨</span>
+              <h2 className="text-xl font-black tracking-tight text-foreground">{t("Наша учебная полка", "Our learning bookshelf")}</h2>
+              <span className="text-2xl" aria-hidden="true">✨</span>
+            </div>
             <div className="rounded-[1.75rem] border border-white/70 bg-gradient-to-r from-orange-100 via-amber-50 to-yellow-100 p-4 shadow-md sm:p-5">
               <Button
                 size="lg"
@@ -225,7 +230,8 @@ export const MainApp = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="relative grid grid-cols-2 gap-x-4 gap-y-8 rounded-[1.75rem] border-4 border-[#d39a63] bg-gradient-to-b from-[#f8e5c8] via-[#f1d5ad] to-[#e5bc8b] px-3 pb-6 pt-5 shadow-[inset_0_3px_10px_rgba(120,74,38,0.12),0_8px_0_#b77a49] sm:grid-cols-3 sm:gap-x-5 sm:px-5 lg:grid-cols-4">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-2 h-3 rounded-full bg-gradient-to-b from-[#d9a36d] to-[#b87943] shadow-[0_3px_5px_rgba(90,55,30,0.25)]" />
               <SubjectCard
                 icon={<span className="text-3xl" aria-hidden="true">🧸</span>}
                 title={t("Русский через игру", "Russian through play")}
@@ -235,7 +241,7 @@ export const MainApp = () => {
                 decorativeElements="🧸"
               />
               <SubjectCard
-                icon={<Calculator className="h-8 w-8 text-blue-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🔢</span>}
                 title={t("Математика", "Math")}
                 subtitle={t("Цифры и счёт 1–10", "Numbers and counting to 10")}
                 onClick={() => navigate("/math")}
@@ -243,7 +249,7 @@ export const MainApp = () => {
                 decorativeElements="1+1"
               />
               <SubjectCard
-                icon={<BookOpen className="h-8 w-8 text-rose-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🔤</span>}
                 title={t("Азбука", "Russian alphabet")}
                 subtitle={t("Учим буквы", "Learn Russian letters")}
                 onClick={() => navigate("/alphabet")}
@@ -251,7 +257,7 @@ export const MainApp = () => {
                 decorativeElements="АБВ"
               />
               <SubjectCard
-                icon={<BookOpenText className="h-8 w-8 text-amber-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">📖</span>}
                 title={t("Сказки", "Stories")}
                 subtitle={t("Слушаем и отвечаем", "Listen and answer")}
                 onClick={() => navigate("/tales")}
@@ -259,7 +265,7 @@ export const MainApp = () => {
                 decorativeElements="📖"
               />
               <SubjectCard
-                icon={<Leaf className="h-8 w-8 text-green-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🌳</span>}
                 title={t("Мир вокруг", "World around us")}
                 subtitle={t("Природа и животные", "Nature and animals")}
                 onClick={() => navigate("/world")}
@@ -267,7 +273,7 @@ export const MainApp = () => {
                 decorativeElements="🌿"
               />
               <SubjectCard
-                icon={<Palette className="h-8 w-8 text-purple-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🎨</span>}
                 title={t("Раскраски и творчество", "Coloring and creativity")}
                 subtitle={t("Раскрашивай, рисуй и печатай", "Color, draw and print")}
                 onClick={() => navigate("/creativity?tab=coloring")}
@@ -275,7 +281,7 @@ export const MainApp = () => {
                 decorativeElements="🎨"
               />
               <SubjectCard
-                icon={<Brain className="h-8 w-8 text-amber-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🧩</span>}
                 title={t("Интеллект", "Brain games")}
                 subtitle={t("Пазлы и логика", "Puzzles and logic")}
                 onClick={() => navigate("/intellect")}
@@ -283,7 +289,7 @@ export const MainApp = () => {
                 decorativeElements="🧩"
               />
               <SubjectCard
-                icon={<ShieldCheck className="h-8 w-8 text-emerald-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🛡️</span>}
                 title={t("Школа безопасности", "Safety school")}
                 subtitle={t("ПДД, безопасный дом и помощь", "Road rules, home safety and getting help")}
                 onClick={() => navigate("/safety")}
@@ -291,7 +297,7 @@ export const MainApp = () => {
                 decorativeElements="🛡️"
               />
               <SubjectCard
-                icon={<Globe className="h-8 w-8 text-indigo-600" />}
+                icon={<span className="text-5xl" aria-hidden="true">🌍</span>}
                 title="English"
                 subtitle={t("Первые слова и алфавит", "First words and the alphabet")}
                 onClick={() => navigate("/english")}

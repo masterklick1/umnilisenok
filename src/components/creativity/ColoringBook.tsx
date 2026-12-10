@@ -1,9 +1,9 @@
 import { safeUUID } from "@/lib/uuid";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColorPalette } from "./ColorPalette";
-import { ChevronLeft, ChevronRight, Images, RotateCcw, Save, Eraser, Printer, Eye, Undo2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, RotateCcw, Save, Eraser, Printer, Eye, Undo2, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { saveDrawing, useGalleryOwner, type Drawing } from "@/lib/drawing-gallery";
 import { NUMBERED_COLORINGS, type NumberedColoring } from "./numbered-coloring";
@@ -266,6 +266,16 @@ export const ColoringBook = () => {
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "error">("idle");
   const [showPicker, setShowPicker] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem("fox-coloring-favorites-v1") ?? "[]");
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("fox-coloring-favorites-v1", JSON.stringify(favorites)); } catch { /* Storage may be unavailable. */ }
+  }, [favorites]);
   const [selectedNumber, setSelectedNumber] = useState(1);
   const [hint, setHint] = useState<number | null>(null);
   const [selectedColor, setSelectedColor] = useState("#FF0000");
@@ -281,6 +291,8 @@ export const ColoringBook = () => {
   const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
 
   const { images } = LEVELS[levelIndex];
+  const pickerImages = images.filter((image) => !favoritesOnly || favorites.includes(image.id));
+  const isFavorite = favorites.includes(images[currentImageIndex]?.id ?? "");
   const currentImage = images[currentImageIndex];
   const coloredPaths = painted[currentImage.id];
   const currentStrokes = brushStrokes[currentImage.id] ?? [];
@@ -404,19 +416,28 @@ export const ColoringBook = () => {
         </Button>
       </div>
 
-      <Button variant="outline" disabled={saveStatus === "saving"} onClick={() => setShowPicker(true)}>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button variant={isFavorite ? "default" : "outline"} disabled={saveStatus === "saving"} aria-pressed={isFavorite}
+          onClick={() => setFavorites((items) => isFavorite ? items.filter((id) => id !== currentImage.id) : [...items, currentImage.id])}>
+          <Heart className={`mr-2 h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />{isFavorite ? t("Убрать из избранного", "Remove from favorites") : t("В избранное", "Add to favorites")}
+        </Button>
+        <Button variant="outline" disabled={saveStatus === "saving"} onClick={() => { setFavoritesOnly(false); setShowPicker(true); }}>
         <Images className="mr-2 h-4 w-4" /> {t("Выбрать картинку", "Choose a picture")}
-      </Button>
+        </Button>
+        <Button variant={favoritesOnly ? "default" : "outline"} onClick={() => { setFavoritesOnly((value) => !value); setShowPicker(true); }}>
+          <Heart className={`mr-2 h-4 w-4 ${favoritesOnly ? "fill-current" : ""}`} />{t("Избранное", "Favorites")} · {favorites.length}
+        </Button>
+      </div>
       <Dialog open={showPicker} onOpenChange={setShowPicker}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle>{t("Выбрать раскраску", "Choose a coloring page")}</DialogTitle>
-            <DialogDescription>{label(LEVELS[levelIndex].title)}</DialogDescription>
+            <DialogDescription>{favoritesOnly ? t("Избранные раскраски", "Favorite coloring pages") : label(LEVELS[levelIndex].title)}</DialogDescription>
           </DialogHeader>
           <div className="grid max-h-[65vh] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
-            {images.map((image, index) => (
+            {pickerImages.length === 0 ? <p className="col-span-full py-8 text-center text-sm text-muted-foreground">{t("Пока нет избранных раскрасок.", "No favorite coloring pages yet.")}</p> : pickerImages.map((image) => (
               <button key={image.id} type="button" aria-current={currentImageIndex === index}
-                onClick={() => selectImage(index)}
+                onClick={() => { const originalIndex = images.findIndex((item) => item.id === image.id); if (originalIndex >= 0) selectImage(originalIndex); }}
                 className="overflow-hidden rounded-xl border bg-card p-2 text-sm hover:border-primary focus-visible:outline focus-visible:outline-primary">
                 <svg aria-hidden="true" viewBox="0 0 300 200" className="mb-1 block w-full bg-white">
                   {image.paths.map((path, i) => <path key={i} d={path} fill="white" stroke="#202234" strokeWidth="3" />)}

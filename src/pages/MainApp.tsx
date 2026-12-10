@@ -1,5 +1,4 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import AnimatedFox from "@/components/AnimatedFox";
 import { UserWelcome } from "@/components/UserWelcome";
 import { SubjectCard } from "@/components/SubjectCard";
 import { BookCoverArt } from "@/components/BookCoverArt";
@@ -154,7 +153,8 @@ export const MainApp = () => {
 
       <div className="relative z-10 container mx-auto max-w-6xl px-4 py-5 sm:px-6">
         {/* Header with Score, Level, Avatar and Parent Button */}
-        <div className="mb-5 flex items-center justify-between rounded-3xl border border-white/40 bg-white/20 px-4 py-3 shadow-[0_12px_32px_rgba(15,25,80,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-3xl border border-white/50 bg-white/20 px-3 py-3 shadow-[0_12px_32px_rgba(15,25,80,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl sm:px-4">
+          <div className="flex min-w-0 items-center gap-2 text-white sm:gap-3"><span className="text-3xl drop-shadow sm:text-4xl">🦊</span><span className="text-sm font-black leading-tight drop-shadow sm:text-lg">{t("Умный Лисёнок", "Smart Little Fox")}</span></div>
           <div className="flex items-center gap-3">
             <ScoreDisplay score={progress?.stars || 0} />
             <div className="rounded-full border border-white/60 bg-white/25 px-4 py-2 shadow-lg backdrop-blur-xl">
@@ -264,6 +264,9 @@ export const MainApp = () => {
                 decorativeElements="📖"
                 artwork={<BookCoverArt kind="stories" title={t("Сказки", "Stories")} />}
               />
+              </div>
+              <div aria-hidden="true" className="my-7 h-3 rounded-full border border-white/70 bg-gradient-to-r from-white/90 via-white/45 to-white/90 shadow-[0_5px_16px_rgba(255,255,255,0.42)]" />
+              <div className="grid grid-cols-2 items-end gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
               <SubjectCard
                 icon={<span className="text-5xl" aria-hidden="true">🌳</span>}
                 title={t("Мир вокруг", "World around us")}

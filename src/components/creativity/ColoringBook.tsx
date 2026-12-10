@@ -12,6 +12,7 @@ import { COLORING_SCENES, type ColoringImage } from "./coloring-scenes";
 import { EXTRA_COLORING_SCENES } from "./coloring-world-extra";
 import { COLORING_WORLD_CATEGORIES } from "./coloring-world-categories";
 import { ColoringMusicPlayer } from "./ColoringMusicPlayer";
+import { getColoringSampleColors } from "./coloring-sample-palettes";
 
 const COLORING_IMAGES: ColoringImage[] = [
   {
@@ -362,7 +363,9 @@ export const ColoringBook = () => {
 
 
   const move = (direction: number) => selectImage((activeImageIndex + direction + images.length) % images.length);
-  const sampleColors = Object.fromEntries(currentImage.paths.map((_, index) => [index, numbered ? numbered.palette[(numbered.labels[index]?.number ?? 1) - 1] : ["#F6B73C", "#78C9A5", "#F28A8A", "#83B8E8", "#B69AE8", "#F5D76E"][index % 6]]));
+  const sampleColors = numbered
+    ? Object.fromEntries(currentImage.paths.map((_, index) => [index, numbered.palette[(numbered.labels[index]?.number ?? 1) - 1]]))
+    : getColoringSampleColors(currentImage as ColoringImage);
   const paintedCount = Object.keys(coloredPaths ?? {}).length;
   const visibleColors = showSample ? sampleColors : (coloredPaths ?? {});
   const undo = () => {

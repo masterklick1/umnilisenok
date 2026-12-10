@@ -29,13 +29,13 @@ export const BottomNavigation = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="fixed bottom-8 left-0 right-0 flex items-center justify-center gap-4 px-4">
+    <div className="fixed bottom-3 left-0 right-0 z-50 flex items-center justify-center gap-2 px-3 sm:bottom-5 sm:gap-4 sm:px-4">
       <Button
         size="icon"
         variant="outline"
         aria-label={t("Главная", "Home")}
         onClick={() => navigate("/")}
-        className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
           isActive("/") 
             ? "border-primary bg-primary/10" 
             : "border-primary/20 hover:border-primary/40"
@@ -49,7 +49,7 @@ export const BottomNavigation = () => {
         variant="outline"
         aria-label={t("Комната", "My room")}
         onClick={handleVirtualHome}
-        className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
           isActive("/home") 
             ? "border-secondary bg-secondary/10" 
             : "border-secondary/20 hover:border-secondary/40"
@@ -62,7 +62,7 @@ export const BottomNavigation = () => {
         size="icon"
         aria-label={t("Голосовой урок с Лисёнком", "Voice lesson with Little Fox")}
         onClick={() => navigate("/voice-lesson")}
-        className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-2xl hover:shadow-primary/50 hover:scale-105 transition-all duration-300"
+        className="h-14 w-14 rounded-full border border-white/70 bg-gradient-to-br from-violet-400 via-fuchsia-500 to-indigo-500 shadow-[0_0_28px_rgba(190,130,255,0.65),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(190,130,255,0.85)] sm:h-16 sm:w-16"
       >
         <Mic className="w-7 h-7 text-primary-foreground" />
       </Button>
@@ -73,7 +73,7 @@ export const BottomNavigation = () => {
           variant="outline"
           aria-label={t("Родительский кабинет", "Parent dashboard")}
           onClick={() => navigate("/parent")}
-          className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+          className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
             isActive("/parent") 
               ? "border-accent bg-accent/10" 
               : "border-accent/20 hover:border-accent/40"
@@ -88,7 +88,7 @@ export const BottomNavigation = () => {
         variant="outline"
         aria-label={t("Настройки", "Settings")}
         onClick={() => navigate("/settings")}
-        className={`w-12 h-12 rounded-xl bg-card shadow-lg border-2 transition-all ${
+        className={`h-12 w-12 rounded-2xl border border-white/60 bg-white/25 shadow-[0_8px_24px_rgba(24,35,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-all sm:h-14 sm:w-14 ${
           isActive("/settings")
             ? "border-muted-foreground bg-muted"
             : "border-muted-foreground/20 hover:border-muted-foreground/40"

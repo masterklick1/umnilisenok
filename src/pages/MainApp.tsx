@@ -6,7 +6,7 @@ import { ScoreDisplay } from "@/components/ScoreDisplay";
 import { UserAvatar } from "@/components/UserAvatar";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { Button } from "@/components/ui/button";
-import { Calculator, BookOpen, BookOpenText, Leaf, Palette, Brain, ArrowLeft, Globe, ShieldCheck } from "lucide-react";
+import { BookOpenText, ArrowLeft } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
 import { ChildAccountBanner } from "@/components/child/ChildAccountBanner";
 import { useToast } from "@/hooks/use-toast";
@@ -145,19 +145,19 @@ export const MainApp = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-background via-primary/5 to-accent/5 pb-32">
+    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_15%_5%,rgba(91,153,255,0.95),transparent_42%),radial-gradient(ellipse_at_90%_18%,rgba(255,174,196,0.7),transparent_38%),linear-gradient(145deg,#293f91_0%,#6d68b8_42%,#f2b8a0_100%)] pb-36 text-slate-900">
       {/* Decorative background blobs */}
-      <div className="blob bg-primary/40 w-72 h-72 -top-16 -left-16" />
-      <div className="blob bg-secondary/40 w-80 h-80 top-1/3 -right-24" />
-      <div className="blob bg-accent/40 w-64 h-64 bottom-10 left-1/4" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-cyan-300/30 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-fuchsia-300/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-10 left-1/4 h-72 w-72 rounded-full bg-amber-200/25 blur-3xl" />
 
-      <div className="relative z-10 container mx-auto px-4 py-6 max-w-5xl">
+      <div className="relative z-10 container mx-auto max-w-6xl px-4 py-5 sm:px-6">
         {/* Header with Score, Level, Avatar and Parent Button */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-5 flex items-center justify-between rounded-3xl border border-white/40 bg-white/20 px-4 py-3 shadow-[0_12px_32px_rgba(15,25,80,0.18),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl">
           <div className="flex items-center gap-3">
             <ScoreDisplay score={progress?.stars || 0} />
-            <div className="bg-card rounded-full px-4 py-2 shadow-md">
-              <span className="text-sm font-bold text-primary">
+            <div className="rounded-full border border-white/60 bg-white/25 px-4 py-2 shadow-lg backdrop-blur-xl">
+              <span className="text-sm font-extrabold text-white drop-shadow">
                 {t("Уровень", "Level")} {progress?.level || 1}
               </span>
             </div>
@@ -194,7 +194,7 @@ export const MainApp = () => {
           </div>
         )}
 
-        <div className="relative mx-auto my-4 w-full max-w-60">
+        <div className="relative mx-auto my-4 flex w-full max-w-60 justify-center rounded-[2rem] border border-white/35 bg-white/10 py-2 shadow-[0_10px_40px_rgba(30,45,110,0.16),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl">
           <div aria-hidden="true" className="absolute inset-x-4 bottom-5 top-6 rounded-[45%] bg-[radial-gradient(ellipse_at_center,#ffe9c7,transparent_73%)]" />
           <div className="relative">
             <AnimatedFox size={240} />
@@ -204,15 +204,16 @@ export const MainApp = () => {
         {/* Visual learning library: only presentation changes; existing destinations stay intact. */}
         <SchoolModeGuard>
           <section className="mt-6 space-y-5" aria-label={t("Предметы обучения", "Learning subjects")}>
+            <div className="pointer-events-none absolute left-0 right-0 -z-10 mx-auto h-full max-w-6xl rounded-[3rem] bg-white/5 blur-2xl" />
             <div className="flex items-center justify-center gap-2 text-center">
               <span className="text-2xl" aria-hidden="true">✨</span>
-              <h2 className="text-xl font-black tracking-tight text-foreground">{t("Наша учебная полка", "Our learning bookshelf")}</h2>
+              <h2 className="text-xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(20,25,80,0.35)] sm:text-2xl">{t("Наша учебная полка", "Our learning bookshelf")}</h2>
               <span className="text-2xl" aria-hidden="true">✨</span>
             </div>
-            <div className="rounded-[1.75rem] border border-white/70 bg-gradient-to-r from-orange-100 via-amber-50 to-yellow-100 p-4 shadow-md sm:p-5">
+            <div className="rounded-[2rem] border border-white/55 bg-white/20 p-4 shadow-[0_16px_42px_rgba(30,40,100,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl sm:p-5">
               <Button
                 size="lg"
-                className="h-auto min-h-20 w-full justify-start gap-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 p-4 text-left text-white shadow-md hover:from-orange-600 hover:to-amber-600"
+                className="h-auto min-h-24 w-full justify-start gap-4 rounded-2xl border border-white/60 bg-gradient-to-r from-indigo-500/85 via-violet-500/80 to-pink-400/80 p-4 text-left text-white shadow-[0_10px_28px_rgba(55,45,140,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl hover:brightness-110"
                 onClick={() => navigate(hasUnfinishedReading ? "/reading?continue" : "/reading")}
               >
                 <BookOpenText className="h-8 w-8 shrink-0" aria-hidden="true" />
@@ -225,13 +226,13 @@ export const MainApp = () => {
                   </span>
                 </span>
               </Button>
-              <p className="mt-3 px-1 text-xs font-semibold uppercase tracking-[0.12em] text-orange-900/60">
+              <p className="mt-3 px-1 text-xs font-semibold uppercase tracking-[0.12em] text-white/90 drop-shadow">
                 {t("Выбери, чему будем учиться сегодня", "Choose what to learn today")}
               </p>
             </div>
 
-            <div className="relative grid grid-cols-2 gap-x-4 gap-y-8 rounded-[1.75rem] border-4 border-[#d39a63] bg-gradient-to-b from-[#f8e5c8] via-[#f1d5ad] to-[#e5bc8b] px-3 pb-6 pt-5 shadow-[inset_0_3px_10px_rgba(120,74,38,0.12),0_8px_0_#b77a49] sm:grid-cols-3 sm:gap-x-5 sm:px-5 lg:grid-cols-4">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-2 h-3 rounded-full bg-gradient-to-b from-[#d9a36d] to-[#b87943] shadow-[0_3px_5px_rgba(90,55,30,0.25)]" />
+            <div className="relative grid grid-cols-2 gap-x-4 gap-y-8 rounded-[2rem] border border-white/45 bg-white/15 px-3 pb-7 pt-5 shadow-[0_18px_48px_rgba(20,30,90,0.22),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl sm:grid-cols-3 sm:gap-x-5 sm:px-5 lg:grid-cols-4">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-2 h-3 rounded-full border border-white/60 bg-gradient-to-r from-white/70 via-white/30 to-white/70 shadow-[0_4px_18px_rgba(255,255,255,0.35)] backdrop-blur-xl" />
               <SubjectCard
                 icon={<span className="text-3xl" aria-hidden="true">🧸</span>}
                 title={t("Русский через игру", "Russian through play")}

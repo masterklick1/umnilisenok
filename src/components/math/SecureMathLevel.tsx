@@ -123,6 +123,26 @@ export function SecureMathLevel({ level, onBack, initialExerciseType }: { level:
       toast({title:t("Ошибка проверки","Answer check failed"),description:e instanceof Error?e.message:String(e),variant:"destructive"});
     }
   };
+  // Keep the navigation inside the current math level until the topic list is reached.
+  const handleBack = () => {
+    if (session) {
+      clearSession();
+      setSelected([]);
+      setFeedback(null);
+      setDone(false);
+      setPracticePassed(false);
+      setPracticeFeedback(null);
+      setActiveLesson(null);
+      return;
+    }
+    if (activeLesson) {
+      setActiveLesson(null);
+      setPracticePassed(false);
+      setPracticeFeedback(null);
+      return;
+    }
+    onBack();
+  };
   const next = () => { if(type) void begin(type); };
   const field = (key:string, fallback="") => String(p[key] ?? fallback);
   const arr = (key:string): unknown[] => Array.isArray(p[key]) ? p[key] as unknown[] : [];
@@ -165,7 +185,7 @@ export function SecureMathLevel({ level, onBack, initialExerciseType }: { level:
   const answerOptions = options.length ? options : type==="count100" ? ["even","odd"] : type==="colors" ? ["red","blue","yellow","green","orange","purple"] : [];
   const menuTitle = TITLES[level];
   return <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-background p-4"><div className="container mx-auto max-w-4xl">
-    <div className="flex justify-between items-center mb-6"><Button variant="ghost" onClick={()=>{clearSession();onBack();}}><ArrowLeft className="mr-2 h-4 w-4"/>{t("Назад","Back")}</Button><div className="font-semibold">{t("Счёт:","Score:")} {score} / {total}</div></div>
+    <div className="flex justify-between items-center mb-6"><Button variant="ghost" onClick={handleBack}><ArrowLeft className="mr-2 h-4 w-4"/>{t("Назад","Back")}</Button><div className="font-semibold">{t("Счёт:","Score:")} {score} / {total}</div></div>
     {!session ? (activeLesson ? (() => {
       const lesson = items.find((item) => item.type === activeLesson);
       const guide = lessonGuides[activeLesson];

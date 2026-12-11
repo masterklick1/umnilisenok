@@ -32,18 +32,34 @@ export function SecureMathLevel({ level, onBack, initialExerciseType }: { level:
   const items = LEVEL_TYPES[level].map((item) => ({ ...item, title: t(item.title, ({ "Кормление животных": "Feed the animals", "Найди пару": "Find a match", "Сортировка": "Sorting", "Больше-меньше": "More or less", "Цвета": "Colors", "Большой-маленький": "Big and small", "Счёты-абак": "Abacus", "Строим домики": "Number houses", "Объёмные фигуры": "3D shapes", "Узоры": "Patterns", "Соседи числа": "Number neighbors", "Сравни числа": "Compare numbers", "Счёт до 20": "Counting to 20", "Решаем задачи": "Word problems", "Измеряем": "Measurement", "Графики": "Charts", "Удвоение": "Doubles", "Найди пропуск": "Find the missing number", "Чётные и нечётные": "Even and odd", "Умножение": "Multiplication", "Головоломки": "Puzzles", "Пространство": "Spatial reasoning", "Деление": "Division", "Сложение до 100": "Addition to 100" } as Record<string,string>)[item.title] ?? item.title) }));
   const p = session?.presentation ?? {};
   const type = session?.exercise_type;
-  const speechPrompt = (() => {
-    if (level !== 1 || !type) return null;
-    const prompts: Partial<Record<MathExerciseType, [string, string]>> = {
-      count: ["Посчитай предметы и выбери правильное число.", "Count the objects and choose the correct number."],
-      shapes: ["Посмотри на фигуру и найди такую же.", "Look at the shape and find the matching one."],
-      sort: ["Нажимай на кружки от самого маленького к самому большому.", "Tap the circles from the smallest to the biggest."],
-      compare: ["Посмотри на два количества. Выбери, где больше.", "Look at the two amounts. Choose the bigger one."],
-      colors: ["Послушай название цвета и найди его.", "Listen to the color and find it."],
-      bigsmall: ["Посмотри внимательно и выбери предмет нужного размера.", "Look carefully and choose the object with the requested size."],
-    };
-    return prompts[type] ?? null;
-  })();
+  // Every secure exercise family has a spoken instruction in both app languages.
+  const speechPrompts: Partial<Record<MathExerciseType, [string, string]>> = {
+    count: ["Посчитай предметы и выбери правильное число.", "Count the objects and choose the correct number."],
+    shapes: ["Посмотри на фигуру и найди такую же.", "Look at the shape and find the matching shape."],
+    sort: ["Расположи предметы от самого маленького к самому большому.", "Put the objects in order from smallest to biggest."],
+    compare: ["Посмотри на две группы предметов. Выбери, где больше.", "Look at the two groups of objects. Choose the group with more."],
+    colors: ["Послушай название цвета и найди его среди вариантов.", "Listen to the color name and find it among the choices."],
+    bigsmall: ["Посмотри внимательно и выбери предмет нужного размера.", "Look carefully and choose the object with the requested size."],
+    abacus: ["Посчитай бусины на счётах и выбери правильное число.", "Count the beads on the abacus and choose the correct number."],
+    building: ["Посмотри на домик числа. Сложи числа в комнатах и найди целое.", "Look at the number house. Add the numbers in the rooms to find the total."],
+    "3dshapes": ["Рассмотри объёмную фигуру и выбери правильный ответ.", "Look at the solid shape and choose the correct answer."],
+    patterns: ["Посмотри на узор и выбери, что должно быть следующим.", "Look at the pattern and choose what comes next."],
+    neighbors: ["Посмотри на число и найди его следующего соседа.", "Look at the number and find the next number."],
+    comparenum: ["Сравни числа и выбери большее.", "Compare the numbers and choose the greater one."],
+    count20: ["Посчитай десятки и единицы. Выбери число, которое получилось.", "Count the tens and ones. Choose the number they make."],
+    problems: ["Послушай задачу, подумай и выбери правильный ответ.", "Listen to the word problem, think it through, and choose the correct answer."],
+    measurement: ["Сравни предметы по длине, высоте или весу и выбери правильный.", "Compare the objects by length, height, or weight and choose the correct one."],
+    charts: ["Посмотри на диаграмму и найди, чего больше всего.", "Look at the chart and find which group has the most."],
+    doubles: ["Сделай два одинаковых набора и посчитай, сколько получится вместе.", "Make two equal groups and count how many there are altogether."],
+    missing: ["Найди пропущенное число в равенстве.", "Find the missing number in the equation."],
+    count100: ["Определи, чётное число или нечётное.", "Decide whether the number is even or odd."],
+    multiplication: ["Посчитай предметы в одинаковых группах и выбери произведение.", "Count the objects in equal groups and choose the product."],
+    puzzles: ["Найди правило числового ряда и продолжи его.", "Find the rule in the number sequence and continue it."],
+    spatial: ["Посмотри на расположение предметов и найди нужное место.", "Look at where the objects are and find the requested position."],
+    division: ["Раздели предметы поровну на группы и выбери ответ.", "Share the objects equally between the groups and choose the answer."],
+    addbig: ["Реши пример на сложение и выбери правильный ответ.", "Solve the addition problem and choose the correct answer."],
+  };
+  const speechPrompt = type ? speechPrompts[type] ?? null : null;
 
   const lessonGuides: Partial<Record<MathExerciseType, { ru: string; en: string; example: string; goal: string; goalEn: string }>> = {
     count: { ru: "Давай посчитаем вместе. Касайся каждого предмета и называй числа по порядку: один, два, три… Последнее число подскажет, сколько всего предметов.", en: "Let's count together. Touch each object and say the numbers in order: one, two, three… The last number tells us how many objects there are.", example: "🍎  🍎  🍎  →  1, 2, 3", goal: "Научимся считать предметы до пяти.", goalEn: "Learn to count objects up to five." },
@@ -203,7 +219,7 @@ export function SecureMathLevel({ level, onBack, initialExerciseType }: { level:
         </div>
         {practice && <div className="mb-5 rounded-2xl border border-primary/20 bg-primary/5 p-5">
           <p className="mb-3 font-bold">{t("Покажи, как ты понял:","Let’s see what you learned:")}</p>
-          <p className="mb-3">{practice.question[language === "en" ? 1 : 0]}</p>
+          <div className="mb-3 flex items-center justify-center gap-2"><p>{practice.question[language === "en" ? 1 : 0]}</p><Button type="button" size="sm" variant="ghost" className="h-8 w-8 shrink-0 p-0" aria-label={t("Озвучить вопрос","Read question aloud")} onClick={() => void speak(practice.question[language === "en" ? 1 : 0], language === "en" ? "en-US" : "ru-RU")}><Volume2 className="h-4 w-4" /></Button></div>
           <div className="mb-4 text-4xl tracking-widest">{practice.visual}</div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {practice.choices.map((choice) => <Button key={choice.value} type="button" variant="outline" disabled={practicePassed} onClick={() => {

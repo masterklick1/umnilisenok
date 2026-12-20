@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "171043084579",
+    "project_id": "umnilisenok",
+    "storage_bucket": "umnilisenok.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:171043084579:android:c7227c7d0e89aefdd89496",
+        "android_client_info": {
+          "package_name": "app.lovable.umnilisenok"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDrnFjiPm2QjSFnF8E4IkYsEco4tzPIlc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

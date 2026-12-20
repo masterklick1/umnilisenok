@@ -25,7 +25,7 @@ import { registerNativePushForUser } from "@/lib/native-push";
 const App: any = Capacitor.isNativePlatform() ? registerPlugin<any>("App") : null;
 
 export default function SettingsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, isDemo, signOut } = useAuth();
@@ -40,6 +40,7 @@ export default function SettingsPage() {
   const [requestingBgGeo, setRequestingBgGeo] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [registeringPush, setRegisteringPush] = useState(false);
+  const [sendingTestPush, setSendingTestPush] = useState(false);
 
   const handleDeleteAccount = async () => {
     if (!user || isDemo) return;
@@ -263,6 +264,37 @@ export default function SettingsPage() {
               }}
             >
               {registeringPush ? t("Подключаем…", "Connecting…") : t("Включить Push", "Enable Push")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full mt-2"
+              disabled={registeringPush || sendingTestPush}
+              onClick={async () => {
+                if (!user) return;
+                setSendingTestPush(true);
+                try {
+                  const { data, error } = await supabase.functions.invoke("native-push", {
+                    body: { action: "test", language },
+                  });
+                  if (error) throw error;
+                  if (!data?.ok) throw new Error(data?.error || t("Не удалось отправить тестовое уведомление.", "The test notification could not be sent."));
+                  toast({
+                    title: t("Тестовое уведомление отправлено 🦊", "Test notification sent 🦊"),
+                    description: t(`Отправлено на устройств: ${data.sent ?? 0}`, `Sent to devices: ${data.sent ?? 0}`),
+                  });
+                } catch (error) {
+                  toast({
+                    title: t("Не удалось отправить Push", "Could not send Push"),
+                    description: error instanceof Error ? error.message : t("Проверьте регистрацию устройства и попробуйте ещё раз.", "Check device registration and try again."),
+                    variant: "destructive",
+                  });
+                } finally {
+                  setSendingTestPush(false);
+                }
+              }}
+            >
+              {sendingTestPush ? t("Отправляем тест…", "Sending test…") : t("Отправить тестовое уведомление", "Send test notification")}
             </Button>
           </Card>
         )}

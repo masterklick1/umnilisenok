@@ -1,0 +1,7 @@
+name = "umnilisenok-push"
+main = "src/index.ts"
+compatibility_date = "2026-12-20"
+
+[observability]
+enabled = true
+head_sampling_rate = 1.0

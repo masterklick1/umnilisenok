@@ -2,7 +2,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Volume2, VolumeX, LogOut, LogIn, User, Lock, Trash2, Battery, MapPin } from "lucide-react";
+import { ArrowLeft, Volume2, VolumeX, LogOut, LogIn, User, Lock, Trash2, Battery, MapPin, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import { WatchModeSettings } from "@/components/WatchModeSettings";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { ProminentDisclosureModal } from "@/components/ProminentDisclosureModal";
 import { queryBackgroundGeoPermission, requestBackgroundGeoPermission, type BackgroundGeoPermissionState } from "@/lib/geo-permission";
+import { registerNativePushForUser } from "@/lib/native-push";
 
 // @capacitor/app native plugin bridge (available only on native runtimes)
 const App: any = Capacitor.isNativePlatform() ? registerPlugin<any>("App") : null;
@@ -38,6 +39,7 @@ export default function SettingsPage() {
   const [showDisclosure, setShowDisclosure] = useState(false);
   const [requestingBgGeo, setRequestingBgGeo] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [registeringPush, setRegisteringPush] = useState(false);
 
   const handleDeleteAccount = async () => {
     if (!user || isDemo) return;
@@ -230,6 +232,40 @@ export default function SettingsPage() {
           <h2 className="mb-3 font-semibold">{t("Язык приложения", "App language")}</h2>
           <LanguageSwitcher />
         </Card>
+
+        {Capacitor.isNativePlatform() && !isDemo && user && (
+          <Card className="p-5 mb-4">
+            <div className="flex items-center gap-2 mb-2 font-semibold">
+              <Bell className="w-5 h-5 text-primary" />
+              {t("Push-уведомления на этом устройстве", "Push notifications on this device")}
+            </div>
+            <p className="text-sm text-muted-foreground mb-3">
+              {t("Разрешите уведомления, чтобы получать важные сообщения от приложения.", "Allow notifications to receive important messages from the app.")}
+            </p>
+            <Button
+              className="w-full"
+              disabled={registeringPush}
+              onClick={async () => {
+                setRegisteringPush(true);
+                const result = await registerNativePushForUser(user.id);
+                setRegisteringPush(false);
+                toast({
+                  title: result.ok
+                    ? t("Запрос регистрации отправлен", "Registration request sent")
+                    : t("Не удалось включить уведомления", "Could not enable notifications"),
+                  description: result.ok
+                    ? t("Проверим получение токена при тестировании устройства.", "We will verify token delivery when testing the device.")
+                    : result.reason === "permission"
+                      ? t("Разрешите уведомления в настройках Android.", "Allow notifications in Android settings.")
+                      : t("Проверьте разрешения и попробуйте ещё раз.", "Check permissions and try again."),
+                  variant: result.ok ? "default" : "destructive",
+                });
+              }}
+            >
+              {registeringPush ? t("Подключаем…", "Connecting…") : t("Включить Push", "Enable Push")}
+            </Button>
+          </Card>
+        )}
 
         {/* Профиль */}
         {!isDemo && <Card className="p-5 mb-4">

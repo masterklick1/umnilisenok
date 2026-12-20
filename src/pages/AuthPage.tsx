@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
-import { Users, Baby, Sparkles, Mail, LockKeyhole, Eye, EyeOff, ArrowRight, ShieldCheck, BookOpen, Pencil } from "lucide-react";
+import { Users, Baby, Sparkles, Mail, LockKeyhole, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { getAuthError } from "@/lib/auth-errors";
 import AnimatedFox from "@/components/AnimatedFox";
 

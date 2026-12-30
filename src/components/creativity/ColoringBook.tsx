@@ -417,7 +417,7 @@ export const ColoringBook = ({ freeTrial = false }: { freeTrial?: boolean }) => 
       <ColoringMusicPlayer />
       <div className="flex flex-wrap justify-center gap-2">
         {LEVELS.map((level, index) => (
-          <Button key={label(level.title)} variant={index === levelIndex ? "default" : "outline"}
+          <Button key={label(level.title)} variant={index === effectiveLevelIndex ? "default" : "outline"}
             aria-pressed={index === effectiveLevelIndex} disabled={saveStatus === "saving"}
             onClick={() => {
               if (restrictedTrial && index > 0) {

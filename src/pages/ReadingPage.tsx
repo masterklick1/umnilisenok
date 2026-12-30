@@ -286,6 +286,12 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   const rewards = useRef(Promise.resolve());
   const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null && (saved.level === 1 || hasFullAccess));
 
+  useEffect(() => {
+    if (searchParams.has("continue") && saved && (saved.level === 1 || hasFullAccess)) {
+      setShowLesson(true);
+    }
+  }, [searchParams, saved, hasFullAccess]);
+
   const session = showLesson ? saved : null;
   const level = session?.level;
   const item = session?.items[session.index];
@@ -301,7 +307,10 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   };
 
   const startLevel = (nextLevel: Level, repeatItems?: string[]) => {
-    if (nextLevel > 1 && !hasFullAccess) return;
+    if (nextLevel > 1 && !hasFullAccess) {
+      toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") });
+      return;
+    }
     updateSession(startReadingSession(nextLevel, learned, repeatItems));
     setShowLesson(true);
   };
@@ -379,7 +388,8 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
         </div>
 
         {!session && saved && saved.index < saved.items.length && (
-          <Button className="mb-6 w-full" size="lg" onClick={() => { if (saved.level > 1 && !hasFullAccess) return; setShowLesson(true); }}>
+          <Button className="mb-6 w-full" size="lg" disabled={saved.level > 1 && !hasFullAccess}
+            onClick={() => { if (saved.level > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } setShowLesson(true); }}>
             {t("Продолжить занятие ·", "Continue reading ·")} {READING_LEVEL_TITLES[saved.level]}
           </Button>
         )}

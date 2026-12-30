@@ -227,7 +227,7 @@ export default function FairyTalesPage() {
           </div>
           <div className="flex justify-center gap-2 mb-6 flex-wrap">
             {MODES.map((m) => (
-              <Button key={m.key} variant={mode === m.key ? "default" : "outline"} className="rounded-full" onClick={() => setMode(m.key)}>
+              <Button key={m.key} variant={mode === m.key ? "default" : "outline"} className="rounded-full" onClick={() => { if (m.key === "rhymes" && !hasFullAccess) return; setMode(m.key); }} disabled={m.key === "rhymes" && !hasFullAccess}>
                 {t(...m.label)}
               </Button>
             ))}

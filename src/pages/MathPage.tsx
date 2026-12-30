@@ -156,10 +156,10 @@ export default function MathPage() {
               }}
             >
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/5" />
-              <div className="relative z-10 text-6xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                {level.emoji}
+              <div className="relative z-10 flex items-center justify-between text-6xl mb-3">
+                <span>{level.emoji}</span>
+                {level.level > 1 && !hasFullAccess && <Lock className="h-6 w-6" aria-label={t("Закрыто", "Locked")} />}
               </div>
-              <div className="relative z-10 inline-block text-xs font-bold text-foreground/70 mb-2 px-3 py-1 rounded-full bg-card/70">{label(level.age)}</div>
               <h3 className="relative z-10 text-2xl font-extrabold mb-2">{label(level.title)}</h3>
               <p className="relative z-10 text-muted-foreground">{label(level.description)}</p>
             </Card>

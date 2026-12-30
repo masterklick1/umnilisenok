@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { ArrowLeft, Lock } from "lucide-react";
 import { useHasFullAccess } from "@/lib/use-has-full-access";
 import { useActivityTracker } from "@/hooks/useActivityTracker";
+import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { Level1Exercises } from "@/components/math/Level1Exercises";
 import { Level2Exercises } from "@/components/math/Level2Exercises";
@@ -57,6 +58,7 @@ export default function MathPage() {
   const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
+  const { toast } = useToast();
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [showCurriculum, setShowCurriculum] = useState(false);
   const [initialPracticeType, setInitialPracticeType] = useState<MathExerciseType | undefined>(undefined);
@@ -86,7 +88,7 @@ export default function MathPage() {
       onStartPractice={(level, unitId) => {
         // Only map a curriculum unit when its secure exercise has the same learning objective.
         // Unmapped units intentionally open the level chooser instead of a misleading exercise.
-        if (level > 1 && !hasFullAccess) return;
+        if (level > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
         const topicByUnit: Partial<Record<string, MathExerciseType>> = {
           "l1-quantity": "count",
           "l1-numberwords": "count",
@@ -150,7 +152,7 @@ export default function MathPage() {
               className={`group relative overflow-hidden p-6 cursor-pointer rounded-3xl card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${level.gradient} border-2 ${level.border}`}
               style={{ animationDelay: `${i * 70}ms` }}
               onClick={() => {
-                if (level.level > 1 && !hasFullAccess) return;
+                if (level.level > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
                 logActivity("select_level", { section: "math", level: level.level });
                 setSelectedLevel(level.level);
               }}

@@ -1,4 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -74,6 +76,7 @@ const oddPuzzles = [
 
 const OddOneOut = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const { t } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * oddPuzzles.length));
   const [locked, setLocked] = useState<number | null>(null);
   const answerLocked = useRef(false);
@@ -386,10 +389,10 @@ export default function IntellectPage() {
                 key={label(g.title)}
                 className={`group relative overflow-hidden p-6 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.05] transition-all duration-300 bg-gradient-to-br ${g.grad}`}
                 style={{ animationDelay: `${i * 60}ms` }}
-                onClick={() => setMode(g.m)}
+                onClick={() => { if (i > 0 && !hasFullAccess) return; setMode(g.m); }}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
-                <div className="relative z-10 text-5xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{g.emoji}</div>
+                <div className="relative z-10 text-5xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{g.emoji}{i > 0 && !hasFullAccess && <Lock className="absolute right-0 top-0 h-6 w-6" />}</div>
                 <h3 className="relative z-10 text-lg font-extrabold">{label(g.title)}</h3>
                 <p className="relative z-10 text-sm text-muted-foreground mt-1 font-medium">{g.tag}</p>
               </Card>

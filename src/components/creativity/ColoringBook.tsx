@@ -13,6 +13,9 @@ import { EXTRA_COLORING_SCENES } from "./coloring-world-extra";
 import { COLORING_WORLD_CATEGORIES } from "./coloring-world-categories";
 import { ColoringMusicPlayer } from "./ColoringMusicPlayer";
 import { getColoringSampleColors } from "./coloring-sample-palettes";
+import { Lock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useMembershipAccessLoading } from "@/lib/use-has-full-access";
 
 const COLORING_IMAGES: ColoringImage[] = [
   {
@@ -264,6 +267,9 @@ async function renderColoring(image: ColoringImage, colors: Record<number, strin
 
 export const ColoringBook = ({ freeTrial = false }: { freeTrial?: boolean }) => {
   const { t, label } = useLanguage();
+  const { toast } = useToast();
+  const accessLoading = useMembershipAccessLoading();
+  const restrictedTrial = freeTrial && !accessLoading;
   const owner = useGalleryOwner();
   const saving = useRef(false);
   const drafts = useRef<Record<string, Drawing>>({});
@@ -295,9 +301,17 @@ export const ColoringBook = ({ freeTrial = false }: { freeTrial?: boolean }) => 
   const [brushStrokes, setBrushStrokes] = useState<Record<string, BrushStroke[]>>({});
   const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
 
-  const availableLevels = freeTrial ? [{ ...LEVELS[0], images: LEVELS[0].images.slice(0, 2) }] : LEVELS;
-  const activeLevel = availableLevels[levelIndex] ?? availableLevels[0];
-  const images = levelIndex === 3
+  useEffect(() => {
+    if (restrictedTrial && levelIndex > 0) {
+      setLevelIndex(0);
+      setCurrentImageIndex(0);
+      setFavoritesOnly(false);
+    }
+  }, [restrictedTrial, levelIndex]);
+
+  const activeLevel = LEVELS[restrictedTrial && levelIndex > 0 ? 0 : levelIndex] ?? LEVELS[0];
+  const effectiveLevelIndex = restrictedTrial ? 0 : levelIndex;
+  const images = effectiveLevelIndex === 3
     ? activeLevel.images.filter((image) => COLORING_WORLD_CATEGORIES.find((category) => category.id === worldCategory)?.imageIds.includes(image.id))
     : activeLevel.images;
   const activeImageIndex = Math.min(Math.max(currentImageIndex, 0), images.length - 1);
@@ -308,7 +322,7 @@ export const ColoringBook = ({ freeTrial = false }: { freeTrial?: boolean }) => 
   const currentStrokes = brushStrokes[currentImage.id] ?? [];
 
   const numbered = "labels" in currentImage ? currentImage : null;
-  const strokeWidth = levelIndex === 0 ? 2 : 1.35;
+  const strokeWidth = effectiveLevelIndex === 0 ? 2 : 1.35;
   const saveKey = owner ? `${owner.id}:${currentImage.id}` : currentImage.id;
   const hasPaint = (!!coloredPaths && Object.keys(coloredPaths).length > 0) || currentStrokes.length > 0;
 
@@ -402,20 +416,25 @@ export const ColoringBook = ({ freeTrial = false }: { freeTrial?: boolean }) => 
     <div className="flex flex-col items-center gap-4">
       <ColoringMusicPlayer />
       <div className="flex flex-wrap justify-center gap-2">
-        {availableLevels.map((level, index) => (
+        {LEVELS.map((level, index) => (
           <Button key={label(level.title)} variant={index === levelIndex ? "default" : "outline"}
-            aria-pressed={index === levelIndex} disabled={saveStatus === "saving"}
+            aria-pressed={index === effectiveLevelIndex} disabled={saveStatus === "saving"}
             onClick={() => {
-              if (index === levelIndex) return;
+              if (restrictedTrial && index > 0) {
+                toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") });
+                return;
+              }
+              if (index === effectiveLevelIndex) return;
               setLevelIndex(index);
               selectImage(0);
             }}>
+            {restrictedTrial && index > 0 && <Lock className="mr-1 h-4 w-4" />}
             {label(level.title)} · {level.images.length}
           </Button>
         ))}
       </div>
 
-      {levelIndex === 3 && (
+      {effectiveLevelIndex === 3 && (
         <div className="flex w-full flex-wrap justify-center gap-2" aria-label={t("Категории раскрасок", "Coloring categories")}>
           {COLORING_WORLD_CATEGORIES.map((category) => (
             <Button key={category.id} size="sm" variant={worldCategory === category.id ? "default" : "outline"}

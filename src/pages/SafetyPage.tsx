@@ -183,7 +183,7 @@ export default function SafetyPage() {
             </section>
             <div className="grid gap-4 sm:grid-cols-2">
               {safetyLessons.map((item) => (
-                <Card key={item.id} className={`cursor-pointer overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${item.color} p-5 shadow-md transition-transform hover:scale-[1.01]`} onClick={() => startLesson(item.id)} className={`cursor-pointer overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${item.color} p-5 shadow-md transition-transform hover:scale-[1.01] ${safetyLessons.indexOf(item) > 0 && !hasFullAccess ? "opacity-75" : ""}`}>
+                <Card key={item.id} className={`cursor-pointer overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${item.color} p-5 shadow-md transition-transform hover:scale-[1.01] ${safetyLessons.indexOf(item) > 0 && !hasFullAccess ? "opacity-75" : ""}`} onClick={() => startLesson(item.id)}>
                   <div className="flex items-center justify-between text-5xl">{item.icon}{safetyLessons.indexOf(item) > 0 && !hasFullAccess && <Lock className="h-6 w-6" />}</div>
                   <h2 className="mt-3 text-lg font-extrabold text-slate-800">{t(item.title, item.id === "traffic" ? "Safe city and road rules" : item.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}</h2>
                   <p className="mt-1 text-sm text-slate-700">{t(item.subtitle, item.id === "traffic" ? "Traffic lights, crossings and walks" : item.id === "home" ? "Sockets, hot things and sharp objects" : "Strangers, getting lost and asking for help")}</p>

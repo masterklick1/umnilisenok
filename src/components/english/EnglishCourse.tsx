@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Check, Ear, Flame, Headphones, Lock, Mic2, PencilLine,
@@ -177,6 +178,7 @@ function updateReviewQueue(queue: Array<Partial<ReviewGroup>>, run: Run): Review
 
 export function EnglishCourse({ learner }: { learner: string }) {
   const { t } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const storageKey = `fox-english-animals-v1:${learner}`;
   const [course, setCourse] = useState<Course>(() => loadCourse(storageKey));
   const [showLesson, setShowLesson] = useState(false);
@@ -211,6 +213,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
   };
 
   const start = (lessonIndex: number, reviewOrder?: number[]) => {
+    if (lessonIndex >= 3 && !hasFullAccess) return;
     const next: Run = {
       lesson: lessonIndex,
       order: reviewOrder?.length ? reviewOrder : LESSONS[lessonIndex].order,
@@ -233,6 +236,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
   };
 
   const openLesson = (lessonIndex: number) => {
+    if (lessonIndex >= 3 && !hasFullAccess) return;
     if (run?.lesson === lessonIndex && !done && run.order.length === WORDS_PER_LESSON) {
       setShowLesson(true);
       return;
@@ -741,7 +745,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
             const index = selected.firstLesson + offset;
             const isCompleted = index < completed;
             const isCurrent = index === completed;
-            const isLocked = index > completed;
+            const isLocked = index > completed || (index >= 3 && !hasFullAccess);
             return (
               <button type="button" key={index} disabled={isLocked} onClick={() => openLesson(index)}
                 className={`flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-3 text-center transition ${isCompleted ? "border-emerald-300 bg-emerald-50" : isCurrent ? "border-teal-500 bg-teal-50 shadow-md" : "border-slate-100 bg-slate-50 opacity-60"}`}>

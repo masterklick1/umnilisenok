@@ -2,7 +2,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
 import { useActivityTracker } from "@/hooks/useActivityTracker";
 import { useNavigate } from "react-router-dom";
 import { Level1Exercises } from "@/components/math/Level1Exercises";
@@ -53,6 +54,7 @@ const levels = [
 
 export default function MathPage() {
   const { t, label } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
@@ -84,6 +86,7 @@ export default function MathPage() {
       onStartPractice={(level, unitId) => {
         // Only map a curriculum unit when its secure exercise has the same learning objective.
         // Unmapped units intentionally open the level chooser instead of a misleading exercise.
+        if (level > 1 && !hasFullAccess) return;
         const topicByUnit: Partial<Record<string, MathExerciseType>> = {
           "l1-quantity": "count",
           "l1-numberwords": "count",
@@ -147,6 +150,7 @@ export default function MathPage() {
               className={`group relative overflow-hidden p-6 cursor-pointer rounded-3xl card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${level.gradient} border-2 ${level.border}`}
               style={{ animationDelay: `${i * 70}ms` }}
               onClick={() => {
+                if (level.level > 1 && !hasFullAccess) return;
                 logActivity("select_level", { section: "math", level: level.level });
                 setSelectedLevel(level.level);
               }}

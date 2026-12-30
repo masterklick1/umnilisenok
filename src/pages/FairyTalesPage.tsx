@@ -235,16 +235,16 @@ export default function FairyTalesPage() {
             ))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {current.list.map((t, i) => (
+            {current.list.map((item, i) => (
               <Card
-                key={t.id}
-                onClick={() => { if (i > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } correctAnswerLocked.current = false; setTale(t); setPage(0); setAnswer(null); }}
+                key={item.id}
+                onClick={() => { if (i > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } correctAnswerLocked.current = false; setTale(item); setPage(0); setAnswer(null); }}
                 className={`group relative overflow-hidden p-8 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${GRADS[i % GRADS.length]}`}
                 style={{ animationDelay: `${i * 70}ms` }}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
-                <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{t.emoji}</div>
-                <h3 className="relative z-10 flex items-center justify-center gap-2 text-2xl font-extrabold" lang={language}>{i > 1 && !hasFullAccess && <Lock className="h-5 w-5" />}{language === "en" ? englishTales[t.id]?.title ?? t.title : t.title}</h3>
+                <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{item.emoji}</div>
+                <h3 className="relative z-10 flex items-center justify-center gap-2 text-2xl font-extrabold" lang={language}>{i > 1 && !hasFullAccess && <Lock className="h-5 w-5" />}{language === "en" ? englishTales[item.id]?.title ?? item.title : item.title}</h3>
               </Card>
             ))}
           </div>

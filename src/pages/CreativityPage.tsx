@@ -63,7 +63,7 @@ const CreativityPage = () => {
           </TabsContent>
 
           <TabsContent value="coloring" forceMount className="data-[state=inactive]:hidden">
-            <ColoringBook />
+            <ColoringBook freeTrial={!hasFullAccess} />
           </TabsContent>
 
           <TabsContent value="stickers">

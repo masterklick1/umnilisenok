@@ -76,7 +76,6 @@ const oddPuzzles = [
 
 const OddOneOut = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
   const { t } = useLanguage();
-  const hasFullAccess = useHasFullAccess();
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * oddPuzzles.length));
   const [locked, setLocked] = useState<number | null>(null);
   const answerLocked = useRef(false);
@@ -335,6 +334,7 @@ const CountGame = ({ onAnswer }: { onAnswer: (correct: boolean) => void }) => {
 
 export default function IntellectPage() {
   const { t, label } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { logCorrectAnswer, logWrongAnswer } = useActivityTracker();

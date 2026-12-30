@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useHasFullAccess } from "@/lib/use-has-full-access";
 import { Lock } from "lucide-react";
 import { useActivityTracker } from "@/hooks/useActivityTracker";
+import { useToast } from "@/hooks/use-toast";
 import { speak, stopSpeech } from "@/lib/sound";
 import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +34,7 @@ export default function SafetyPage() {
   const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
+  const { toast } = useToast();
   const [schoolCompleted, setSchoolCompleted] = useState(false);
   const [lessonId, setLessonId] = useState<SafetyLesson["id"] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -61,7 +63,7 @@ export default function SafetyPage() {
   }, [question?.id, finished, language]);
 
   const startLesson = (id: SafetyLesson["id"]) => {
-    if (id !== safetyLessons[0]?.id && !hasFullAccess) return;
+    if (id !== safetyLessons[0]?.id && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
     setLessonId(id);
     setQuestionIndex(0);
     setSelected(null);

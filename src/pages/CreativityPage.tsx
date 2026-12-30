@@ -1,4 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Images, Palette, Pencil, Sticker } from "lucide-react";
@@ -12,9 +13,11 @@ import { useActivityTracker } from "@/hooks/useActivityTracker";
 
 const CreativityPage = () => {
   const { t } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   useActivityTracker();
   const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") === "coloring" ? "coloring" : "draw");
+  const changeTab = (value: string) => { if (!hasFullAccess && ["stickers", "gallery"].includes(value)) return; setActiveTab(value); };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-background pb-8">
@@ -35,7 +38,7 @@ const CreativityPage = () => {
           </h1>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={changeTab} className="w-full">
           <TabsList className="mx-auto mb-6 grid h-auto w-full max-w-xl grid-cols-2 gap-1 sm:grid-cols-4">
             <TabsTrigger value="draw" className="min-w-0 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-sm">
               <Pencil className="w-4 h-4" />
@@ -45,11 +48,11 @@ const CreativityPage = () => {
               <Palette className="w-4 h-4" />
               {t("Раскрашивать", "Color")}
             </TabsTrigger>
-            <TabsTrigger value="stickers" className="min-w-0 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-sm">
+            <TabsTrigger disabled={!hasFullAccess} value="stickers" className="min-w-0 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-sm">
               <Sticker className="w-4 h-4" />
               {t("Наклейки", "Stickers")}
             </TabsTrigger>
-            <TabsTrigger value="gallery" className="min-w-0 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-sm">
+            <TabsTrigger disabled={!hasFullAccess} value="gallery" className="min-w-0 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-sm">
               <Images className="w-4 h-4" />
               {t("Галерея", "Gallery")}
             </TabsTrigger>

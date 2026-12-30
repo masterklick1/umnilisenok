@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { ArrowLeft, Camera, Volume2, ChevronLeft, ChevronRight } from "lucide-react";
 import { speak } from "@/lib/sound";
 import { recordLearned } from "@/lib/learning-progress";
+import { useToast } from "@/hooks/use-toast";
 
 type Tale = {
   id: string;
@@ -177,6 +178,7 @@ export default function FairyTalesPage() {
   const { t, language } = useLanguage();
   const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [mode, setMode] = useState<Mode>("tales");
   const [tale, setTale] = useState<Tale | null>(null);
   const [page, setPage] = useState(0);
@@ -221,13 +223,13 @@ export default function FairyTalesPage() {
             <p className="text-lg text-muted-foreground">{t("Слушаем и отвечаем на вопросы!", "Listen and answer the questions!")}</p>
           </div>
           <div className="mb-6 flex justify-center">
-            <Button className="h-14 w-full max-w-sm rounded-2xl text-lg" onClick={() => { if (!hasFullAccess) return; navigate("/tales/read-page"); }} disabled={!hasFullAccess}>
+            <Button className="h-14 w-full max-w-sm rounded-2xl text-lg" onClick={() => { if (!hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } navigate("/tales/read-page"); }} disabled={!hasFullAccess}>
               <Camera className="mr-2 h-5 w-5" /> {t("Прочитай страницу", "Read a page")}
             </Button>
           </div>
           <div className="flex justify-center gap-2 mb-6 flex-wrap">
             {MODES.map((m) => (
-              <Button key={m.key} variant={mode === m.key ? "default" : "outline"} className="rounded-full" onClick={() => { if (m.key === "rhymes" && !hasFullAccess) return; setMode(m.key); }} disabled={m.key === "rhymes" && !hasFullAccess}>
+              <Button key={m.key} variant={mode === m.key ? "default" : "outline"} className="rounded-full" onClick={() => { if (m.key === "rhymes" && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } setMode(m.key); }}>
                 {t(...m.label)}
               </Button>
             ))}
@@ -236,7 +238,7 @@ export default function FairyTalesPage() {
             {current.list.map((t, i) => (
               <Card
                 key={t.id}
-                onClick={() => { if (i > 1 && !hasFullAccess) return; correctAnswerLocked.current = false; setTale(t); setPage(0); setAnswer(null); }}
+                onClick={() => { if (i > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } correctAnswerLocked.current = false; setTale(t); setPage(0); setAnswer(null); }}
                 className={`group relative overflow-hidden p-8 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${GRADS[i % GRADS.length]}`}
                 style={{ animationDelay: `${i * 70}ms` }}
               >

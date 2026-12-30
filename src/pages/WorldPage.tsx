@@ -341,7 +341,7 @@ export default function WorldPage() {
   }, []);
 
   const selectTopic = (topic: Topic) => {
-    if (topic.id !== "animals" && topic.name.toLowerCase() !== "животные" && !hasFullAccess) return;
+    if (topic.id !== "animals" && topic.name.toLowerCase() !== "животные" && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
     clearAnswerTimer();
     setSelectedTopic(topic);
     setMode(null);

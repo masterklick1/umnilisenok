@@ -697,7 +697,7 @@ export function EnglishCourse({ learner }: { learner: string }) {
           <div className="h-2 overflow-hidden rounded-full bg-teal-800"><div className="h-full rounded-full bg-lime-300" style={{ width: `${progressPercent}%` }} /></div>
         </div>
         {run && !done ? (
-          <Button className="min-h-12 w-full bg-lime-300 font-black text-teal-950 hover:bg-lime-200" onClick={() => setShowLesson(true)}>
+          <Button className="min-h-12 w-full bg-lime-300 font-black text-teal-950 hover:bg-lime-200" onClick={() => { if (run && run.lesson >= 3 && !hasFullAccess) return; setShowLesson(true); }} disabled={!!run && run.lesson >= 3 && !hasFullAccess}>
             {t("Продолжить урок", "Continue lesson")} <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
         ) : completed < LESSONS.length ? (

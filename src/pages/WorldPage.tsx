@@ -311,6 +311,7 @@ const generateQuizOptions = (correctItem: Item, allItems: Item[]): Item[] => {
 
 export default function WorldPage() {
   const { t, label, language } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const speakLocale = (text: string) => speak(text, language === "en" ? "en-US" : "ru-RU");
   const itemSound = (item: Item) => language === "en"

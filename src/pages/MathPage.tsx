@@ -161,6 +161,7 @@ export default function MathPage() {
                 {level.level > 1 && !hasFullAccess && <Lock className="h-6 w-6" aria-label={t("Закрыто", "Locked")} />}
               </div>
               <h3 className="relative z-10 text-2xl font-extrabold mb-2">{label(level.title)}</h3>
+              <p className="relative z-10 text-sm font-semibold text-muted-foreground mb-1">{label(level.age)}</p>
               <p className="relative z-10 text-muted-foreground">{label(level.description)}</p>
             </Card>
           ))}

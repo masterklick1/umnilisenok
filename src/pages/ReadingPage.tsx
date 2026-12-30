@@ -284,7 +284,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   const [saved, setSaved] = useState(() => loadReadingSession(childId));
   const currentSession = useRef(saved);
   const rewards = useRef(Promise.resolve());
-  const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null);
+  const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null && (saved.level === 1 || hasFullAccess));
 
   const session = showLesson ? saved : null;
   const level = session?.level;

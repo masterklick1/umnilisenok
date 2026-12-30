@@ -400,7 +400,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
               <button
                 key={l.level}
                 type="button"
-                onClick={() => startLevel(l.level)} disabled={l.level > 1 && !hasFullAccess}
+                onClick={() => startLevel(l.level)}
                 className={`group relative overflow-hidden p-8 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${l.bg}`}
                 style={{ animationDelay: `${i * 70}ms` }}
               >

@@ -284,10 +284,14 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   const [saved, setSaved] = useState(() => loadReadingSession(childId));
   const currentSession = useRef(saved);
   const rewards = useRef(Promise.resolve());
-  const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null && (saved.level === 1 || hasFullAccess));
+  const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null && saved.level === 1);
+  const autoContinueDismissed = useRef(false);
+  const autoContinueOpened = useRef(saved?.level === 1 && searchParams.has("continue"));
 
   useEffect(() => {
-    if (searchParams.has("continue") && saved && (saved.level === 1 || hasFullAccess)) {
+    if (autoContinueDismissed.current || autoContinueOpened.current || !searchParams.has("continue")) return;
+    if (saved && (saved.level === 1 || hasFullAccess)) {
+      autoContinueOpened.current = true;
       setShowLesson(true);
     }
   }, [searchParams, saved, hasFullAccess]);
@@ -370,7 +374,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
       <div className="relative z-10 container mx-auto px-4 py-6 max-w-4xl">
       <StreakBonusBanner />
         <div className="flex justify-between items-center mb-6">
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => (session ? setShowLesson(false) : navigate("/"))}>
+          <Button variant="outline" size="sm" className="gap-2" onClick={() => { if (session) { autoContinueDismissed.current = true; setShowLesson(false); } else navigate("/"); }}>
             <ArrowLeft className="w-4 h-4" />
             {session ? t("Уровни", "Levels") : t("Назад", "Back")}
           </Button>

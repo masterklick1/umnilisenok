@@ -389,7 +389,7 @@ export default function IntellectPage() {
                 key={label(g.title)}
                 className={`group relative overflow-hidden p-6 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.05] transition-all duration-300 bg-gradient-to-br ${g.grad}`}
                 style={{ animationDelay: `${i * 60}ms` }}
-                onClick={() => { if (i > 0 && !hasFullAccess) return; setMode(g.m); }}
+                onClick={() => { if (i > 0 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } setMode(g.m); }}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
                 <div className="relative z-10 text-5xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{g.emoji}{i > 0 && !hasFullAccess && <Lock className="absolute right-0 top-0 h-6 w-6" />}</div>

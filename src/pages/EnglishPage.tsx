@@ -15,7 +15,7 @@ export default function EnglishPage() {
   const { toast } = useToast();
 
   const handleModuleClick = (id: string, title: string) => {
-    if (!hasFullAccess && !["abc", "course"].includes(id)) return;
+    if (!hasFullAccess && !["abc", "course"].includes(id)) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
     if (id === "course") {
       navigate("/english/course");
     } else if (id === "abc") {

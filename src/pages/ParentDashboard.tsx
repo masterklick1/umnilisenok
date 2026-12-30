@@ -515,8 +515,7 @@ export default function ParentDashboard() {
           {children.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{t("Добавьте ребёнка в разделе «Семья» или подключите его телефон по коду.", "Add a child in Family or link their phone using a code.")}</p>}
         </div>
 
-        {!Capacitor.isNativePlatform() && <MembershipAccessStatus />}
-        <ChildAccessRequestsPanel onReview={() => navigate("/membership")} />
+        <ChildAccessRequestsPanel onReview={(childId) => { setSelectedChild(childId); setActiveTab("settings"); }} />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <ParentNavigation activeTab={activeTab} onTabChange={setActiveTab} />
@@ -552,6 +551,7 @@ export default function ParentDashboard() {
         <div className="mb-6 flex justify-start"><LanguageSwitcher /></div>
 
         <PaymentAccessStatus />
+        <MembershipAccessStatus />
 
         {/* Push subscription status card */}
         {pushPerm !== "unsupported" && (

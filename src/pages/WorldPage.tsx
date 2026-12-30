@@ -1,4 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -338,6 +340,7 @@ export default function WorldPage() {
   }, []);
 
   const selectTopic = (topic: Topic) => {
+    if (topic.id !== "animals" && topic.name.toLowerCase() !== "животные" && !hasFullAccess) return;
     clearAnswerTimer();
     setSelectedTopic(topic);
     setMode(null);
@@ -482,7 +485,7 @@ export default function WorldPage() {
                 onClick={() => selectTopic(topic)}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
-                <div className="relative z-10 text-5xl sm:text-6xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{topic.emoji}</div>
+                <div className="relative z-10 text-5xl sm:text-6xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{topic.emoji}{topic.id !== "animals" && topic.name.toLowerCase() !== "животные" && !hasFullAccess && <Lock className="absolute right-0 top-0 h-6 w-6" />}</div>
                 <h3 className="relative z-10 text-xl sm:text-2xl font-extrabold">{label(topic.name)}</h3>
                 <p className="relative z-10 text-muted-foreground mt-1 text-sm font-medium">{topic.items.length} {t("карточек", "cards")}</p>
               </Card>

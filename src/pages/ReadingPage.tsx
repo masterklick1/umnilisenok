@@ -1,4 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -272,6 +274,7 @@ export default function ReadingPage() {
 
 function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useReadingProgress>) {
   const { t, label, language } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -298,6 +301,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   };
 
   const startLevel = (nextLevel: Level, repeatItems?: string[]) => {
+    if (nextLevel > 1 && !hasFullAccess) return;
     updateSession(startReadingSession(nextLevel, learned, repeatItems));
     setShowLesson(true);
   };
@@ -375,7 +379,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
         </div>
 
         {!session && saved && saved.index < saved.items.length && (
-          <Button className="mb-6 w-full" size="lg" onClick={() => setShowLesson(true)}>
+          <Button className="mb-6 w-full" size="lg" onClick={() => { if (saved.level > 1 && !hasFullAccess) return; setShowLesson(true); }}>
             {t("Продолжить занятие ·", "Continue reading ·")} {READING_LEVEL_TITLES[saved.level]}
           </Button>
         )}
@@ -386,12 +390,12 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
               <button
                 key={l.level}
                 type="button"
-                onClick={() => startLevel(l.level)}
+                onClick={() => startLevel(l.level)} disabled={l.level > 1 && !hasFullAccess}
                 className={`group relative overflow-hidden p-8 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${l.bg}`}
                 style={{ animationDelay: `${i * 70}ms` }}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
-                <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{l.emoji}</div>
+                <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{l.emoji}{l.level > 1 && !hasFullAccess && <Lock className="absolute right-3 top-3 h-6 w-6" />}</div>
                 <h3 className="relative z-10 text-2xl font-extrabold mb-2">{label(l.title)}</h3>
                 <p className="relative z-10 text-muted-foreground">{t("Уровень", "Level")} {l.level} · {l.subtitle}</p>
                 {(() => {

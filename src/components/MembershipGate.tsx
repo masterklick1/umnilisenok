@@ -94,9 +94,9 @@ export function MembershipGate({ children }: { children: React.ReactNode }) {
         !access.isPending &&
         !access.isError && (
           <Button asChild className="min-h-14 w-full max-w-sm rounded-2xl text-lg font-bold">
-            <Link to="/membership">
+            <a href="/checkout">
               {t("Открыть полный доступ", "Unlock full access")}
-            </Link>
+            </a>
           </Button>
         )}
       <nav aria-label={t("Навигация", "Navigation")} className="w-full max-w-sm">

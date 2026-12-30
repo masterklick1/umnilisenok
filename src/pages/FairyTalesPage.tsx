@@ -1,5 +1,7 @@
 import { englishTales } from "@/lib/fairy-tales-en";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -173,6 +175,7 @@ const MODES: { key: Mode; label: [string, string]; list: Tale[]; prefix: string 
 
 export default function FairyTalesPage() {
   const { t, language } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("tales");
   const [tale, setTale] = useState<Tale | null>(null);
@@ -218,7 +221,7 @@ export default function FairyTalesPage() {
             <p className="text-lg text-muted-foreground">{t("Слушаем и отвечаем на вопросы!", "Listen and answer the questions!")}</p>
           </div>
           <div className="mb-6 flex justify-center">
-            <Button className="h-14 w-full max-w-sm rounded-2xl text-lg" onClick={() => navigate("/tales/read-page")}>
+            <Button className="h-14 w-full max-w-sm rounded-2xl text-lg" onClick={() => { if (!hasFullAccess) return; navigate("/tales/read-page"); }} disabled={!hasFullAccess}>
               <Camera className="mr-2 h-5 w-5" /> {t("Прочитай страницу", "Read a page")}
             </Button>
           </div>
@@ -233,13 +236,13 @@ export default function FairyTalesPage() {
             {current.list.map((t, i) => (
               <Card
                 key={t.id}
-                onClick={() => { correctAnswerLocked.current = false; setTale(t); setPage(0); setAnswer(null); }}
+                onClick={() => { if (i > 1 && !hasFullAccess) return; correctAnswerLocked.current = false; setTale(t); setPage(0); setAnswer(null); }}
                 className={`group relative overflow-hidden p-8 text-center cursor-pointer rounded-3xl border-0 shadow-md card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${GRADS[i % GRADS.length]}`}
                 style={{ animationDelay: `${i * 70}ms` }}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
                 <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{t.emoji}</div>
-                <h3 className="relative z-10 text-2xl font-extrabold" lang={language}>{language === "en" ? englishTales[t.id]?.title ?? t.title : t.title}</h3>
+                <h3 className="relative z-10 flex items-center justify-center gap-2 text-2xl font-extrabold" lang={language}>{i > 1 && !hasFullAccess && <Lock className="h-5 w-5" />}{language === "en" ? englishTales[t.id]?.title ?? t.title : t.title}</h3>
               </Card>
             ))}
           </div>

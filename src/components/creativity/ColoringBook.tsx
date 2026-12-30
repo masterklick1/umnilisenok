@@ -262,7 +262,7 @@ async function renderColoring(image: ColoringImage, colors: Record<number, strin
   return canvas.toDataURL("image/png");
 }
 
-export const ColoringBook = () => {
+export const ColoringBook = ({ freeTrial = false }: { freeTrial?: boolean }) => {
   const { t, label } = useLanguage();
   const owner = useGalleryOwner();
   const saving = useRef(false);
@@ -295,7 +295,8 @@ export const ColoringBook = () => {
   const [brushStrokes, setBrushStrokes] = useState<Record<string, BrushStroke[]>>({});
   const [brushHistory, setBrushHistory] = useState<Record<string, BrushStroke[][]>>({});
 
-  const activeLevel = LEVELS[levelIndex] ?? LEVELS[0];
+  const availableLevels = freeTrial ? [{ ...LEVELS[0], images: LEVELS[0].images.slice(0, 2) }] : LEVELS;
+  const activeLevel = availableLevels[levelIndex] ?? availableLevels[0];
   const images = levelIndex === 3
     ? activeLevel.images.filter((image) => COLORING_WORLD_CATEGORIES.find((category) => category.id === worldCategory)?.imageIds.includes(image.id))
     : activeLevel.images;
@@ -401,7 +402,7 @@ export const ColoringBook = () => {
     <div className="flex flex-col items-center gap-4">
       <ColoringMusicPlayer />
       <div className="flex flex-wrap justify-center gap-2">
-        {LEVELS.map((level, index) => (
+        {availableLevels.map((level, index) => (
           <Button key={label(level.title)} variant={index === levelIndex ? "default" : "outline"}
             aria-pressed={index === levelIndex} disabled={saveStatus === "saving"}
             onClick={() => {

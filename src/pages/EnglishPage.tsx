@@ -1,4 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -8,10 +10,12 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function EnglishPage() {
   const { t } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   const handleModuleClick = (id: string, title: string) => {
+    if (!hasFullAccess && !["abc", "course"].includes(id)) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
     if (id === "course") {
       navigate("/english/course");
     } else if (id === "abc") {
@@ -124,7 +128,7 @@ export default function EnglishPage() {
               <div className="mb-3 p-3 bg-white/80 rounded-2xl shadow-sm">
                 {mod.icon}
               </div>
-              <h3 className="text-xl font-bold text-slate-800">{mod.title}</h3>
+              <h3 className="flex items-center gap-2 text-xl font-bold text-slate-800">{mod.title}{!hasFullAccess && !["abc", "course"].includes(mod.id) && <Lock className="h-5 w-5" />}</h3>
               <p className="text-xs text-slate-600 mt-1">{mod.subtitle}</p>
             </Card>
           ))}

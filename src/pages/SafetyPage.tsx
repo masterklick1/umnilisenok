@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { useActivityTracker } from "@/hooks/useActivityTracker";
+import { useToast } from "@/hooks/use-toast";
 import { speak, stopSpeech } from "@/lib/sound";
 import { safetyLessons, type SafetyLesson } from "@/lib/safetyCurriculum";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,8 +31,10 @@ const safetyEnglish: Record<string, { prompt: string; options: [string, string];
 
 export default function SafetyPage() {
   const { t, language } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
+  const { toast } = useToast();
   const [schoolCompleted, setSchoolCompleted] = useState(false);
   const [lessonId, setLessonId] = useState<SafetyLesson["id"] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -58,6 +63,7 @@ export default function SafetyPage() {
   }, [question?.id, finished, language]);
 
   const startLesson = (id: SafetyLesson["id"]) => {
+    if (id !== safetyLessons[0]?.id && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
     setLessonId(id);
     setQuestionIndex(0);
     setSelected(null);
@@ -179,8 +185,8 @@ export default function SafetyPage() {
             </section>
             <div className="grid gap-4 sm:grid-cols-2">
               {safetyLessons.map((item) => (
-                <Card key={item.id} className={`cursor-pointer overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${item.color} p-5 shadow-md transition-transform hover:scale-[1.01]`} onClick={() => startLesson(item.id)}>
-                  <div className="text-5xl">{item.icon}</div>
+                <Card key={item.id} className={`cursor-pointer overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${item.color} p-5 shadow-md transition-transform hover:scale-[1.01] ${safetyLessons.indexOf(item) > 0 && !hasFullAccess ? "opacity-75" : ""}`} onClick={() => startLesson(item.id)}>
+                  <div className="flex items-center justify-between text-5xl">{item.icon}{safetyLessons.indexOf(item) > 0 && !hasFullAccess && <Lock className="h-6 w-6" />}</div>
                   <h2 className="mt-3 text-lg font-extrabold text-slate-800">{t(item.title, item.id === "traffic" ? "Safe city and road rules" : item.id === "home" ? "Safe home and kitchen" : "Me, strangers and emergency help")}</h2>
                   <p className="mt-1 text-sm text-slate-700">{t(item.subtitle, item.id === "traffic" ? "Traffic lights, crossings and walks" : item.id === "home" ? "Sockets, hot things and sharp objects" : "Strangers, getting lost and asking for help")}</p>
                   <div className="mt-4 flex items-center justify-between text-sm font-semibold text-slate-700">

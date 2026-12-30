@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AskParentButton } from "@/components/child/AskParentButton";
 import { accessSectionForPath } from "@/lib/access-request-sections";
+import { isFreeRoute } from "@/lib/free-access";
 import { useLocation, Link } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { Button } from "@/components/ui/button";
@@ -16,10 +17,10 @@ export function MembershipGate({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
   const enabled = import.meta.env.VITE_PADDLE_MEMBERSHIP_ENABLED === "true";
   const { pathname } = useLocation();
-  const freeSection = ["/", "/settings", "/alphabet"].includes(pathname);
+  const freeSection = isFreeRoute(pathname);
   const access = useQuery({
     queryKey: ["membership-access", user?.id],
-    enabled: enabled && Boolean(user && !isDemo),
+    enabled: enabled && !freeSection && Boolean(user && !isDemo),
     queryFn: () => membershipRequest<{ paid: boolean }>("access"),
     refetchInterval: 10000,
     retry: 1,

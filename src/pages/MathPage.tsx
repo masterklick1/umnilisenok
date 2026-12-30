@@ -2,8 +2,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
 import { useActivityTracker } from "@/hooks/useActivityTracker";
+import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { Level1Exercises } from "@/components/math/Level1Exercises";
 import { Level2Exercises } from "@/components/math/Level2Exercises";
@@ -53,8 +55,10 @@ const levels = [
 
 export default function MathPage() {
   const { t, label } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const { logActivity } = useActivityTracker();
+  const { toast } = useToast();
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [showCurriculum, setShowCurriculum] = useState(false);
   const [initialPracticeType, setInitialPracticeType] = useState<MathExerciseType | undefined>(undefined);
@@ -84,6 +88,7 @@ export default function MathPage() {
       onStartPractice={(level, unitId) => {
         // Only map a curriculum unit when its secure exercise has the same learning objective.
         // Unmapped units intentionally open the level chooser instead of a misleading exercise.
+        if (level > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
         const topicByUnit: Partial<Record<string, MathExerciseType>> = {
           "l1-quantity": "count",
           "l1-numberwords": "count",
@@ -147,16 +152,18 @@ export default function MathPage() {
               className={`group relative overflow-hidden p-6 cursor-pointer rounded-3xl card-glow animate-pop-in hover:scale-[1.03] transition-all duration-300 bg-gradient-to-br ${level.gradient} border-2 ${level.border}`}
               style={{ animationDelay: `${i * 70}ms` }}
               onClick={() => {
+                if (level.level > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; }
                 logActivity("select_level", { section: "math", level: level.level });
                 setSelectedLevel(level.level);
               }}
             >
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/5" />
-              <div className="relative z-10 text-6xl mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                {level.emoji}
+              <div className="relative z-10 flex items-center justify-between text-6xl mb-3">
+                <span>{level.emoji}</span>
+                {level.level > 1 && !hasFullAccess && <Lock className="h-6 w-6" aria-label={t("Закрыто", "Locked")} />}
               </div>
-              <div className="relative z-10 inline-block text-xs font-bold text-foreground/70 mb-2 px-3 py-1 rounded-full bg-card/70">{label(level.age)}</div>
               <h3 className="relative z-10 text-2xl font-extrabold mb-2">{label(level.title)}</h3>
+              <p className="relative z-10 text-sm font-semibold text-muted-foreground mb-1">{label(level.age)}</p>
               <p className="relative z-10 text-muted-foreground">{label(level.description)}</p>
             </Card>
           ))}

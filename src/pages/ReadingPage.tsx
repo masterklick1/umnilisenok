@@ -1,4 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHasFullAccess } from "@/lib/use-has-full-access";
+import { Lock } from "lucide-react";
 import { StreakBonusBanner } from "@/components/StreakBonusBanner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -272,6 +274,7 @@ export default function ReadingPage() {
 
 function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useReadingProgress>) {
   const { t, label, language } = useLanguage();
+  const hasFullAccess = useHasFullAccess();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -281,7 +284,17 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   const [saved, setSaved] = useState(() => loadReadingSession(childId));
   const currentSession = useRef(saved);
   const rewards = useRef(Promise.resolve());
-  const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null);
+  const [showLesson, setShowLesson] = useState(() => searchParams.has("continue") && saved !== null && saved.level === 1);
+  const autoContinueDismissed = useRef(false);
+  const autoContinueOpened = useRef(saved?.level === 1 && searchParams.has("continue"));
+
+  useEffect(() => {
+    if (autoContinueDismissed.current || autoContinueOpened.current || !searchParams.has("continue")) return;
+    if (saved && (saved.level === 1 || hasFullAccess)) {
+      autoContinueOpened.current = true;
+      setShowLesson(true);
+    }
+  }, [searchParams, saved, hasFullAccess]);
 
   const session = showLesson ? saved : null;
   const level = session?.level;
@@ -298,6 +311,10 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
   };
 
   const startLevel = (nextLevel: Level, repeatItems?: string[]) => {
+    if (nextLevel > 1 && !hasFullAccess) {
+      toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") });
+      return;
+    }
     updateSession(startReadingSession(nextLevel, learned, repeatItems));
     setShowLesson(true);
   };
@@ -357,7 +374,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
       <div className="relative z-10 container mx-auto px-4 py-6 max-w-4xl">
       <StreakBonusBanner />
         <div className="flex justify-between items-center mb-6">
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => (session ? setShowLesson(false) : navigate("/"))}>
+          <Button variant="outline" size="sm" className="gap-2" onClick={() => { if (session) { autoContinueDismissed.current = true; setShowLesson(false); } else navigate("/"); }}>
             <ArrowLeft className="w-4 h-4" />
             {session ? t("Уровни", "Levels") : t("Назад", "Back")}
           </Button>
@@ -375,7 +392,8 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
         </div>
 
         {!session && saved && saved.index < saved.items.length && (
-          <Button className="mb-6 w-full" size="lg" onClick={() => setShowLesson(true)}>
+          <Button className="mb-6 w-full" size="lg" disabled={saved.level > 1 && !hasFullAccess}
+            onClick={() => { if (saved.level > 1 && !hasFullAccess) { toast({ title: t("Этот урок доступен с полной подпиской", "This lesson is available with a full subscription") }); return; } setShowLesson(true); }}>
             {t("Продолжить занятие ·", "Continue reading ·")} {READING_LEVEL_TITLES[saved.level]}
           </Button>
         )}
@@ -391,7 +409,7 @@ function ReadingLesson({ childId, learned, markLearned }: ReturnType<typeof useR
                 style={{ animationDelay: `${i * 70}ms` }}
               >
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/5" />
-                <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{l.emoji}</div>
+                <div className="relative z-10 text-6xl mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{l.emoji}{l.level > 1 && !hasFullAccess && <Lock className="absolute right-3 top-3 h-6 w-6" />}</div>
                 <h3 className="relative z-10 text-2xl font-extrabold mb-2">{label(l.title)}</h3>
                 <p className="relative z-10 text-muted-foreground">{t("Уровень", "Level")} {l.level} · {l.subtitle}</p>
                 {(() => {
